@@ -19,4 +19,4 @@ def emit(file,objs,only=None):
                 if lod==0: r['bounds']=dict(min=[round(float(x),2) for x in P.min(0)],max=[round(float(x),2) for x in P.max(0)]); r['collision']=k.col;r['anchors']=k.anchors;r['walkable']=k.floors; r['materials']=sorted({m['mat'] for m in ms})
             rec[nm]=r; print(nm,[l['tris'] for l in r['lods']],r['bounds']['min'],r['bounds']['max'],f'{time.time()-t0:.1f}s',flush=True)
     raw=f'{TMP}/{file}.glb'; write(raw,groups); json.dump(rec,open(f'{MAN}/{file}.json','w'))
-    subprocess.run(['node',os.path.dirname(os.path.abspath(__file__))+'/pack.mjs',raw,f'{PLA}/{file}.glb'],check=True); print(file,os.path.getsize(f'{PLA}/{file}.glb')//1024,'KB',flush=True)
+    subprocess.run(['node',os.path.dirname(os.path.abspath(__file__))+'/pack_places.mjs',raw,f'{PLA}/{file}.glb'],check=True); print(file,os.path.getsize(f'{PLA}/{file}.glb')//1024,'KB',flush=True)

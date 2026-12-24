@@ -3,10 +3,10 @@ import { clamp, damp, lerp, smooth, vnoise, wrapPi } from '../core/math.js';
 const Y = new T.Vector3(0, 1, 0), a = new T.Vector3(), b = new T.Vector3(), c = new T.Vector3(), d = new T.Vector3(), q = new T.Quaternion(), m = new T.Matrix4();
 /** A camera operator hanging on to the same dragon: a beat late in turns, dragged back by speed, thrown about by the air. */
 export class Rig {
-  constructor(cam, terr) { this.cam = cam; this.terr = terr; this.dir = new T.Vector3(0, 0, 1); this.pos = new T.Vector3(); this.at = new T.Vector3(); this.roll = 0; this.fov = 60; this.dist = 14; this.shake = 0; this.kick = new T.Vector3(); this.oy = 0; this.op = 0; this.t = 0; this.init = false; this.yaw = 0; this.pitch = 0.2; this.base = 58; this.trauma = 0; this.low = 0; this.punch = 0; }
+  constructor(cam, terr) { this.cam = cam; this.terr = terr; this.dir = new T.Vector3(0, 0, 1); this.pos = new T.Vector3(); this.at = new T.Vector3(); this.roll = 0; this.fov = 60; this.dist = 14; this.shake = 0; this.kick = new T.Vector3(); this.oy = 0; this.op = 0; this.t = 0; this.init = false; this.yaw = 0; this.pitch = 0.2; this.base = 58; this.trauma = 0; this.low = 0; this.punch = 0; this.calm = localStorage.getItem('hs.calm') === '1'; }
   hit(x) { this.trauma = Math.min(1, this.trauma + x); }
   setFov(dt, v) { this.fov = dt ? damp(this.fov, v, 3.2, dt) : v; const c = this.cam, asp = c.aspect; let f = this.fov + this.punch; if (asp < 1) f = 2 * Math.atan(Math.tan(f * Math.PI / 360) * Math.min(1.42, 1 / Math.pow(asp, 0.55))) * 180 / Math.PI; if (Math.abs(c.fov - f) > 0.02) { c.fov = f; c.updateProjectionMatrix(); } this.punch = damp(this.punch, 0, 5, dt); }
-  jolt(dt, base) { this.t += dt; this.trauma = Math.max(0, this.trauma - dt * 1.5); const s = this.trauma * this.trauma + base; const n = (k) => vnoise(this.t * 17 + k * 31, k * 7.7) * 2 - 1; return [n(1) * s, n(2) * s, n(3) * s]; }
+  jolt(dt, base) { this.t += dt; this.trauma = Math.max(0, this.trauma - dt * 1.5); const s = (this.trauma * this.trauma + base) * (this.calm ? 0.25 : 1); const n = (k) => vnoise(this.t * 17 + k * 31, k * 7.7) * 2 - 1; return [n(1) * s, n(2) * s, n(3) * s]; }
   fly(dt, F, I, o = {}) {
     const sp = F.speed, fast = smooth(28, 105, sp), D = F.fwd; if (!this.init) { this.dir.copy(D); this.pos.copy(F.pos); this.init = true; }
     // looking around with the free thumb / mouse, then drifting back to the road ahead

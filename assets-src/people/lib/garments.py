@@ -118,7 +118,11 @@ class Wardrobe:
         g = np.isfinite(out); out = np.interp(th, th[g], out[g], period=2 * np.pi); f = np.r_[out[-2:], out, out[:2]]; out = np.convolve(f, [.1, .2, .4, .2, .1], 'valid'); return out + off
 
     def skirt_weights(s, P, calf=.55, spread=.10, reach=1.0):
-        W = np.zeros((len(P), NJ)); hy, ky = s.J['thigh_l'][1], s.J['calf_l'][1]; a = smooth(hy + .05, hy - .26, P[:, 1]) * .92 * reach; l = smooth(-spread, spread, P[:, 0]); c = smooth(ky + .06, ky - .30, P[:, 1]) * calf
+        W = np.zeros((len(P), NJ)); hy, ky = s.J['thigh_l'][1], s.J['calf_l'][1]; reach = reach(P) if callable(reach) else reach; a = smooth(hy + .05, hy - .26, P[:, 1]) * .92 * reach; l = smooth(-spread, spread, P[:, 0]); c = smooth(ky + .06, ky - .30, P[:, 1]) * calf
+        # near the hip the cloth must lift at least as much as the leg under it, or the thigh comes through
+        if not hasattr(s, '_legkd'): m = (s.X[:13380, 1] < s.waist + .06) & (s.X[:13380, 1] > ky - .1) & (np.abs(s.X[:13380, 0]) < .35) & (s.W[:13380, IDX['hand_l']] + s.W[:13380, IDX['hand_r']] + s.W[:13380, IDX['lowerarm_l']] + s.W[:13380, IDX['lowerarm_r']] < .1); i = np.where(m)[0]; s._legkd = cKDTree(s.X[i]), s.W[i][:, [IDX[f'{b}_{c}'] for b in ('thigh', 'calf') for c in 'lr']].sum(1)
+        dk, ik_ = s._legkd[0].query(P, k=6); wk = 1 / (dk + .01); a = np.maximum(a, (s._legkd[1][ik_] * wk).sum(1) / wk.sum(1) * .96 * reach * smooth(.16, .06, dk[:, 0]))
+        a = a * (1 - .45 * smooth(.10, .17, np.abs(P[:, 0])) * smooth(.12, .05, np.abs(P[:, 2])) * smooth(hy - .30, hy - .08, P[:, 1]))  # outer hip: don't ride up when the legs spread
         up = smooth(hy + .06, s.waist + .02, P[:, 1]); W[:, IDX['pelvis']] = (1 - a) * (1 - .55 * up); W[:, IDX['spine_01']] = (1 - a) * .55 * up
         for sd, w in (('l', l), ('r', 1 - l)): W[:, IDX[f'thigh_{sd}']] = a * w * (1 - c); W[:, IDX[f'calf_{sd}']] = a * w * c
         return W
@@ -171,7 +175,7 @@ class Wardrobe:
         if closed: P = np.concatenate([P.reshape(K, m, 3), P.reshape(K, m, 3)[:, :1]], 1).reshape(-1, 3); L2 = np.r_[L, L[-1] + np.linalg.norm(C[0] - C[-1])]; m += 1; g = np.arange(K * m).reshape(K, m); UV = np.stack([np.repeat(vv, m), np.tile(L2, K)], 1)
         a, b, c, d_ = g[:-1, :-1].ravel(), g[:-1, 1:].ravel(), g[1:, :-1].ravel(), g[1:, 1:].ravel(); T = np.concatenate([np.stack([a, b, c], 1), np.stack([b, d_, c], 1)]); Nn = vn(P, T); ref = np.tile(np.r_[nr, nr[:1]] if closed else nr, (K, 1))
         if (Nn * ref).sum() < 0: T = T[:, ::-1]
-        if W is None: W = s.near_weights(P)
+        W = s.near_weights(P) if W is None else (np.repeat(W, len(P), 0) if len(W) == 1 else W)
         p = Piece(name, P, T, W(P) if callable(W) else W, mat, None, None, None, 0, prio, uv=UV, edges=False); p.C = C; p.Nr = nr; s.pieces.append(p); s.col.add(P, T, np.zeros(len(P))); return p
 
     def near_weights(s, P, k=6, src=None):

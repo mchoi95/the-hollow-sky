@@ -4,6 +4,7 @@
     outline of whatever is already worn underneath, so nothing pokes through, and their pleats line up with the low-poly edges."""
 from paint import *
 import hair as hr
+A3 = lambda *a: np.array(a, float)
 PI = np.pi
 
 
@@ -55,7 +56,7 @@ class Dress(Wardrobe):
         if wr: Nh = vn(Ph, Th); Ph = Ph + Nh * ((noise(Ph * [1, .55, 1], wrf, s.seed + len(name), 3) * 1.0) * wr * smooth(0, .06, kh))[:, None]
         lo = lap(Ph, Th, 1, .4)[:len(P0)]; bd = np.unique(boundary(T)); lo[bd] = Ph[bd]
         if clear is not None:
-            col = s.col if F is None else s.col.sub(s.col.F <= F); fx = np.arange(fixrows * C) if fixrows else None; lo = depenetrate(lo, T, col, clear, 5, fx)
+            col = s.col if F is None else s.col.sub(s.col.F <= F); fx = np.arange(fixrows * C) if fixrows else None; lo = settle(lo, T, col, clear, 5, fx)
         ch = np.zeros(len(T), int) if charts is None else charts(cc, nc)
         if holes is not None: h = holes(P0[T].mean(1), k[T].mean(1), u[T].mean(1)); T = T[~h]; ch = ch[~h]; kph = loop_subdiv(P0, T, [], 2); Th = None or loop_subdiv(P0, T, [], 2)[1]; idx = cKDTree(Ph0).query(kph[0])[1]; Ph, Ph0 = Ph[idx], kph[0]
         ch = s.clean(ch, T) if len(T) else ch; W = weights(lo); s.col.add(Ph, Th, np.zeros(len(Ph))); p = Piece(name, lo, T, W, mat, ch, (Ph, Th, Ph0), None if wind is None else wind(k), thick, prio, P0, down=down); p.k, p.u = k, u; p.trimw = (k > trimk).astype(float); s.pieces.append(p); return p
@@ -70,13 +71,17 @@ class Dress(Wardrobe):
         """Winingas: long wool strips wound from ankle to knee."""
         hi = s.J['calf_l'][1] - .01 if hi is None else hi; k = lambda P, I: (P[:, 1] < hi) & (P[:, 1] > lo) & (I['al'] < .4) & (I['ar'] < .4); return s.fitted('wraps', k, dict(mat, ribs=mat.get('ribs', .045)), off=.012, ease=(1.0, 1.0), sub=1, sim=dict(steps=(4, 3), g=1.), prio=.9)
 
-    def boots(s, mat, h=.30, off=.012, cuff=.0, sag=.004):
+    def boots(s, mat, h=.30, off=.012, cuff=.0, sag=.004, straps=None):
         """Stiff-ish leather boots with a turned shaft; cuff > 0 flares the top edge."""
         k = lambda P, I: (P[:, 1] < h) & (I['al'] < .4) & (I['ar'] < .4); ph = s.rng.uniform(0, 6.28, 2)
         def of(P): y = P[:, 1]; return off + .007 * smooth(h - .10, h, y) + cuff * smooth(h - .05, h, y) + .006 * smooth(.16, .11, y) * smooth(.05, .1, y)
         def post(Ph, Th):
-            y = Ph[:, 1]; N = vn(Ph, Th); w = smooth(.10, .16, y) * smooth(h + .01, h - .06, y); a = np.arctan2(Ph[:, 2], np.abs(Ph[:, 0]) - .12); Ph = Ph + N * (w * sag * (np.sin(y * 105 + 1.1 * np.sin(a * 2 + ph[0]) + ph[1]) + .5 * np.sin(y * 190 + 2 * a)))[:, None]; y = Ph[:, 1]; Ph[:, 1] = np.where(y < .014, .001 + np.clip(y + .012, 0, .026) * .5, y); return Ph
-        return s.shell('boots', k, dict(mat, sole=1), of, 2, 2, .95, post=post, relax=2)
+            y = Ph[:, 1]; N = vn(Ph, Th); w = smooth(.10, .16, y) * smooth(h + .01, h - .06, y); a = np.arctan2(Ph[:, 2], np.abs(Ph[:, 0]) - .12); Ph = Ph + N * (w * sag * (1.5 * noise(Ph * [1, 3.6, 1] + ph[0], 17., 5, 2) + .5 * np.sin(y * 88 + 2.2 * noise(Ph, 14., 9, 2) + ph[1])))[:, None]; y = Ph[:, 1]; Ph[:, 1] = np.where(y < .014, .001 + np.clip(y + .012, 0, .026) * .5, y); return Ph
+        p = s.shell('boots', k, dict(mat, sole=1), of, 2, 2, .95, post=post, relax=2)
+        for sd, sg in ((('l', 1), ('r', -1)) if straps else ()):  # ankle strap, instep strap and buckle
+            f, b = s.J['foot_' + sd], s.J['ball_' + sd]; th = np.linspace(0, 2 * PI, 20, endpoint=False); fw = norm((b - f) * [1, 0, 1]); sw = np.cross([0, 1., 0], fw)
+            for nm, c, ax, r in (('a', f + [0, .020, -.004], norm(A3(0, 1, 0) - fw * .15), .055), ('i', f * .55 + b * .45 + [0, .018, 0], norm(fw * .9 + A3(0, .55, 0)), .050)): u_ = np.cross(sw, ax); s.strap(f'strap:boot{nm}{sd}', c + r * (np.cos(th)[:, None] * sw + np.sin(th)[:, None] * u_), .020 if nm == 'a' else .016, straps, closed=True, n=12, off=.0075, thick=.004)
+        return p
 
     def top(s, mat, sleeve=1.93, ease=1.05, off=.010, loose=.012, low=None, name='tunic', cuff=.92, neck=1.49, g=4.5, sub=2, steps=(40, 22, 16), prio=1.1, pin_neck=1.452, bend=.06, armhole=.5, shoulder=0., pin_arm=9.):
         """Bodice with sleeves, tucked under the belt; the part below the belt is a separate gathered skirt."""
@@ -105,7 +110,20 @@ class Dress(Wardrobe):
             if tatter: y = y + smooth(.55, 1., k) * tatter * (np.abs(noise(np.stack([np.cos(th) * 9, 0 * th, np.sin(th) * 9], -1), 1., sd + 3, 2)) * 1.6 - .1)
             if lift is not None: y = y + lift(th) * k
             return np.stack([r * np.cos(th), y, r * np.sin(th)], -1)
-        ch = charts or ((lambda c, n: (c * 2) // n) if closed else None); return s.surf(name, f, rows, cols, mat, lambda P: s.skirt_weights(P, calf, spread, reach), closed, ch, thick, prio, lambda k: np.clip(k, 0, 1) ** 1.5 * wind, clear=.003, wr=wr, holes=holes)
+        ch = charts or ((lambda c, n: (c * 2) // n) if closed else None); s.skirts = getattr(s, 'skirts', []) + [name]; return s.surf(name, f, rows, cols, mat, lambda P: s.skirt_weights(P, calf, spread, reach), closed, ch, thick, prio, lambda k: np.clip(k, 0, 1) ** 1.5 * wind, clear=.003, wr=wr, holes=holes)
+
+    def tuck(s, amt=.016):
+        """Pull the trousers in a little where a skirt covers them, so a lifted thigh doesn't come through the cloth."""
+        cov = [q for q in s.pieces if q.name in getattr(s, 'skirts', [])]; ky = s.J['calf_l'][1]
+        if not cov: return
+        kd = cKDTree(np.concatenate([q.hi[0] if q.hi is not None else q.P for q in cov]))
+        hy = s.J['thigh_l'][1]
+        def mv(P):
+            d = kd.query(P)[0]; amt = .015 + .020 * smooth(.20, .06, np.abs(P[:, 1] - hy + .08)) * smooth(-.03, .03, P[:, 2]); w = smooth(.10, .05, d) * smooth(ky + .02, ky + .16, P[:, 1]) * smooth(s.waist + .02, s.waist - .06, P[:, 1]); Q = P.copy()
+            for sd, sg in (('l', 1), ('r', -1)): k = P[:, 0] * sg > 0; am = amt[k]; a, b = s.J['thigh_' + sd], s.J['calf_' + sd]; t = np.clip((a[1] - P[k, 1]) / (a[1] - b[1]), -.2, 1)[:, None]; c = a + (b - a) * t; v = (P[k] - c) * [1, 0, 1]; r = np.linalg.norm(v, axis=1); Q[k] = P[k] - v / r.clip(1e-4)[:, None] * (np.minimum(am, np.maximum(r - .045, 0)) * w[k])[:, None]
+            return Q
+        for q in s.pieces:
+            if q.name.split(':')[0] in ('trousers', 'hose'): q.P = mv(q.P); q.hi = q.hi if q.hi is None else (mv(q.hi[0]), *q.hi[1:])
 
     def slit_skirt(s, name, mat, hem, gap=.05, **k):
         """Riding skirt: split front and back so it falls either side of a saddle."""
@@ -203,12 +221,12 @@ class Dress(Wardrobe):
             return P
         return s.fitted(name, keep, mat, off=off, ease=(ease, 1.03), sub=sub, sim=dict(g=3., steps=(24, 12, 8), bend=bend), pins=lambda P, d: P[:, 1] > neck - .03, prio=prio, snap=snap)
 
-    def cowl(s, mat, r0=.062, r1=.135, y1=None, bag=.05, rows=9, cols=30, name='cowl', folds=5, fat=.030, prio=1.1):
+    def cowl(s, mat, r0=.062, r1=.135, y1=None, bag=.05, rows=13, cols=34, name='cowl', folds=3.2, fat=.030, prio=1.1):
         """Hood pushed back / thick scarf: a slumped roll of cloth round the neck."""
         c = s.J['neck_01'] * [0, 1, 1] + [0, .015, .004]; y1 = c[1] - .055 if y1 is None else y1; ph = s.rng.uniform(0, 6.28, 3); sd = int(s.rng.integers(999))
         def f(k, u):
             th = 2 * PI * u; bk = smooth(-.2, -1., np.sin(th)); a = PI * (1.02 - 1.0 * k); rm = (r0 + r1) / 2 + .010 * bk; rr = (r1 - r0) / 2 + bag * .35 * bk; w = noise(np.stack([np.cos(th) * 1.3, k * 2.2, np.sin(th) * 1.3], -1), 1., sd, 2); fo = .010 * np.sin(folds * k * PI + 2.2 * w + ph[0] + th * .5) + .005 * np.sin(3 * th + ph[1] + 3 * k)
-            r = rm + (rr + fo) * np.cos(a); y = c[1] + (fat + .35 * fo + .012 * bk) * np.sin(a) - (c[1] - y1) * k ** 1.3 - .018 * smooth(.2, 1, np.sin(th)) - bag * .9 * bk * k ** 1.5; return np.stack([r * 1.02 * np.cos(th), y, c[2] + r * .98 * np.sin(th) - .010 * bk * k], -1)
+            r = rm + (rr + fo) * np.cos(a); r = r - .012 * smooth(.16, 0, k); y = -.045 * smooth(.16, 0, k) + c[1] + (fat + .35 * fo + .012 * bk) * np.sin(a) - (c[1] - y1) * k ** 1.3 - .018 * smooth(.2, 1, np.sin(th)) - bag * .9 * bk * k ** 1.5; return np.stack([r * 1.02 * np.cos(th), y, c[2] + r * .98 * np.sin(th) - .010 * bk * k], -1)
         def wt(P): W = np.zeros((len(P), NJ)); k = smooth(c[1] - .02, c[1] + .035, P[:, 1]); W[:, IDX['neck_01']] = .55 * k; W[:, IDX['spine_03']] = 1 - .55 * k; return W
         return s.surf(name, f, rows, cols, mat, wt, True, lambda c_, n: (c_ * 2) // n, .004, prio, None, clear=.004, wr=.0025, wrf=22., F=.4)
 
@@ -314,9 +332,9 @@ class Dress(Wardrobe):
         if (N @ out).sum() < 0: T = T[:, ::-1]
         W = np.zeros((len(P), NJ)); W[:, IDX[f'lowerarm_{sd}']] = 1; Ph, Th, _ = loop_subdiv(P, T, [], 2); q = Piece('shield', P, T, W, mat, None, (Ph + norm(np.repeat(out[None], len(Ph), 0)) * (noise(Ph, 22., 3, 2) * .002)[:, None], Th, Ph), None, .012, .8); s.pieces.append(q); return q
 
-    def furline(s, H, piece, n=230, L=.045, w=.030, sel=None, down=1.0, out=.35, tiles=('fu',)):
+    def furline(s, H, piece, n=230, L=.045, w=.030, sel=None, down=1.0, out=.16, tiles=('fu',)):
         """Real tufts over a fleece shell."""
-        Q = Collider(piece.P, piece.T, np.zeros(len(piece.P)), None, .010); k = np.arange(len(Q.P)) if sel is None else np.where(sel(Q.P))[0]; r = np.sqrt(len(k) * .010 ** 2 / 1.3 / n) * .9; i = k[hr.poisson(Q.P[k], np.ones(len(k)), r, s.rng)]; P, N = Q.P[i], Q.N[i]; d = np.stack([0 * P[:, 0], -down + 0 * P[:, 0], 0 * P[:, 0]], 1); d = d - N * (d * N).sum(1, keepdims=True); d = norm(norm(d) + N * out + s.rng.normal(0, .22, d.shape)); LL = L * s.rng.uniform(.7, 1.25, len(i)); C = np.stack([P - N * .004, P + d * LL[:, None] * .55, P + (d * .92 + np.array([0, -.22, 0])) * LL[:, None]], 1); b = len(H.parts); H.add(C, np.repeat(N[:, None], 3, 1), w * s.rng.uniform(.8, 1.2, len(i)), tiles, taper=(.8, 1.), nmix=0, tilt=.3, ao0=.55); m = H.parts[-1]; j = cKDTree(piece.P).query(m['P'])[1]; m['W'] = piece.W[j]; return m
+        Q = Collider(piece.P, piece.T, np.zeros(len(piece.P)), None, .010); k = np.arange(len(Q.P)) if sel is None else np.where(sel(Q.P))[0]; r = np.sqrt(len(k) * .010 ** 2 / 1.3 / n) * .9; i = k[hr.poisson(Q.P[k], np.ones(len(k)), r, s.rng)]; P, N = Q.P[i], Q.N[i]; d = np.stack([0 * P[:, 0], -down + 0 * P[:, 0], 0 * P[:, 0]], 1); d = d - N * (d * N).sum(1, keepdims=True); d = norm(norm(d) + N * out + s.rng.normal(0, .10, d.shape)); LL = L * s.rng.uniform(.7, 1.25, len(i)); C = np.stack([P - N * .004, P + d * LL[:, None] * .55, P + (d * .92 + np.array([0, -.22, 0])) * LL[:, None]], 1); b = len(H.parts); H.add(C, np.repeat(N[:, None], 3, 1), w * s.rng.uniform(.8, 1.2, len(i)), tiles, taper=(.9, 1.), nmix=0, tilt=.07, ao0=.72); m = H.parts[-1]; j = cKDTree(piece.P).query(m['P'])[1]; m['W'] = piece.W[j]; m['N'] = norm(.25 * m['N'] + .75 * vn(piece.P, piece.T)[j]); return m
 
     # ------------------------------------------------------------------ bare skin
     def hands(s, skin, t=None, burn=0., tris=560, extra=(), gain=.92):

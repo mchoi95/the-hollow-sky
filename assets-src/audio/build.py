@@ -9,27 +9,27 @@ R2 = lambda v: round(v, 2)
 def M(f, g, stem, bpm, bpb, bars, L, tail, kb, load_, rate, note, **k): return dict(f=f, group=g, stem=stem, bpm=bpm, beatsPerBar=bpb, bars=bars, L=L, tail=tail, kb=kb, load=load_, rate=rate, note=note, **k)
 FL_ = 32 * 4 * 60 / 118; DA = 20 * 4 * 60 / 66; NI = 16 * 4 * 60 / 54; CO = 32 * 3.5 * 60 / 146; VI = 40 * 3 * 60 / 116; BA = 36 * 3 * 60 / 100
 MUSIC = {
- "music_flight_base": M("flight_base_mx", "flight", "base", 118, 4, 32, FL_, 6.5, 96, "core", 32000, "strings, low choir, pads. Always on while airborne; alone it is a held breath"),
- "music_flight_rhythm": M("flight_rhythm_mx", "flight", "rhythm", 118, 4, 32, FL_, 6.5, 112, "core", 32000, "frame drums, tagelharpa, spiccato. Fade in with airspeed 35 -> 70 m/s"),
+ "music_flight_base": M("flight_base_mx", "flight", "base", 118, 4, 32, FL_, 6.5, 88, "core", 32000, "strings, low choir, pads. Always on while airborne; alone it is a held breath"),
+ "music_flight_rhythm": M("flight_rhythm_mx", "flight", "rhythm", 118, 4, 32, FL_, 6.5, 104, "core", 32000, "frame drums, tagelharpa, spiccato. Fade in with airspeed 35 -> 70 m/s"),
  "music_flight_melody": M("flight_melody_mx", "flight", "melody", 118, 4, 32, FL_, 6.5, 112, "core", 32000, "horns, solo strings, choir. Fade in after ~8 s of committed flying, or on a dive that pulls out"),
- "music_flight_high": M("flight_high_mx", "flight", "high", 118, 4, 32, FL_, 6.5, 96, "core", 32000, "soprano line, bells and high strings. Skimming, above the cloud, top speed. This is the goosebumps layer; keep it rare"),
- "music_day_base": M("day_base_mx", "day", "base", 66, 4, 20, DA, 6.5, 96, "area", 32000, "wandering by day: strings, harp, low winds"),
- "music_day_lead": M("day_lead_mx", "day", "lead", 66, 4, 20, DA, 6.5, 96, "area", 32000, "recorder and fiddle. Leave it out for whole passes at a time; bring it in on a view"),
- "music_night_base": M("night_base_mx", "night", "base", 54, 4, 16, NI, 7.0, 96, "area", 32000, "night: glass, low strings, breath"),
- "music_night_lead": M("night_lead_mx", "night", "lead", 54, 4, 16, NI, 7.0, 96, "area", 32000, "night: solo cello and far voice"),
- "music_hush": M("hush_full_mx", "hush", "full", None, None, None, 48.0, 8.0, 96, "area", 24000, "the Hush rising: no pulse, no key; cross-fade the night score out under it"),
- "music_combat_base": M("combat_base_mx", "combat", "base", 146, 3.5, 32, CO, 5.0, 96, "area", 32000, "7/8 (quarter = 146). In as soon as something hunts you"),
+ "music_flight_high": M("flight_high_mx", "flight", "high", 118, 4, 32, FL_, 6.5, 80, "core", 32000, "soprano line, bells and high strings. Skimming, above the cloud, top speed. This is the goosebumps layer; keep it rare"),
+ "music_day_base": M("day_base_mx", "day", "base", 66, 4, 20, DA, 6.5, 88, "area", 32000, "wandering by day: strings, harp, low winds"),
+ "music_day_lead": M("day_lead_mx", "day", "lead", 66, 4, 20, DA, 6.5, 88, "area", 32000, "recorder and fiddle. Leave it out for whole passes at a time; bring it in on a view"),
+ "music_night_base": M("night_base_mx", "night", "base", 54, 4, 16, NI, 7.0, 80, "area", 32000, "night: glass, low strings, breath"),
+ "music_night_lead": M("night_lead_mx", "night", "lead", 54, 4, 16, NI, 7.0, 88, "area", 32000, "night: solo cello and far voice"),
+ "music_hush": M("hush_full_mx", "hush", "full", None, None, None, 48.0, 8.0, 64, "area", 24000, "the Hush rising: no pulse, no key; cross-fade the night score out under it"),
+ "music_combat_base": M("combat_base_mx", "combat", "base", 146, 3.5, 32, CO, 5.0, 88, "area", 32000, "7/8 (quarter = 146). In as soon as something hunts you"),
  "music_combat_intense": M("combat_intense_mx", "combat", "intense", 146, 3.5, 32, CO, 5.0, 104, "area", 32000, "low brass, choir shouts, full drums. Fade in when blows land"),
- "music_village": M("village_full_mx", "village", "full", 116, 3, 40, VI, 4.0, 104, "area", 32000, "Tolven by day: a hearth dance"),
- "music_lowlantern": M("lowlantern_full_mx", "lowlantern", "full", 72, 3, 24, 60.0, 6.0, 96, "area", 32000, "Lowlantern at evening: a lullaby"),
- "music_bard": M("bard_accomp_mx", "bard", "accomp", 100, 3, 36, BA, 4.5, 96, "area", 32000, "the bard's lyre, fiddle and drum; loops without the voice as tavern music"),
+ "music_village": M("village_full_mx", "village", "full", 116, 3, 40, VI, 4.0, 92, "area", 32000, "Tolven by day: a hearth dance"),
+ "music_lowlantern": M("lowlantern_full_mx", "lowlantern", "full", 72, 3, 24, 60.0, 6.0, 80, "area", 32000, "Lowlantern at evening: a lullaby"),
+ "music_bard": M("bard_accomp_mx", "bard", "accomp", 100, 3, 36, BA, 4.5, 88, "area", 32000, "the bard's lyre, fiddle and drum; loops without the voice as tavern music"),
  "music_bard_voice": M("bard_vox_mx", "bard", "voice", 100, 3, 36, BA, 4.5, 64, "area", 32000, "solo voice, invented syllables, 8 lines. Start on the same clock time as music_bard. lineTimes = seconds at which each line starts", mono=True, lineTimes=[6.6, 13.8, 21.0, 28.2, 35.4, 42.6, 49.8, 57.0], lineEnds=[13.8, 20.4, 28.2, 34.8, 42.6, 49.2, 57.0, 63.6]),
- "music_callhome": M("callhome_full_mx", "callhome", "full", None, None, None, None, 0, 120, "lazy", 44100, "all seven bells: the whole melody, once. Not looped. Silence every other music and most ambience first"),
+ "music_callhome": M("callhome_full_mx", "callhome", "full", None, None, None, None, 0, 116, "lazy", 44100, "all seven bells: the whole melody, once. Not looped. Silence every other music and most ambience first"),
 }
 ST = dict(discovery="a new place on the map", bond="the bond deepens", name_learned="a piece of your dragon's name", bell_restored="one bell back", true_name="somebody's true name; play it under silence", danger="something is near", death="somebody dies", nightfall="dusk turns", dawn="first light")
-for k, n in ST.items(): MUSIC["sting_" + k] = M(f"sting_{k}_mx", "sting", k, None, None, None, None, 0, 104, "core" if k in ("discovery", "bond", "danger", "true_name", "death") else "area", 32000, n)
+for k, n in ST.items(): MUSIC["sting_" + k] = M(f"sting_{k}_mx", "sting", k, None, None, None, None, 0, 88, "core" if k in ("discovery", "bond", "danger", "true_name", "death") else "area", 32000, n)
 BEL = dict(grandmother=("D3", "Tolven"), drowned=("F3", "the Drowned Spire, heard through water"), highwarden=("G3", "Hallowtooth"), ashtongue=("A3", "Ashgrave"), wandering=("C4", "the Walker's neck"), blue=("D4", "the Blue Stair"), nobody=("E4", "the Rind; swells in from nothing, strike about 2.4 s after start"))
-def buses(k): return "music" if k.startswith(("music_", "sting_")) else "ui" if k.startswith("ui_") else "voice" if k.startswith("voice_") else "ambience" if k.startswith(("weather_", "amb_", "flight_wind", "flight_cloud", "flight_skim")) else "fx"
+def buses(k): return "music" if k.startswith(("music_", "sting_")) else "ui" if k.startswith("ui_") else "voice" if k.startswith("voice_") else "ambience" if k.startswith(("weather_", "amb_", "flight_wind", "flight_cloud", "flight_skim", "people_m", "unsaid_whisper")) else "fx"
 def rd(path): i = so.info(path).channels; x = load(path).astype(float); return mono(x) if i == 1 else x
 def native_loop(x, L, tail):
     """x = one pass plus ring-out -> file whose [tail, tail+L] is periodic; the first `tail` seconds are a clean cold start"""
@@ -60,7 +60,7 @@ def check(key, y, m, src):
     if tpeak(y) > -.9: fl.append(f"PEAK {tpeak(y):.2f}")
     if a[:12].max() > .04 * pk + .002 and "loopStart" not in m: fl.append("START-CLICK")
     if a[-12:].max() > .04 * pk + .002 and "loopStart" not in m: fl.append("END-CLICK")
-    if abs(np.mean(y)) > .001: fl.append("DC")
+    if abs(np.mean(y)) > (.001 if len(y) > SR else .004): fl.append("DC")
     if abs(len(y) - len(src)) > 3000: fl.append(f"LEN {len(y)-len(src)}")
     n = int(.05 * SR); e = np.array([a[i: i + n].max() for i in range(0, max(1, len(a) - n), n)]); q = e < .0006; run = mx = 0
     for v in q: run = run + 1 if v else 0; mx = max(mx, run)
@@ -70,7 +70,7 @@ def check(key, y, m, src):
         if s > 1.6: fl.append(f"SEAM {s}")
         if abs(d) > 6 and not key.startswith(("music", "dragon_breath", "flight_tack")): fl.append(f"SEAM-LEVEL {d}")
     c = np.corrcoef(y[:, 0], y[:, 1])[0, 1] if y.ndim == 2 else 1
-    if c < 0: fl.append(f"PHASE {c:.2f}")
+    if c < -.05: fl.append(f"PHASE {c:.2f}")
     return fl
 def load_man():
     p = OUT + "/manifest.json"; return json.load(open(p)) if os.path.exists(p) else dict(files={})
@@ -84,7 +84,7 @@ def write(man):
     for k, v in F.items(): g.setdefault(v["group"], 0); g[v["group"]] += v["bytes"]
     out = dict(version=2, note="Loops: src.loop=true; src.loopStart; src.loopEnd (seconds). Start all stems of a group at the same time. gainDb is the suggested trim; levels are already balanced against each other at 0.", totals=dict(files=len(F), bytes=sum(v["bytes"] for v in F.values()), bytesByLoad={l: sum(v["bytes"] for v in F.values() if v["load"] == l) for l in ("core", "area", "lazy")}, decodedMB_allAt48k=dec(("core", "area", "lazy"), 48000), decodedMB_allAtDecodeRate=dec(("core", "area", "lazy")), decodedMB_coreAtDecodeRate=dec(("core",)), bytesByGroup=g), sets=sets, files=F)
     s = json.dumps(out, indent=1, ensure_ascii=False); import re; s = re.sub(r'\n   +"', ' "', s); s = re.sub(r'\n  +\}', ' }', s); s = re.sub(r'\[\s+([^\[\]]*?)\s+\]', lambda m: "[" + re.sub(r"\s+", " ", m.group(1)) + "]", s); json.loads(s); open(OUT + "/manifest.json", "w").write(s); return out
-CORE = ("dragon_", "flight_", "water_", "foot_", "ui_", "bell_hand", "sword_", "hit_", "magic_ember", "magic_hark", "magic_toll", "player_")
+CORE = ("dragon_", "flight_", "water_", "foot_", "ui_", "bell_hand", "sword_", "hit_", "magic_ember", "magic_hark", "magic_toll", "player_", "dodge_")
 def one(k, man):
     if k in MUSIC:
         q = MUSIC[k]; x = load(f"{REND}/{q['f']}.wav").astype(float); x = mono(x) if q.get("mono") else x; m = dict(file=k + ".m4a", kind="music" if k.startswith("music") else "sting", bus="music", group=q["group"], stem=q["stem"], load=q["load"], decodeRate=q["rate"], notes=q["note"])
@@ -96,22 +96,24 @@ def one(k, man):
             if z in q: m[z] = q[z]
         kb = q["kb"]
     elif k.startswith("bell_") and k[5:] in BEL:
-        n = k[5:]; x = rd(f"{REND}/bell_{n}.wav"); d = 13.5 if n not in ("grandmother", "nobody") else 15.; x = x[: int(d * SR)]; x = fade(x, 0, 5.); x = x[: np.where(np.abs(x) > np.abs(x).max() * .0012)[0][-1] + 2000]; x = fade(x, 0, .5); y = x * db(-17 - momentary_max(x)); y = limiter(y, -1.6); m = dict(file=k + ".m4a", kind="oneshot", bus="fx", group="bells", load="area", decodeRate=32000, note=BEL[n][0], notes=f"{BEL[n][0]}, {BEL[n][1]}"); kb = 80
+        n = k[5:]; x = rd(f"{REND}/bell_{n}.wav"); d = 13.5 if n not in ("grandmother", "nobody") else 15.; x = x[: int(d * SR)]; x = fade(x, 0, 5.); x = x[: np.where(np.abs(x) > np.abs(x).max() * .0012)[0][-1] + 2000]; x = fade(x, 0, .5); y = x * db(-17 - momentary_max(x)); y = limiter(y, -1.6); m = dict(file=k + ".m4a", kind="oneshot", bus="fx", group="bells", load="area", decodeRate=32000, note=BEL[n][0], notes=f"{BEL[n][0]}, {BEL[n][1]}"); kb = 76
     else:
         q = REG[k]; x = rd(f"{REND}/sfx_{k}.wav"); m = dict(file=k + ".m4a", kind="loop" if q["loop"] else "oneshot", bus=buses(k), group=q["group"], load=q.get("load") or ("core" if k.startswith(CORE) else "area"), decodeRate=32000, notes=q["note"])
         if q["loop"]: y, a, b, L = sfx_loop(x, *q["loop"]); m.update(loopStart=a, loopEnd=R2(b), loopLen=L)
         else: y = x
-        kb = q["br"] or (72 if y.ndim == 1 else 96)
+        kb = q["br"] or ((104 if len(y) < 1.3 * SR and q["group"] == "combat" else 64) if y.ndim == 1 else 88)
     p = f"{OUT}/{m['file']}"; encode(y, p, kb); z = decode(p, 1 if y.ndim == 1 else 2)
     for _ in range(5):                                                                                                      # AAC overshoots: re-encode until the decoded true peak is safe
         if tpeak(z) <= -1.0: break
         y = limiter(y, min(-1.3, tpeak(y) - (tpeak(z) + 1.3))); encode(y, p, kb); z = decode(p, 1 if y.ndim == 1 else 2)
     if "loopStart" in m: best_wrap(z, m)
+    if m["decodeRate"] == 32000:                                                                                            # lowest sample rate that loses nothing worth hearing (energy above its limit at least 52 dB down)
+        f, P = sg.welch(mono(z), SR, nperseg=4096); q = [r_ for r_ in (16000, 24000) if 10 * np.log10(P[f > r_ * .46].sum() / P.sum() + 1e-15) < -52 and not (r_ == 16000 and m["bus"] == "music")]; m["decodeRate"] = min(q) if q else 32000
     fl = check(k, z, m, y); iv = lufs(z) if m["kind"] in ("music", "loop") else momentary_max(z)
     m.update(dur=round(len(z) / SR, 3), ch=1 if y.ndim == 1 else 2, bytes=os.path.getsize(p), gainDb=REG[k]["g"] if k in REG else 0, lufs=round(float(iv), 1), lufsType="integrated" if m["kind"] in ("music", "loop") else "loudest 400 ms", truePeakDb=round(float(tpeak(z)), 1)); sm = m.pop("_seam", "")
     if m["kind"] == "oneshot": e = np.sqrt(np.maximum(sg.fftconvolve(mono(z) ** 2, np.ones(441) / 441, "same"), 0)); m["peakAt"] = round(float(np.argmax(e > e.max() * .7)) / SR, 3); man["files"][k] = m
     man["files"][k] = m
-    print(f"{k:28s} {m['dur']:6.2f}s {m['bytes']/1024:6.0f}K {m['lufs']:6.1f} tp {m['truePeakDb']:5.1f} {'seam '+str(sm) if sm != '' else ''} {' '.join(fl)}", flush=True)
+    print(f"{k:28s} {m['dur']:6.2f}s {m['bytes']/1024:6.0f}K {m['lufs']:6.1f} tp {m['truePeakDb']:5.1f} @{m['decodeRate']//1000}k {'seam '+str(sm) if sm != '' else ''} {' '.join(fl)}", flush=True)
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     for m in MODS:

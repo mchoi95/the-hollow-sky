@@ -79,7 +79,7 @@ def lips_mask():
 HL = np.array([(0, 92), (55, 86), (110, 90), (165, 112), (205, 142), (238, 172), (268, 206), (296, 262), (318, 330), (345, 392), (400, 396), (470, 300)], float)
 def hairline(p=None, soft=1.):
     """Where scalp hair grows, 0..1 in atlas space. p: recede (whole line moves up), temples (corners cut in), bald (crown goes), widow (peak)."""
-    p = p or {}; d = fields(); dx = np.abs(XX - MX); y0 = np.interp(dx, HL[:, 0], HL[:, 1]); y0 = y0 - 60 * p.get('recede', 0) * smooth(260, 160, dx) - 95 * p.get('temples', 0) * np.exp(-((dx - 175) / 62) ** 2) + 26 * p.get('widow', 0) * np.exp(-(dx / 38) ** 2); w = 13 * soft; n = noise(d['P'].astype(float), 230., 17, 2) * 9
+    p = p or {}; d = fields(); dx = np.abs(XX - MX); y0 = np.interp(dx, HL[:, 0], HL[:, 1]); y0 = y0 - 60 * p.get('recede', 0) * smooth(260, 160, dx) - 95 * p.get('temples', 0) * np.exp(-((dx - 175) / 62) ** 2) + 26 * p.get('widow', 0) * np.exp(-(dx / 38) ** 2) - 85 * p.get('side', 0) * smooth(255, 305, dx); w = 13 * soft * (1 + 1.6 * p.get('side', 0) * smooth(250, 300, dx)); n = noise(d['P'].astype(float), 230., 17, 2) * 9
     m = smooth(y0 + w, y0 - w, YY + n) * smooth(18, 34, YY + 0 * dx + 40 * (dx > 0)); P = d['P']; sc = smooth(1.545, 1.572, P[..., 1] + .004 * n / 9 + .10 * smooth(.02, .06, P[..., 2]) ); m = np.where(d['tag'] == 1, sc, np.where(d['tag'] == 0, m, 0))
     if p.get('bald'):  # hair left only round the sides and back
         top = smooth(1.690, 1.715, P[..., 1] + .010 * n / 9 + .30 * np.clip(P[..., 2] - .0, 0, 1)); m = m * (1 - top * p['bald'])
@@ -137,6 +137,7 @@ def make(p, res_hair=(.12, .09, .07), seed=1):
     A = A * np.exp(-(lp - np.log(Lr)) * k)[..., None]
     ez = both(393, 248, 74, 40, 4) * p.get('lidlight', .75); lp2 = ndi.gaussian_filter(np.log((A @ [.2126, .7152, .0722]).clip(1e-3)), 11); A = A * np.exp(-(lp2 - np.log(Lr) + .12) * ez)[..., None]
     # detail boost of what the upsampled photo still holds
+    lz = np.clip(both(393, 250, 46, 9, 4), 0, 1)[..., None] * p.get('lidcalm', .85); A = A * (1 - lz) + np.stack([ndi.gaussian_filter(A[..., c], (4, 9)) for c in range(3)], -1) * lz
     lg = np.log(A.clip(1e-3)); hp = lg - ndi.gaussian_filter(lg, (3.0, 3.0, 0)); A = np.exp(lg + hp * p.get('photo_sharp', .7))
     # the photographs have teeth and shadow between the lips: rebuild the lips from the skin tone plus only the fine grain of the photo
     Lp = (A @ [.2126, .7152, .0722]); cheek = np.median(A[ck], 0); grain = np.exp(np.clip(np.log(Lp.clip(1e-3)) - ndi.gaussian_filter(np.log(Lp.clip(1e-3)), 4), -.12, .12)); lt = np.array(p.get('liptint', [.92, .60, .60])); lc = cheek * lt; ll_ = lip_loops(); lipA = lc * (grain * (1 - .16 * (YY < 548)) * (1 + .10 * smooth(5.8, 4.2, ll_) * (YY > 560)))[..., None]; A = A * (1 - lip[..., None]) + lipA * lip[..., None]
@@ -168,7 +169,7 @@ def make(p, res_hair=(.12, .09, .07), seed=1):
         cm = np.clip(both(330, 330, 90, 90) + both(372, 300, 60, 24) + .5 * both(300, 470, 90, 90) + .6 * (tag >= 2), 0, 1) * (1 - lip); h += cr * cm * .00015 * w
         up = blob(MX, 500, 62, 16) * (1 - lip); h += (smooth(.0, .35, np.abs(noise(P * [1, .12, .3], 420., 41 + seed))) - 1) * up * .0004 * max(w - .4, 0) * 1.6
     # lips: vertical furrows + chapping
-    lf = smooth(.0, .4, np.abs(noise(P * [1, .16, .16], 620., 51 + seed))) - 1; h += lf * lip * .00022 * (1 + p.get('chapped', .4)); fl = smooth(.35, .6, noise(P, 330., 57 + seed, 2)) * lip * p.get('chapped', .4); h += fl * .00012
+    lf = smooth(.0, .4, np.abs(noise(P * [1, .16, .16], 620., 51 + seed))) - 1; h += lf * lip * .00014 * (1 + p.get('chapped', .4)); fl = smooth(.35, .6, noise(P, 330., 57 + seed, 2)) * lip * p.get('chapped', .4); h += fl * .00012
     # neck rings
     nk = (tag == 2) | (tag == 0) & (YY > 690); yy3 = P[..., 1] + .006 * q(25, 61); h += -np.exp(-((((yy3 - 1.475) / .022) % 1 - .5) / .09) ** 2) * nk * .0004 * w * smooth(1.44, 1.47, P[..., 1])
     scarA = np.zeros((H, W))
@@ -187,14 +188,14 @@ def make(p, res_hair=(.12, .09, .07), seed=1):
         fa, _, fi = worley(P + .002 * np.stack([q(130, 24), q(130, 25), q(130, 26)], -1), 75., seed + 19); tint(smooth(.38, .22, fa / (.35 + .8 * fi)) * (fi > .62) * p.get('agespots', max(age - .55, 0)) * 1.3 * (1 - lip), [.72, .58, .48])
     for x, y, r in p.get('moles', []): m = blob(x, y, r, r, 3.5); tint(m, [.42, .28, .22]); h += blob(x, y, r * .9, r * .9, 3) * .0004
     if p.get('lipcol') is not None: tint(lip, p['lipcol'])
-    tint(lip * smooth(.2, .8, -lf) * .6, [.72, .60, .60]); tint(fl, [1.18, 1.22, 1.2]); tint(lip * p.get('lipfade', age * .6), [.98, 1.22, 1.20])
+    tint(lip * smooth(.2, .8, -lf) * .32, [.78, .66, .66]); tint(fl, [1.18, 1.22, 1.2]); tint(lip * p.get('lipfade', age * .6), [.98, 1.22, 1.20])
     # rind of the lids and inner corners stay pink and wet
     tint((tag == 5) * 1.0 + both(443, 274, 9, 6), [1.05, .74, .72])
     rimm, wetl = lid_line(); tint(rimm * p.get('lashline', .75), [.50, .34, .32]); tint(wetl, [1.05, .80, .78])
     slit = smooth(3.0, 1.8, ll_) * (tag == 0); tint(slit * smooth(3., 2., np.abs(ll_ - 2.4)) * .5, [.62, .50, .50])
     if scarA.any(): tint(scarA, [1.16, 1.02, 1.0]); tint(np.clip(ndi.gaussian_filter(scarA, 4) - scarA * .7, 0, 1), [.98, .74, .72])
     # brow bed & scalp
-    hc = np.array(res_hair, float); A = A * (1 - (hairy * p.get('scalp', .66))[..., None]) + (hc * .55 + .25 * A * .6) * (.7 + .6 * (L / Lr))[..., None] * (hairy * p.get('scalp', .66))[..., None]
+    hc = np.array(res_hair, float); A = A * (1 - (hairy * p.get('scalp', .66))[..., None]) + (hc * .62 + .10 * A) * (.8 + .4 * np.clip(L / Lr, 0, 1.2))[..., None] * (hairy * p.get('scalp', .66))[..., None]
     A = A * (1 - .0) 
     bald = p.get('bald')
     beard = beard_mask(); st = p.get('stubble', 0)
@@ -212,7 +213,7 @@ def make(p, res_hair=(.12, .09, .07), seed=1):
     nrm = height_to_normal(ndi.gaussian_filter(h, .55), pu, pv, p.get('relief', 1.25))
     ro = None; nrm[~d['mask']] = [0, 0, 1]; nrm = nrm * (1 - slit * .8)[..., None] + np.array([0, 0, 1.]) * (slit * .8)[..., None]
     ro = .54 + .05 * age - .13 * blob(MX, 150, 140, 60) - .15 * blob(MX, 395, 44, 60) - .06 * blob(MX, 640, 60, 34) + .03 * both(330, 420, 90, 90) + .05 * q(70, 101, 3) - .10 * np.clip(-pore, 0, 1) * 0 + .06 * np.clip(cav, 0, 1)
-    ro = ro - lip * (.12 - .14 * fl) * (1 - .4 * age) ; ro = ro * (1 - (tag == 5)) + .22 * (tag == 5); ro -= .10 * both(395, 262, 50, 12); ro += .1 * hairy; ro = np.where(tag == 4, .42, ro); ro = np.where(tag == 0, ro + (.88 - ro) * smooth(3.6, 2.6, ll_), ro) - .05 * scarA + p.get('dry', 0) - .22 * wetl + .15 * p.get('ash', 0)
+    ro = ro - lip * (.12 - .14 * fl) * (1 - .4 * age) ; ro = ro * (1 - (tag == 5)) + .22 * (tag == 5); ro -= .10 * both(395, 262, 50, 12); ro += .1 * hairy; ro = np.where(tag == 4, .75, ro); ro = np.where(tag == 0, ro + (.88 - ro) * smooth(3.6, 2.6, ll_), ro) - .05 * scarA + p.get('dry', 0) - .22 * wetl + .15 * p.get('ash', 0)
     ro -= p.get('oily', .0) * (blob(MX, 150, 160, 70) + blob(MX, 395, 50, 70) + .5 * both(352, 380, 80, 50))
     cavity = np.clip(1 - np.clip(cav, 0, 1) * .55, 0, 1); cavity = np.where(tag == 4, .22, cavity) * (1 - .62 * smooth(3.0, 1.2, ll_) * (tag == 0))
     return dict(albedo=A, normal=nrm, rough=np.clip(ro, .12, .95), ao=cavity, h=h, lip=lip, beard=beard, hairy=hairy)

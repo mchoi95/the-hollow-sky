@@ -97,6 +97,13 @@ def depenetrate(P, T, col, m=.004, it=8, fix=None):
     return P
 
 
+def settle(P, T, col, m=.004, it=5, fix=None, rounds=3):
+    """depenetrate, but the whole neighbourhood gives way instead of single vertices popping out as spikes"""
+    Q = depenetrate(P, T, col, m, it, fix)
+    for _ in range(rounds): D = lap(Q - P, T, 2, .6, fix); Q = depenetrate(P + D, T, col, m, 2, fix)
+    return Q
+
+
 def vn(P, T):
     f = np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]]); N = np.zeros_like(P)
     for i in range(3): np.add.at(N, T[:, i], f)

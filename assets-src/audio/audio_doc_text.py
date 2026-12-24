@@ -52,6 +52,7 @@ Everything grows from one seven-note figure, the bells' call: D F G A C D' E'. I
 
 Orchestra: sampled real instruments played by a small phrase engine (dynamics, vibrato layers, round robins, human timing), voice-led by a script that penalises parallel fifths and semitone rubs, in a computed stone-and-valley reverb. Choir and bard: one real baritone vowel, moved to other pitches, vowels and singer sizes by a vocoder. Bells: additive synthesis from the partials of real tuned bells, with paired partials that beat.
 
+{SCENES}
 ## Every key
 
 {tabs}
@@ -93,12 +94,37 @@ Only CC0 and CC-BY material was used. Nothing here is quoted from existing music
 
 **Tools, not shipped:** Kokoro-82M text-to-speech model (Apache 2.0) through kokoro-onnx (MIT) for a little speaker colour in the choir{KOK}; WORLD vocoder (BSD); Rubber Band through ffmpeg for stretching; ffmpeg's AAC encoder. The generated audio contains no part of those programs. One library, Kudu Shofar by Starbirth, was downloaded, found to forbid redistribution, and **not used**.
 """
-EXTRA = ""; KOK = ""
-EARS = """- whether the choir and the bard sound like people or like a machine being people;
+KOK = " and for the raw speech behind the villagers' and the Unsaid's voices"
+EXTRA = """- **Bells:** computed from scratch, partial by partial (hum, prime, tierce, quint, nominal and up), with paired partials that beat slowly. Their minor and major tierces were chosen so that all seven agree with each other when they ring together. `bell_drowned` is filtered as if heard through water.
+- **Villagers' voices:** a speech model was given raw sounds of an invented language, then every line was re-pitched, re-timed and re-voiced for age and feeling. No real person is speaking and no real words are said. The child voices are adult voices moved up in pitch and throat size.
+- **The Unsaid:** the same invented speech with the vocal folds taken out, so only breath is left.
+- **Drift-whales, wolves' howls, owls, hoarbacks, wild dragons:** computed throats, some over real animal recordings. Sheep, crows, birds, insects, children laughing, the rider's cries, footsteps, steel, wood, water, thunder and fire start from real recordings, cut and layered.
+- **Hark, Toll, Ember, interface:** designed. The listening tone is one low D whose own harmonics are picked out one after another, the way an overtone singer does it. Interface sounds are paper, wood, quill and very soft bell tones."""
+EARS = """- whether the choir, the bard and the villagers sound like people or like a machine being people;
 - whether the roars thrill or merely growl, and whether the three ages read as one dragon;
 - whether the flight melody is memorable, and whether the four stems give the lift they were written for;
-- whether any loop becomes tiresome after ten minutes;
-- the balance between music, wind and wing-beats at speed, on a phone speaker."""
-WEAK = """- **Choir and bard's voice.** Real vowel, computed everything else. Consonants are the likeliest giveaway. The mix keeps the choir behind the orchestra for that reason; the bard is exposed.
-- **Solo fiddle and horn lines.** Sampled notes joined by script: phrasing is plausible on paper but has no true legato.
-- **`dragon_chirrup`.** Almost pure synthesis; it may sound like a toy beside the roars."""
+- whether blows feel heavy. They are short and dense on paper; freezing the picture for 60 to 90 ms on contact will do as much as the sound;
+- whether any loop becomes tiresome after ten minutes. None has an obvious landmark in its spectrogram, but the ear is better at this than the eye;
+- the balance between music, wind and wing-beats at speed, on a phone speaker. `qa_mix.py` plays the shipped files together in five situations and finds nothing important buried, which is a check, not a judgement."""
+WEAK = """In the order I would replace them if a real budget appeared:
+
+1. **The bard's voice and the choir.** One real vowel, computed everything else. Consonants are the likeliest giveaway. The choir sits behind the orchestra for that reason; the bard is exposed.
+2. **Laughter and grief in the villagers' barks.** Speech models do not laugh or weep. The laughs are shaped "ha ha"s and the griefs are slow, falling, shaking lines. If any bark makes you wince, drop `_laugh` first; `people_children` is a real recording and is safe.
+3. **Child voices (`voice_girl_*`, `voice_boy_*`).** Adults made smaller.
+4. **Solo fiddle, cello and horn lines.** Sampled notes joined by script: plausible phrasing, no true legato.
+5. **`dragon_chirrup`.** Almost pure synthesis; it may sound like a toy beside the roars.
+6. **One sheep, two crows.** Three sheep and three crows were made from very few recordings, so a large flock will sound related.
+7. **AAC at 64 to 112 kbps.** Chosen to stay under 22 MB. Cymbals and strings in the quieter stems lose some air above 14 kHz. If there is room, raise `music_flight_melody` and `music_callhome` first (edit the numbers in `build.py` and re-run it)."""
+SCENES = """## Playing the world
+
+- **Speed.** `flight_wind_low_loop` up to about 45 m/s, crossing into `flight_wind_high_loop`, full at 100 m/s with `playbackRate` 0.9 to 1.25. `flight_skim_loop` by closeness to water times speed. In cloud, bring up `flight_cloud_loop` and pull the other winds down 8 dB. The live noise wind already in `src/audio/sound.js` works under these; lower it by about 6 dB so the two do not add up to a hiss.
+- **Wings.** `dragon_wing_heavy` on each powered down-beat, `dragon_wing_light` when cruising, `dragon_wing_fold` going into a dive, `dragon_wing_open` coming out. `dragon_wing_huge` is for other, larger dragons. For body size, `playbackRate` 1.12 (young) down to 0.9 (great).
+- **Bond.** Roars: `young` at bond 0 to 2, `grown` at 3 to 5, `magnificent` after. `dragon_rumble_loop` fades in when stroked, resting, or in a long glide with a trusting dragon.
+- **Fire.** `dragon_fire_start` at 0, `dragon_fire_loop` faded in at 0.75 s, `dragon_fire_end` over a 0.15 s fade of the loop.
+- **The Hush.** Fade `amb_night_loop`, then everything else on the ambience bus, down over 6 s; then `music_hush`; then `unsaid_whisper_loop`. The missing insects are the warning. `hushwyrm_antiroar` needs every other bus cut to nothing for about two seconds from the moment given in its note.
+- **Laying down an Unsaid.** `unsaid_collapse`, 0.8 s of nothing, `unsaid_name_N`, `ui_name_written`, `sting_true_name`. The six names spoken, in order: Hessa Marr, Torrel, Ilva Sorn, Odden Vey, Merrin, Annis Hollow. Show the same name on the page.
+- **Bells.** Each of the seven carries for its whole length; do not cut it. After any bell: `sting_bell_restored` about 5 s later. When the seventh rings, let it sound for about 6 s, silence everything else, then `music_callhome`, which has the whole peal inside it.
+- **Drift-whales.** `whale_song_1` then `whale_song_2` spells D F G A C D: the bells' call with its last note missing. Leave 20 to 60 s between songs. They fit over the flight score.
+- **Voices.** Eight speakers (`oldwoman`, `oldman`, `woman`, `man`, `smith`, `girl`, `boy`, `hushed`), each with `greet`, `ask`, `worry`, `laugh`, `grief`, `thanks`, `warn`, `tale`. Play one as a line of dialogue opens, never one per sentence. `hushed` is for Lowlantern after dark.
+- **Hark.** Duck the world 6 dB, `magic_hark_cast`, then for each thing found, `magic_hark_answer_1` (alive), `_2` (metal, bells) or `_3` (a name), panned, delayed by distance / 340 s, never more than five.
+"""

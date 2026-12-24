@@ -110,10 +110,11 @@ def save(nm,L):
     for x,k,ql in ((c,'albedo',q[0]),(n*.5+.5,'normal',q[1]),(o,'orm',q[2])):
         p=f'{OUT}/{nm}_{k}.webp'; Image.fromarray((np.clip(x,0,1)*255+.5).astype(np.uint8)).save(p,quality=ql,method=6); s+=os.path.getsize(p)
     ml=np.clip(L['c'],0,1).mean((0,1)); np.savez(f'{TMP}/mat_{nm}.npz',rgb=c.astype(np.float32),n=n.astype(np.float32),rough=o[...,1].astype(np.float32),ao=o[...,0].astype(np.float32)); return s//1024,[round(float(x),4) for x in ml]
-QUAL=dict(thatch=(58,48,45),turf=(50,42,40),slate=(66,58,52),stone=(68,62,55),cobble=(66,60,55),timber=(68,58,52),burnt=(62,58,50),planks=(68,58,50),block=(68,60,52),iron=(60,50,55),bronze=(66,54,58),ice=(66,60,50))
+QUAL=dict(thatch=(56,34,38),turf=(46,28,32),slate=(64,50,45),stone=(66,48,45),cobble=(64,54,48),timber=(66,52,45),burnt=(60,44,42),planks=(68,56,48),block=(66,46,45),iron=(60,46,45),bronze=(66,52,52),ice=(66,54,45),carving=(70,60,48))
 def main():
     M={}
     M['stone']=tone(base('castle_wall_slates'),.135,.32,[.138,.135,.127],con=1.0,flat=.5,occ=.65,ns=1.15,rough=(.88,.6))
+    for q in range(2): lb=wblur(np.squeeze(Yy(M['stone']['c'])),9); M['stone']['c']=M['stone']['c']*np.clip(1.28*np.median(lb)/lb,.35,1)[...,None]   # calm the few pale stones that would show the 2.4 m repeat from the air
     M['block']=tone(base('medieval_blocks_03'),.150,.35,[.152,.150,.143],con=1.05,flat=.6,occ=.6,ns=1.25,rough=(.86,.6))
     M['timber']=tone(base('rough_wood'),.072,.5,[.082,.069,.054],con=1.05,flat=.75,occ=.6,ns=1.1,rough=(.84,.8))
     M['planks']=tone(base('wood_trunk_wall'),.078,.55,[.090,.074,.057],con=.95,flat=.6,occ=.6,ns=1.1,rough=(.80,.7))
@@ -174,7 +175,7 @@ def main():
     C[512:768,768:]=np.array([.185,.125,.066])*(.35+.75*np.clip(wh,0,1)*tn)[...,None]; HH[512:768,768:]=wh*2.0
     # leaded glass (x 768-1023, y 768-1023, 1.2 m across): small greenish panes, every one set at its own angle
     rg=np.random.default_rng(9); a=xx/25.6+yy/32.; b=xx/25.6-yy/32.; ia,ib=np.floor(a).astype(int)%64,np.floor(b).astype(int)%64; fa,fb=np.abs(a-np.round(a)),np.abs(b-np.round(b)); lead=np.clip(1.6-np.minimum(fa,fb)*25.6*.62,0,1); q=rg.uniform(0,1,(64,64,4))[ia,ib]
-    gl=np.array([.042,.056,.056])*(.65+.8*q[...,:1])+np.array([.030,.018,.0])*(q[...,1:2]>.8); smud=(nz_(71,14)[:256,:256]*.5+.5)[...,None]; gl=gl*(.8+.3*smud); C[768:,768:]=gl*(1-lead[...,None])+.012*lead[...,None]; HH[768:,768:]=0
+    gl=np.array([.030,.041,.043])*(.65+.8*q[...,:1])+np.array([.016,.009,.0])*(q[...,1:2]>.86); smud=(nz_(71,14)[:256,:256]*.5+.5)[...,None]; gl=gl*(.8+.3*smud); C[768:,768:]=gl*(1-lead[...,None])+.012*lead[...,None]; HH[768:,768:]=0
     N=h2n(ndi.gaussian_filter(HH,.6)*1.5,1.0); RR=np.full((SZ,SZ),.94); RR[768:,768:]=(.10+.16*q[...,2]+.10*smud[...,0])*(1-lead)+.55*lead; RR[512:768,768:]=.8
     n3=np.stack([(q[...,2]-.5)*.22,(q[...,3]-.5)*.22,np.ones_like(a)],-1); lx=ndi.sobel(ndi.gaussian_filter(lead,.8),1)*-.5; ly=ndi.sobel(ndi.gaussian_filter(lead,.8),0)*.5; n3[...,0]+=lx;n3[...,1]+=ly; n3/=np.linalg.norm(n3,axis=-1,keepdims=True); N[768:,768:]=n3
     M['cloth']=dict(c=C,n=N,r=RR,ao=np.ones((SZ,SZ)),m=np.zeros((SZ,SZ)),h=HH)

@@ -5,7 +5,8 @@ TB=lambda k:'burnt' if getattr(k,'burnt',False) else 'timber'
 def stud(k,a,b,w=.2,h=.2,mat=None,bow=0,ends=False,z=0,skip='b',**q):
     """timber lying in a wall plane; only what can be seen"""
     mat=mat or TB(k); a=(a[0],a[1],z);b=(b[0],b[1],z)
-    if k.lod: q.pop('jit',0); k.beam(a,b,w,h,mat,up=(0,0,1),skip='blr',ends=False,minlod=.12) if w>=.12 else None
+    if getattr(k,'burnt',False): skip=''   # burnt shells are seen from inside too
+    if k.lod: q.pop('jit',0); k.beam(a,b,w,h,mat,up=(0,0,1),skip='blr' if skip else 'lr',ends=False,minlod=.12) if w>=.12 else None
     else: k.beam(a,b,w,h,mat,up=(0,0,1),skip=skip,ends=ends,bow=0,**q)
 def framed(k,w,h,holes=(),gap=1.15,braces='ends',rail=True,depth=.06,infill='plaster',missing=0.,plates=True,tw=.19,herring=False,seed=0,corner=True):
     """timber-framed storey in the local face plane (z=0 is the timber centre line). holes: (x0,y0,x1,y1), x from the middle."""
@@ -21,7 +22,10 @@ def framed(k,w,h,holes=(),gap=1.15,braces='ends',rail=True,depth=.06,infill='pla
         keep.append(x)
     xs=[x for x in keep if -w/2+tw*.9<x<w/2-tw*.9]
     lo,hi=tw*.9,h-tw*.9
-    if plates: stud(k,(-w/2,tw/2),(w/2,tw/2),tw*1.1,tw*1.15); stud(k,(-w/2,h-tw/2),(w/2,h-tw/2),tw*1.1,tw*1.15)
+    if plates:
+        x=-w/2
+        for q in sorted(hs_ for hs_ in holes if hs_[1]<.05): stud(k,(x,tw/2),(q[0],tw/2),tw*1.1,tw*1.15); x=q[2]
+        stud(k,(x,tw/2),(w/2,tw/2),tw*1.1,tw*1.15); stud(k,(-w/2,h-tw/2),(w/2,h-tw/2),tw*1.1,tw*1.15)
     for x in xs:
         if burnt and r.uniform()<.18: stud(k,(x,lo),(x+r.uniform(-.1,.1),lo+(hi-lo)*r.uniform(.3,.8)),tw*.8,tw*.8,ends=True); continue
         stud(k,(x,lo),(x+(r.uniform(-.03,.03) if not k.lod else 0),hi),tw*r.uniform(.88,1.08),tw)

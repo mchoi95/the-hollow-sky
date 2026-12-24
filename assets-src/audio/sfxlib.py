@@ -69,7 +69,10 @@ def tex_loop(src, L, ov=1.2, seed=1, seg=2.4):
 REG = {}
 def sfx(name, kind="oneshot", lev=-16, g=0., group="", loop=None, note="", br=None):
     """register: lev = target loudest-400ms (one-shots) or LUFS (loops); g = suggested playback gain; loop = (L, overlap)"""
-    def deco(fn): REG[name] = dict(fn=fn, kind=kind, lev=lev, g=g, group=group, loop=loop, note=note, br=br); return fn
+    f = sys._getframe(1)
+    while f.f_globals.get("__name__") == "sfxlib": f = f.f_back
+    own = f.f_globals.get("__name__")                                                                                       # which script defined it, so running one script does not re-render what it imports
+    def deco(fn): REG[name] = dict(own=own, fn=fn, kind=kind, lev=lev, g=g, group=group, loop=loop, note=note, br=br); return fn
     return deco
 def var(base, n, **kw):
     def deco(fn):
@@ -80,17 +83,18 @@ def finish(name):
     USED.clear(); m = REG[name]; x = np.asarray(m["fn"](), float); up = W + "/used_sfx.json"; u = json.load(open(up)) if os.path.exists(up) else {}; u[name] = sorted(USED); json.dump(u, open(up, "w")); x = x - x.mean(0); x = hp(x, 28); L = None
     if m["loop"]:
         L, ov = m["loop"]; x = loopify(x, L, ov); y = np.zeros((int(L * SR) * 2 + int(ov * SR),) + x.shape[1:]); add(y, x, 0); add(y, x, L); lv = lufs(y[int(ov * SR): int(L * 2 * SR)]); k = db(m["lev"] - lv)
+        if name.startswith(("amb_", "weather_", "people_m")): x = limiter(x * k, m["lev"] + 16) / k                             # no single drip or knock may stick out of a bed that repeats
         if m["kind"] == "loop" and tpeak(x * k) > -1.5: x = limiter(x * k, -1.6)
         else: x = x * k
     else:
-        a = np.abs(mono(x)); w = np.where(a > a.max() * .0009)[0]; x = x[: min(len(x), w[-1] + 600)]; x = fade(x, .0015, min(.06, len(x) / SR * .15)); x = x * db(m["lev"] - momentary_max(x))
+        a = np.abs(mono(x)); w = np.where(a > a.max() * .0009)[0]; x = x[: min(len(x), w[-1] + 600)]; x = fade(x, .0015, min(.06, len(x) / SR * .15)); x = np.pad(x, (180, 0)) if np.abs(x[:20]).max() > .04 * np.abs(x).max() else x; x = x * db(m["lev"] - momentary_max(x))
         if tpeak(x) > -1.5: x = limiter(x, -1.6)
     save("sfx_" + name, x); m1 = mono(x); lev = lufs(x) if m["loop"] else momentary_max(x)
     F = np.abs(sf.rfft(m1)) ** 2; f = sf.rfftfreq(len(m1), 1 / SR); cen = (F * f).sum() / F.sum(); ph = F[(f > 150) & (f < 6000)].sum() / F.sum(); s0 = np.abs(m1[:20]).max() / np.abs(m1).max()
     flag = ("CLICK " if s0 > .05 and not m["loop"] else "") + ("LOW-ONLY " if ph < .25 else "") + ("QUIET " if lev < m["lev"] - 4 else "") + ("NAN " if not np.isfinite(x).all() else "")
     print(f"{name:26s} {len(x)/SR:6.2f}s ch{1 if x.ndim==1 else 2} lev {lev:6.1f} tp {tpeak(x):5.1f} centroid {cen:6.0f} phone-band {ph*100:4.0f}% {flag}", flush=True)
 def main():
-    ks = [k for k in REG if any(k.startswith(a) for a in sys.argv[1:])] if len(sys.argv) > 1 else list(REG)
+    ks = [k for k in REG if REG[k]["own"] == "__main__" and (len(sys.argv) < 2 or any(k.startswith(a) for a in sys.argv[1:]))]
     for k in ks:
         try: finish(k)
         except Exception as e: import traceback; print("FAIL", k, repr(e)); traceback.print_exc()

@@ -18,7 +18,7 @@ function patch(m,kind,o={}){
       s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
         float mg=smoothstep(.15,.75,vC.g+(diffuseColor.g-.25)*.25); vec3 moss=mix(vec3(.030,.036,.018),vec3(.085,.095,.030),smoothstep(.2,.9,diffuseColor.g*2.)); diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.62,.62,.56),smoothstep(0.,.4,vC.g)*.7); diffuseColor.rgb=mix(diffuseColor.rgb,moss,mg*.75);`)
         .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
-        totalEmissiveRadiance+=vC.b*smoothstep(.012,.045,diffuseColor.g)*vec3(1.,.52,.18)*${(o.glow??(o.night?3.2:.04)).toFixed(3)};`);
+        totalEmissiveRadiance+=vC.b*smoothstep(.012,.045,diffuseColor.g)*vec3(1.,.52,.18)*${(o.glow??(o.night?1.5:.008)).toFixed(3)};`);
     }
   };return m}
 window.PLACEMATS=null;
@@ -48,6 +48,7 @@ window.shot=async sh=>{
   if(!PLACEMATS){const j=await (await fetch('/p/places/materials.json')).json();PLACEMATS={};for(const k in j.materials){const m=j.materials[k];PLACEMATS[k]={};for(const c of ['albedo','normal','orm'])PLACEMATS[k][c]='/p/places/'+m[c]}}
   if(sh.ground!==false){const i=sh.ground||0;const t=await (await fetch('/p/nature/terrain/terrain.json')).json();const l=t.layers[i];const a=(await tex('/p/nature/terrain/'+l.albedo_height,true)).clone();a.repeat.set(400/l.tile_m,400/l.tile_m);a.needsUpdate=true;const n=(await tex('/p/nature/terrain/'+l.normal_rough_ao,false)).clone();n.repeat.copy(a.repeat);n.needsUpdate=true;
     const g=new THREE.Mesh(new THREE.PlaneGeometry(400,400),new THREE.MeshStandardMaterial({map:a,normalMap:n,roughness:.95}));g.material.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>','diffuseColor.rgb*=texture2D(map,vMapUv).rgb;').replace('#include <normal_fragment_maps>','vec3 mapN; mapN.xy=texture2D(normalMap,vNormalMapUv).xy*2.-1.; mapN.z=sqrt(max(0.,1.-dot(mapN.xy,mapN.xy))); normal=normalize(tbn*mapN);')};g.rotation.x=-Math.PI/2;g.position.y=sh.gy||0;g.receiveShadow=true;S.add(g)}
+  if(sh.water!==undefined){const w=new THREE.Mesh(new THREE.PlaneGeometry(600,600),new THREE.MeshStandardMaterial({color:0x0c1a1e,roughness:.12,metalness:.0,transparent:true,opacity:.88}));w.rotation.x=-Math.PI/2;w.position.y=sh.water;S.add(w)}
   let tris=0;const names=[];
   for(const it of sh.items){const g=await L.loadAsync(it.glb);await fix(g.scene,sh);
     let root=g.scene;const add=(o,p)=>{o.position.set(...(p.p||[0,0,0]));o.rotation.y=p.r||0;o.scale.setScalar(p.s||1);S.add(o)};

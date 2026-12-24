@@ -8,6 +8,7 @@ import trimesh
 from trimesh.ray.ray_pyembree import RayMeshIntersector
 TILE=dict(stone=2.4,block=2.6,timber=1.3,planks=1.6,plaster=2.6,slate=3.0,thatch=1.1,turf=2.2,cobble=2.2,iron=1.2,bronze=1.6,burnt=1.0,ice=3.0,carving=1.0,cloth=1.0)
 V=lambda *a:np.array(a,float)
+FELT=(.01,.52,.48,.98);CANVAS=(.515,.52,.735,.98);WICKER=(.755,.505,.995,.745);TEAL=(.42,.88,.49,.93);TEAL=(.01,.40,.07,.46);RED=(.51,.40,.57,.46)
 def nz(v): v=np.asarray(v,float); return v/(np.linalg.norm(v,axis=-1,keepdims=True)+1e-12)
 _ng=np.random.default_rng(77).normal(size=(4,24,24,24))
 def noise3(P,f=1.,k=0):
@@ -22,7 +23,7 @@ def rot(yaw=0,pitch=0,roll=0):
 
 class Kit:
     def __init__(s,name,seed=1,lod=0):
-        s.name=name;s.lod=lod;s.r=np.random.default_rng(seed);s.parts=[];s.M=np.eye(3);s.T=np.zeros(3);s.stack=[];s.anchors=[];s.col=[];s.floors=[];s.g=0.;s.noao=False;s.warpable=True;s.node=None;s.nodes={}
+        s.name=name;s.lod=lod;s.r=np.random.default_rng(seed);s.parts=[];s.M=np.eye(3);s.T=np.zeros(3);s.stack=[];s.anchors=[];s.col=[];s.floors=[];s.g=0.;s.noao=False;s.warpable=True;s.node=None;s.nodes={};s.uvbox=None;s.deform=None
     # ---- transform stack (local frame of a sub-assembly)
     def push(s,t=(0,0,0),yaw=0,pitch=0,roll=0,scale=1.): s.stack.append((s.M,s.T)); s.T=s.M@np.asarray(t,float)+s.T; s.M=s.M@rot(yaw,pitch,roll)*scale; return s
     def pop(s): s.M,s.T=s.stack.pop()
@@ -30,9 +31,11 @@ class Kit:
     def __exit__(s,*a): s.pop()
     def w(s,p): return np.asarray(p,float)@s.M.T+s.T
     # ---- raw
-    def add(s,mat,P,N,UV,F,g=None,b=0.,ao=None,aoff=.012):
+    def add(s,mat,P,N,UV,F,g=None,b=0.,ao=None,aoff=.012,aoP=None):
         P=np.asarray(P,float).reshape(-1,3);n=len(P);N=nz(np.asarray(N,float).reshape(-1,3)@s.M.T); G=np.full(n,s.g) if g is None else np.broadcast_to(np.asarray(g,float),(n,)); B=np.broadcast_to(np.asarray(b,float),(n,))
-        s.parts.append(dict(mat=mat,P=s.w(P),N=N,UV=np.asarray(UV,float).reshape(-1,2),F=np.asarray(F,int).reshape(-1,3),G=G,B=B,ao=ao,warp=s.warpable,node=s.node,aoff=aoff))
+        UV=np.asarray(UV,float).reshape(-1,2)
+        if s.uvbox is not None and mat in ('cloth','carving'): a,b_,c,d=s.uvbox; lo=UV.min(0); UV=(UV-lo)/max(1e-6,np.ptp(UV,axis=0).max())*[c-a,d-b_]+[a,b_]
+        s.parts.append(dict(mat=mat,P=s.w(P),N=N,UV=UV,F=np.asarray(F,int).reshape(-1,3),G=G,B=B,ao=ao,warp=s.warpable,node=s.node,aoff=aoff,deform=s.deform,aoP=None if aoP is None else s.w(aoP)))
     def quad(s,mat,p,uv=None,n=None,rotuv=False,g=None,b=0.,off=None,ao=None,two=False,aoff=.012):
         """p: 4 corners counter-clockwise seen from outside"""
         p=np.asarray(p,float); n=np.cross(p[1]-p[0],p[3]-p[0]) if n is None else np.asarray(n,float); n=nz(n)
@@ -41,15 +44,15 @@ class Kit:
         s.add(mat,p,np.tile(n,(4,1)),uv,[[0,1,2],[0,2,3]],g,b,ao,aoff)
         if two: s.add(mat,p,np.tile(-n,(4,1)),uv,[[0,2,1],[0,3,2]],g,b,ao)
     def tri(s,mat,p,g=None): p=np.asarray(p,float);n=nz(np.cross(p[1]-p[0],p[2]-p[0]));e=nz(p[1]-p[0]);f=np.cross(n,e);uv=np.stack([(p-p[0])@e,-(p-p[0])@f],1)/TILE[mat]+s.r.uniform(0,1,2);s.add(mat,p,np.tile(n,(3,1)),uv,[[0,1,2]],g)
-    def grid(s,mat,pts,uv,g=None,b=0.,flip=False,smooth=True,two=False):
+    def grid(s,mat,pts,uv,g=None,b=0.,flip=False,smooth=True,two=False,aoff=.012):
         """pts (n,m,3), uv (n,m,2): smooth-shaded sheet. Outside = cross(d/dm, d/dn)"""
         pts=np.asarray(pts,float);n,m=pts.shape[:2];du=np.gradient(pts,axis=1);dv=np.gradient(pts,axis=0);N=nz(np.cross(du,dv)); N=-N if flip else N
         F=[];I=lambda i,j:i*m+j
         for i in range(n-1):
             for j in range(m-1):
                 a,b_,c,d=I(i,j),I(i,j+1),I(i+1,j+1),I(i+1,j); F+=[[a,b_,c],[a,c,d]] if (i+j)%2 else [[a,b_,d],[b_,c,d]]
-        F=np.array(F);F=F[:,::-1] if flip else F; gg=None if g is None else np.broadcast_to(g,(n,m)).reshape(-1)
-        s.add(mat,pts,N,uv,F,gg,b)
+        F=np.array(F);F=F[:,::-1] if flip else F; gg=None if g is None else np.broadcast_to(g,(n,m)).reshape(-1); b=np.broadcast_to(b,(n,m)).reshape(-1)
+        s.add(mat,pts,N,uv,F,gg,b,aoff=aoff)
         if two: s.add(mat,pts,-N,uv,F[:,::-1],gg,b)
     # ---- beams and blocks
     def beam(s,a,b,w,h,mat='timber',up=(0,1,0),ch=None,skip='',taper=1.,bow=0.,jit=None,g=None,ends=True,minlod=None,rotuv=False,twist=0.,b_=0.):
@@ -98,7 +101,7 @@ class Kit:
                         p0,p1=co[i],co[j];e=(p1-p0)/(np.linalg.norm(p1-p0)+1e-9);A=p0+e*ch;B=p1-e*ch;b2=len(P);n3=x*nn[0]+y*nn[1]
                         for pp,off,n_ in ((A,-sg*chz,n3),(B,-sg*chz,n3),(ins[j],0,z*sg),(ins[i],0,z*sg)): P.append(c+x*pp[0]+y*pp[1]+z*off);N.append(n_);U.append(pp/t+o)
                         F+=[[b2,b2+2,b2+1],[b2,b2+3,b2+2]] if sg>0 else [[b2,b2+1,b2+2],[b2,b2+2,b2+3]]
-        P=np.array(P);F=np.array(F); s.fixwind(P,N,F); s.add(mat,P,N,U,F,g,b_)
+        P=np.array(P);F=np.array(F); s.fixwind(P,N,F); tt=(P-a)@z; mg=min(.45,.28*L); s.add(mat,P,N,U,F,g,b_,aoff=.02,aoP=(P+z*(np.clip(tt,mg,L-mg)-tt)[:,None]) if L>3*max(w,h) else None)
     def fixwind(s,P,N,F):
         N=np.asarray(N,float); fn=np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]]); m=(fn*(N[F[:,0]]+N[F[:,1]]+N[F[:,2]])).sum(1)<0; F[m]=F[m][:,::-1]
     def block(s,c,size,mat='block',yaw=0,ch=None,jit=None,skip='',g=None,pitch=0,roll=0,minlod=0.,**k):
@@ -155,17 +158,17 @@ class Kit:
         e0,e1,r0,r1=map(lambda q:np.asarray(q,float),(e0,e1,r0,r1)); W=np.linalg.norm(e1-e0);Sl=np.linalg.norm((r0+r1-e0-e1)/2); n=nz(np.cross(e1-e0,r0-e0)); n=n if n[1]>0 else -n; t=TILE[mat]; o=s.r.uniform(0,1,2)
         nc=max(2,int(round(Sl/exp))); nu=max(2,int(round(W/cell)))+1
         if s.lod: nc=2;nu=min(nu,4)
-        def pt(u,v): p=(e0*(1-u)+e1*u)*(1-v)+(r0*(1-u)+r1*u)*v; return p-V(0,1,0)*sag*np.sin(np.pi*u)*(.45+.55*v)-n*sag*.35*np.sin(np.pi*v)
+        def pt(u,v): p=(e0*(1-u)+e1*u)*(1-v)+(r0*(1-u)+r1*u)*v; return p-V(0,1,0)*sag*np.sin(np.pi*u)*(.08+.92*v)-n*sag*.35*np.sin(np.pi*v)
         us=np.linspace(0,1,nu)
         if s.lod:
-            Pp=np.array([[pt(u,v)+n*.03 for u in us] for v in np.linspace(0,1,nc+1)]); UV=np.array([[(u*W/t+o[0],-v*Sl/t+o[1]) for u in us] for v in np.linspace(0,1,nc+1)]); s.grid(mat,Pp,UV,g=g,flip=(np.cross(Pp[0,1]-Pp[0,0],Pp[1,0]-Pp[0,0])@n)<0)
+            Pp=np.array([[pt(u,v)+n*.03 for u in us] for v in np.linspace(0,1,nc+1)]); ed=(e1-e0)/W; UV=np.array([[(((pt(u,v)-e0)@ed)/t+o[0],-v*Sl/t+o[1]) for u in us] for v in np.linspace(0,1,nc+1)]); s.grid(mat,Pp,UV,g=g,flip=(np.cross(Pp[0,1]-Pp[0,0],Pp[1,0]-Pp[0,0])@n)<0,aoff=.7)
         else:
             rows=9.0/ t  # texture has about 27 slate rows per 3 m tile
             for i in range(nc):
                 v0,v1=i/nc,(i+1)/nc; lo=[];hi=[]
                 jl=s.r.uniform(-1,1,nu)*rag; jb=s.r.uniform(.6,1.25,nu)*butt
                 for j,u in enumerate(us): dv=(jl[j]-.05*(i>0))/Sl; lo.append(pt(u,v0+dv)+n*jb[j]); hi.append(pt(u,min(v1+.04/Sl,1))+n*.006)
-                lo=np.array(lo);hi=np.array(hi); uo=o[0]+s.r.uniform(0,.3); vb=round(v0*Sl*9)/9.; UVl=np.stack([us*W/t+uo,np.full(nu,-vb/t)+o[1]],1);UVh=UVl-np.array([0,(Sl/nc+.05)/t])
+                lo=np.array(lo);hi=np.array(hi); uo=o[0]+s.r.uniform(0,.3); vb=round(v0*Sl*9)/9.; ed=(e1-e0)/W; UVl=np.stack([(lo-e0)@ed/t+uo,np.full(nu,-vb/t)+o[1]],1);UVh=np.stack([(hi-e0)@ed/t+uo,UVl[:,1]-(Sl/nc+.05)/t],1)
                 keep=np.ones(nu-1,bool) if holes is None else np.array([not holes((us[j]+us[j+1])/2,(v0+v1)/2) for j in range(nu-1)])
                 P=np.concatenate([lo,hi]);N=np.tile(n,(2*nu,1)); F=[]
                 for j in range(nu-1):
@@ -197,7 +200,7 @@ class Kit:
         for v in vs: R.append([(e0*(1-u)+e1*u)*(1-v)+(r0*(1-u)+r1*u)*v+n*th*.5-V(0,1,0)*sag*np.sin(np.pi*u)*v for u in us]); U.append([(u*W/t+o[0],-(acc+v*Sl)/t+o[1]) for u in us])
         R=np.array(R);U=np.array(U); 
         if not s.lod: q=s.w(R.reshape(-1,3)); R=R+n*((noise3(q,.55,0)*lump+noise3(q,1.5,1)*lump*.45).reshape(R.shape[:2])[...,None])
-        gg=np.clip(g+noise3(s.w(R.reshape(-1,3)),.3,2).reshape(R.shape[:2])*.28,0,1); fl=(np.cross(R[-1,1]-R[-1,0],R[-1,0]-R[-2,0])@n)<0; s.grid(mat,R,U,g=gg,flip=fl)
+        gg=np.clip(g+noise3(s.w(R.reshape(-1,3)),.3,2).reshape(R.shape[:2])*.28,0,1); fl=(np.cross(R[-1,1]-R[-1,0],R[-1,0]-R[-2,0])@n)<0; s.grid(mat,R,U,g=gg,flip=fl,aoff=.5 if s.lod else .1)
         for k,(j,ok) in enumerate(((0,gable_ends[0]),(-1,gable_ends[1]))):   # gable thickness
             if not ok: continue
             top=R[len(pr)-1:,j];bot=top-n*th*.95; m=len(top); P=np.concatenate([bot,top]);out=nz((e0-e1) if j==0 else (e1-e0)); F=[]
@@ -226,7 +229,7 @@ class Kit:
         pts=np.asarray(pts,float);n=len(pts);r=np.broadcast_to(np.asarray(r,float),(n,)); 
         if s.lod:
             if r.max()<minlod: return
-            seg=4; k=[0,n//2,n-1] if n>3 else list(range(n)); pts=pts[k];r=r[k];n=len(k)
+            seg=4; k=np.unique(np.linspace(0,n-1,8 if n>12 else 3).astype(int)) if n>3 else list(range(n)); pts=pts[k];r=r[k];n=len(k)
         d=nz(np.gradient(pts,axis=0));up=V(0,1,0) if abs(d[0][1])<.8 else V(1,0,0);X=nz(np.cross(up,d));Y=np.cross(d,X);th=np.linspace(0,2*np.pi,seg+1);L=np.concatenate([[0],np.cumsum(np.linalg.norm(np.diff(pts,axis=0),axis=1))]);t=TILE[mat];o=s.r.uniform(0,1,2)
         D=X[:,None]*np.cos(th)[None,:,None]+Y[:,None]*np.sin(th)[None,:,None];P=(pts[:,None]+D*r[:,None,None]).reshape(-1,3);N=D.reshape(-1,3);per=max(2*np.pi*r.max()/t,.15);U=np.array([[per*k/seg+o[0],-L[i]/t+o[1]] for i in range(n) for k in range(seg+1)]);F=[];w=seg+1
         for i in range(n-1):
@@ -325,7 +328,7 @@ class Kit:
     def floor(s,c,size,**k): q=s.w(c); s.floors.append(dict(type='rect',center=[round(float(x),3) for x in q],half=[round(size[0]/2,3),round(size[1]/2,3)],yaw=round(s.yaw(),4),**k))
     def ramp(s,a,b,w,**k): p,q=s.w(a),s.w(b); s.floors.append(dict(type='ramp',a=[round(float(x),3) for x in p],b=[round(float(x),3) for x in q],width=round(float(w),3),**k))
     # ---- finish
-    def build(s,warp=.045,lean=(0,0),wf=.16,ao=True,ground=True,aodist=3.0,moss=1.,damp=.7,aon=48,cull=1e9):
+    def build(s,warp=.045,lean=(0,0),wf=.16,ao=True,ground=True,aodist=2.4,moss=1.,damp=.7,aon=48,cull=1e9):
         by={}
         for p in s.parts: by.setdefault((p['node'],p['mat']),[]).append(p)
         allP=[];meshes=[]
@@ -333,9 +336,12 @@ class Kit:
             o=0;P=[];N=[];U=[];F=[];G=[];B=[];A=[];W=[];OF=[]
             for p in ps: P.append(p['P']);N.append(p['N']);U.append(p['UV']);F.append(p['F']+o);G.append(p['G']);B.append(p['B']);A.append(np.full(len(p['P']),-1. if p['ao'] is None else p['ao']));W.append(np.full(len(p['P']),1. if p['warp'] else 0.));OF.append(np.full(len(p['P']),p['aoff']));o+=len(p['P'])
             P=np.concatenate(P);W=np.concatenate(W)[:,None]
+            Q=np.concatenate([p['P'] if p['aoP'] is None else p['aoP'] for p in ps]); de=[p['deform'] for p in ps]
+            if any(de): o2=0; P=P.copy();Q=Q.copy(); ex=[(P.__setitem__(slice(a,b),d(P[a:b])),Q.__setitem__(slice(a,b),d(Q[a:b]))) for (a,b),d in zip([(int(x),int(x+len(p['P']))) for x,p in zip(np.cumsum([0]+[len(p['P']) for p in ps[:-1]]),ps)],de) if d]
+            P0=P
             if warp:   # one slow crooked field over the whole building: nothing gaps, nothing is straight
                 y=np.clip(P[:,1:2]/3.,0,1.4); D=np.stack([noise3(P,wf,0),noise3(P,wf,1)*.6,noise3(P,wf,2)],1)*warp; P=P+D*W*(.25+.75*np.clip(y,0,1)); P[:,0]+=(lean[0]*np.maximum(P[:,1],0)*W[:,0]);P[:,2]+=(lean[1]*np.maximum(P[:,1],0)*W[:,0])
-            meshes.append(dict(node=nd,mat=m,P=P,N=np.concatenate(N),UV=np.concatenate(U),F=np.concatenate(F),G=np.concatenate(G),B=np.concatenate(B),A=np.concatenate(A),O=np.concatenate(OF)))
+            Q=Q+(P-P0); meshes.append(dict(node=nd,mat=m,P=P,Q=Q,N=np.concatenate(N),UV=np.concatenate(U),F=np.concatenate(F),G=np.concatenate(G),B=np.concatenate(B),A=np.concatenate(A),O=np.concatenate(OF)))
         FF=[];o=0
         for m in meshes: FF.append(m['F']+o);o+=len(m['P'])
         Pall=np.concatenate([m['P'] for m in meshes]);Fall=np.concatenate(FF)
@@ -343,12 +349,12 @@ class Kit:
             vis=visible(Pall,Fall,np.concatenate([m['N'] for m in meshes]),cull,ground); o=0
             for m in meshes: k=len(m['F']); m['F']=m['F'][vis[o:o+k]]; o+=k
         if ao:
-            Nall=np.concatenate([m['N'] for m in meshes]); AO=ao_fast(Pall,Nall,Pall,Fall,aodist,aon if not s.lod else 32,ground,np.concatenate([m['O'] for m in meshes])); o=0
+            Nall=np.concatenate([m['N'] for m in meshes]); AO=ao_fast(np.concatenate([m['Q'] for m in meshes]),Nall,Pall,Fall,aodist,aon if not s.lod else 32,ground,np.concatenate([m['O'] for m in meshes])); o=0
             for m in meshes: k=len(m['P']);m['AO']=AO[o:o+k];o+=k
         out=[]
         for m in meshes:
             P,N=m['P'],m['N']; a=m.get('AO',np.ones(len(P))); a=np.where(m['A']>=0,m['A'],a); n1=noise3(P,.33,3)*.5+noise3(P,.9,1)*.3; up=np.clip(N[:,1],0,1)
-            base=np.clip(1-P[:,1]/.9,0,1)*damp if ground else 0; auto=base*(.35+.65*np.clip(.6+n1,0,1))+up**2*.30*np.clip(.5+n1*1.3,0,1.2)+np.clip(.45-a,0,1)*.35+np.clip(-N[:,2],0,1)*.10*np.clip(.5+n1,0,1)
+            base=np.clip(1-P[:,1]/.8,0,1)*damp*.8 if ground else 0; auto=base*(.35+.65*np.clip(.6+n1,0,1))+up**2*.30*np.clip(.5+n1*1.3,0,1.2)+np.clip(.45-a,0,1)*.35+np.clip(-N[:,2],0,1)*.10*np.clip(.5+n1,0,1)
             if m['mat'] in ('iron','bronze','cloth','ice','turf','burnt'): auto=auto*.3
             g=np.clip(m['G']+auto*moss,0,1); g=np.where(m['B']>0,m['G']*.4,g); C=np.stack([np.clip(a,0,1),g,m['B'],np.ones(len(P))],1); p,n_,u,c,f=weld(P,N,m['UV'],C,m['F']); 
             if len(f): out.append(dict(node=m['node'],mat='mat_'+m['mat'],P=p,N=n_,UV=u,C=c,F=f))
@@ -356,11 +362,12 @@ class Kit:
 def visible(P,F,N,free,ground,n=72):
     t=P[F]; fn=np.cross(t[:,1]-t[:,0],t[:,2]-t[:,0]); fn=nz(fn); ri=RayMeshIntersector(trimesh.Trimesh(P,F,process=False)); g=np.arange(n)+.5;ph=g*2.39996;z=1-g/n*.97;r=np.sqrt(1-z*z);D=np.stack([r*np.cos(ph),r*np.sin(ph),z],1)
     a=np.where(np.abs(fn[:,1:2])>.9,[[1.,0,0]],[[0,1.,0]]);T=nz(np.cross(a,fn));B=np.cross(fn,T); vis=np.zeros(len(F),bool)
-    for bw in ((.34,.33,.33),(.86,.07,.07),(.07,.86,.07),(.07,.07,.86),(.47,.47,.06),(.06,.47,.47),(.47,.06,.47)):
+    big=np.linalg.norm(np.cross(t[:,1]-t[:,0],t[:,2]-t[:,0]),axis=1)>.6; rb=np.random.default_rng(3).dirichlet((1,1,1),26)
+    for ib,bw in enumerate([(.34,.33,.33),(.86,.07,.07),(.07,.86,.07),(.07,.07,.86),(.47,.47,.06),(.06,.47,.47),(.47,.06,.47)]+list(rb)):
         c=np.einsum('nij,i->nj',t,bw)+fn*.004
         for d in D:
-            i=np.nonzero(~vis)[0]
-            if not len(i): return vis
+            i=np.nonzero(~vis&(big if ib>6 else True))[0]
+            if not len(i): break
             w=T[i]*d[0]+B[i]*d[1]+fn[i]*d[2]; o=c[i]; loc,ray,_=ri.intersects_location(o,w,multiple_hits=False); dist=np.full(len(i),1e12); dist[ray]=np.linalg.norm(loc-o[ray],axis=1)
             if ground: tg=np.where((w[:,1]<-.01)&(o[:,1]>.0),o[:,1]/-np.minimum(w[:,1],-.01),1e12); tg=np.where((tg>.6),1e12,tg); dist=np.minimum(dist,tg)
             vis[i]=dist>free*.999 if free<1e8 else dist>1e8
@@ -373,7 +380,7 @@ def ao_fast(P,N,MP,MF,dist,n,ground=True,off=None):
         w=T*d[0]+B*d[1]+q*d[2];o=p+q*of+w*.004; loc,ray,_=ri.intersects_location(o,w,multiple_hits=False); h=np.zeros(len(p));dd=np.linalg.norm(loc-o[ray],axis=1);h[ray]=np.clip(1-dd/dist,0,1)**.8
         if ground: t=np.where(w[:,1]<-.02,o[:,1]/-np.minimum(w[:,1],-.02),1e9);h=np.maximum(h,np.where(w[:,1]<-.02,np.clip(1-np.maximum(t,0)/dist,0,1)*.75,0))
         occ+=h
-    a=np.clip(1-occ/n*1.12,0,1); return a[inv]
+    a=np.clip(1-occ/n*1.06,0,1); return .06+.94*a[inv]
 MATN=['mat_'+k for k in TILE]
 def tris(ms): return sum(len(m['F']) for m in ms)
 def write(path,groups):

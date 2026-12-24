@@ -38,19 +38,21 @@ def tile(kind, w, h, rng, grey=0., ss=3):
         for i in range(n):
             x = rng.uniform(.06, .94); c = cl[np.argmin(abs(cl - x))]; L = 1 - rng.beta(1.3, 2.) * .7; k = i / n
             strand(x * W, (x + (c - x) * rng.uniform(.3, .9)) * W, 0, H * L * .98, .95 * ss * rng.uniform(.6, 1.15), rng.uniform(0, .06) * W, rng.uniform(.8, 2.2), (.35 + .65 * k) * rng.uniform(.7, 1.1), rng.normal(0, .06) * W, 1., cu * W * rng.uniform(.2, 1.2), rng.uniform(1.5, 4))
+    elif kind == 'pelt':  # a wide lock of fleece: dense at the root, breaking into fine points
+        cl = np.sort(rng.uniform(.04, .96, 11)); cl_L = rng.uniform(.66, 1., 11)
+        for i in range(330):
+            x = rng.uniform(.02, .98); j = np.argmin(abs(cl - x) + rng.uniform(0, .06, 11)); c = cl[j]; k = i / 330; L = cl_L[j] * (1 - rng.beta(1.2, 3.5) * .55) * (.80 + .20 * np.sin(np.pi * x)); strand(x * W, (x + (c - x) * rng.uniform(.45, 1.)) * W, 0, H * L * .98, .95 * ss * rng.uniform(.6, 1.1), rng.uniform(0, .012) * W, rng.uniform(.8, 2.), (.50 + .50 * k) * rng.uniform(.75, 1.05), rng.normal(0, .02) * W, 1., .012 * W * rng.uniform(.2, 1.2), rng.uniform(1.5, 4))
     elif kind == 'brow':
         for i in range(9): x = rng.uniform(.12, .88); strand(x * W, (x + rng.normal(0, .12)) * W, H * rng.uniform(0, .15), H * rng.uniform(.6, 1), 1.15 * ss, .03 * W, .8, rng.uniform(.5, 1), rng.normal(0, .08) * W)
     elif kind in ('lashU', 'lashL'):
         m = 64 if kind == 'lashU' else 44
         for i in range(m): x = (i + rng.uniform(.2, .8)) / m; f = np.sin(np.pi * np.clip(x * .9 + .05, 0, 1)) ** .5; c = np.round(x * 16) / 16; strand(x * W, (x + (c - x) * .7 + (x - .45) * .10) * W, 0, H * f * rng.uniform(.55, .98), .95 * ss, 0, 1, .5, (x - .4) * .05 * W)
-    elif kind == 'braid':
-        per = H / 4.0; yy, xx = np.mgrid[0:H, 0:W]; u = xx / W * 2 - 1
-        best = np.full((H, W), -9.)
-        for k in range(3):
-            ph = 2 * np.pi * k / 3; a = 2 * np.pi * yy / per + ph; cx = .46 * np.sin(a); dep = np.cos(2 * a) * .5; ww = .50; q = (u - cx) / ww; ins = np.abs(q) < 1; zz = dep + np.sqrt(np.clip(1 - q * q, 0, 1)) * .8; upd = ins & (zz > best); slope = np.cos(a) * .46 * 2 * np.pi / per * W / 2
-            st = np.stack([q * 9 + .8 * np.sin(yy / per * 9 + k), yy * .012, 0 * q + k * 7.], -1); f = noise(st, 1.6, 5 + k, 2); t = (.35 + .65 * np.sqrt(np.clip(1 - q * q, 0, 1))) * (.75 + .5 * f) * (.75 + .3 * dep); t = t ** 1.5 * 1.15; tone[upd] = t[upd]; sid[upd] = (.5 + .5 * f)[upd]; gr[upd] = smooth(np.quantile(f[upd], 1 - grey) - .12, np.quantile(f[upd], 1 - grey) + .12, f)[upd] if grey > 0 else 0; best[upd] = zz[upd]; al[upd] = smooth(1.0, .9, np.abs(q))[upd]
-        vv[:] = yy / H
-        for i in range(40): y = rng.uniform(0, .95) * H; x = rng.uniform(.1, .9) * W; strand(x, x + rng.normal(0, .12) * W, y, y + rng.uniform(.06, .16) * H, .7 * ss, .02 * W, 1, rng.uniform(.6, 1.1), rng.normal(0, .1) * W, .8)
+    elif kind == 'cap':  # a whole head of combed hair: opaque, wraps sideways, only the roots feather out
+        def wrap(x0, x1, *a, **k): st_ = rng.bit_generator.state; [(setattr(rng.bit_generator, 'state', st_), strand(x0 + o, x1 + o, *a, **k)) for o in (-W, 0, W)]
+        for i in range(260): x = rng.uniform(0, 1) * W; wrap(x, x + rng.normal(0, .008) * W, H * (.05 + rng.uniform(0, .16)), H * 1.35, 1.7 * ss, .004 * W, 1.2, rng.uniform(.26, .46))
+        cl = np.sort(rng.uniform(0, 1, 26)); ct = rng.uniform(.62, 1.1, 26)
+        for i in range(620):
+            x = rng.uniform(0, 1); j = np.argmin(np.minimum(abs(cl - x), 1 - abs(cl - x))); c = x + ((cl[j] - x + .5) % 1 - .5); wrap(x * W, (x + (c - x) * rng.uniform(.1, .7)) * W, H * rng.beta(1., 5.) * .42, H * rng.uniform(.75, 1.6), .85 * ss * rng.uniform(.6, 1.1), rng.uniform(0, .006) * W, rng.uniform(.5, 1.5), ct[j] * rng.uniform(.6, 1.05))
     f = lambda a, wt=None: a.reshape(h, ss, w, ss).mean((1, 3)); A = f(al); d = np.maximum(A, 1e-3)
     return f(tone * al) / d, f(sid * al) / d, A, f(vv * al) / d, f(gr * al) / d
 

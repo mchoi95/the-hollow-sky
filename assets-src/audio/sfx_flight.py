@@ -5,7 +5,7 @@ def arwen(a, b): return G("storm-arwen-2022/**/*", tr=False)[int(a * SR): int(b 
 def lift(x, k=.6, win=.35):
     """flatten slow level swings of a field recording so the loop has no landmark"""
     e = np.sqrt(np.maximum(sg.fftconvolve(x ** 2, np.hanning(int(win * SR)) / np.hanning(int(win * SR)).sum(), "same"), 1e-12)); return x * (e.mean() / e) ** k
-@sfx("flight_wind_low_loop", "loop", lev=-24, group="flight", loop=(14.0, 1.2), note="glide: real storm wind plus a soft breathing band. Gain follows airspeed 5-40 m/s")
+@sfx("flight_wind_low_loop", "loop", lev=-24, group="flight", loop=(14.0, 1.2), br=80, note="glide: real storm wind plus a soft breathing band. Gain follows airspeed 5-40 m/s")
 def _():
     d = 15.4
     def ch(c):
@@ -26,7 +26,7 @@ def _():
         for _ in range(34): k = int(r.integers(1, 16)); q = pitch(G("40-cc0-water-splash-slime-sfx/**/splash_*.ogg", k), r.uniform(1, 7)); q = fade(hp(q[: int(.35 * SR)], 600), .004, .12); add(y, q / q.std(), r.uniform(0, d - .4), r.uniform(.08, .3))
         return y
     return eq(stereo(ch), ("peak", 3000, -2.5, .7))
-@sfx("flight_cloud_loop", "loop", lev=-27, group="flight", loop=(14.0, 1.5), note="inside cloud: the world goes to wool; beads of water, a faint chest-tone on D and A. Duck the other wind layers by ~8 dB while this is up")
+@sfx("flight_cloud_loop", "loop", lev=-27, group="flight", loop=(14.0, 1.5), br=56, note="inside cloud: the world goes to wool; beads of water, a faint chest-tone on D and A. Duck the other wind layers by ~8 dB while this is up")
 def _():
     d = 15.8; t = T(d)
     def ch(c):
@@ -35,7 +35,7 @@ def _():
         for _ in range(46): k = int(.05 * SR); q = np.sin(2 * np.pi * r.uniform(900, 2600) * np.arange(k) / SR) * np.exp(-np.arange(k) / SR / .006); add(y, q, r.uniform(0, d - .1), r.uniform(.05, .22))
         return y
     return stereo(ch)
-@sfx("flight_tack_loop", "loop", lev=-27, group="flight", loop=(12.0, .8), note="saddle leather, girth, one buckle: irregular on purpose. Gain with G-load and wing-beats; silent in a clean glide")
+@sfx("flight_tack_loop", "loop", lev=-27, group="flight", loop=(12.0, .8), br=72, note="saddle leather, girth, one buckle: irregular on purpose. Gain with G-load and wing-beats; silent in a clean glide")
 def _():
     d = 12.9; r = rng(77); y = np.zeros((int(d * SR), 2)); Q = "fantasy-weapons-and-apparel-sfx-library/x/sfx/"
     t = .15

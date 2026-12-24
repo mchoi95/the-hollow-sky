@@ -65,7 +65,7 @@ def _():
 def _():
     d = 11.8; r = rng(17); n = int(d * SR); t = np.arange(n) / SR; am = .5 + .5 * env(n, [(0, .6), (2.4, 1), (4.6, .35), (7.2, 1), (9.2, .4), (11.8, .7)], "cos"); rate = 21 + 3.5 * am + 1.5 * wander(n, r, 3, -1, 1)
     body = throat([(0, 73.4), (3, 74.5), (6, 72), (9, 73.4), (12, 73.4)], d, .42, .25, .15, .2, ((0, "m"), (3, "u"), (6, "m"), (9, "o"), (12, "m")), 5); ph = np.cumsum(rate) / SR; pu = np.maximum(0, np.cos(2 * np.pi * ph)) ** 3
-    y = body * (.18 + pu * 1.3) * am + bp(pink(n, r, .8), 130, 900) * pu * am * .25 / 2 + .12 * am * np.sin(2 * np.pi * 146.8 * t + .7 * np.sin(2 * np.pi * .3 * t)) * (.4 + pu) * .4; pu2 = bp(G("silent-beast-growls4/silent_beast_growl_1.mp3"), 80, 1500); y += tex_loop(pu2, d - .5, .5, 4, 1.0)[: n] * .02 * am if len(pu2) > SR else 0; return y
+    body = eq(body, ('low', 150, -5, .7), ('peak', 330, 5, .6), ('peak', 700, 3, .7)); y = body * (.18 + pu * 1.3) * am + bp(pink(n, r, .8), 130, 900) * pu * am * .25 / 2 + .12 * am * np.sin(2 * np.pi * 146.8 * t + .7 * np.sin(2 * np.pi * .3 * t)) * (.4 + pu) * .4; pu2 = bp(G("silent-beast-growls4/silent_beast_growl_1.mp3"), 80, 1500); y += tex_loop(pu2, d - .5, .5, 4, 1.0)[: n] * .02 * am if len(pu2) > SR else 0; return y
 # ---------- small voice
 @var("dragon_growl", 3, lev=-17, group="dragon", note="1 curious (rises), 2 annoyed, 3 warning with teeth")
 def _(i):

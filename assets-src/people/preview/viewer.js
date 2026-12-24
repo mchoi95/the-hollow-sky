@@ -48,7 +48,7 @@ function setup(g) {
 }
 
 export async function load(url) {
-  if (!cache[url]) { const g = await loader.loadAsync(url); setup(g); g.mixer = new THREE.AnimationMixer(g.scene); cache[url] = g; }
+  if (!cache[url]) { const g = await loader.loadAsync(url); setup(g); g.mixer = new THREE.AnimationMixer(g.scene); g.scene.traverse(o => { o.userData.rest = [o.position.clone(), o.quaternion.clone(), o.scale.clone()]; }); cache[url] = g; }
   return cache[url];
 }
 const anims = {};
@@ -63,7 +63,7 @@ export async function shot(s) {
       if (o.isMesh && o.morphTargetInfluences) { o.morphTargetInfluences.fill(0); for (const k in it.morphs || {}) { const i = o.morphTargetDictionary[k]; if (i !== undefined) o.morphTargetInfluences[i] = it.morphs[k]; } }
       if (o.isMesh) { o.visible = !(it.hide || []).some(h => (o.name + o.material.name).includes(h)); if (it.only) o.visible = it.only.some(h => (o.name + o.material.name).includes(h));
         if (it.clay) { o.userData.m0 = o.userData.m0 || o.material; const c = new THREE.MeshStandardMaterial({ color: 0x9a948c, roughness: .6, side: 2, vertexColors: false }); if (it.clay === 2) { c.normalMap = o.userData.m0.normalMap; } if (it.clay === 3) { c.wireframe = true } o.material = c; } else if (o.userData.m0) o.material = o.userData.m0; }
-      if (o.isSkinnedMesh) o.skeleton.pose();
+      if (o !== r && o.userData.rest) { o.position.copy(o.userData.rest[0]); o.quaternion.copy(o.userData.rest[1]); o.scale.copy(o.userData.rest[2]); }
     });
     if (it.clip) {
       const A = await load(it.anims || 'anims.glb'); const c = A.animations.find(a => a.name === it.clip); if (!c) throw new Error('no clip ' + it.clip);

@@ -95,13 +95,13 @@ def house_b(k):
     with face(k,(W2/2,y2,zc),np.pi/2): framed(k,D2,h2,[(-2.2,1.0,-1.2,1.9)],gap=1.35,missing=ms); win(k,-1.7,1.45,1.0,.9,z=.03,burnt=bz)
     with face(k,(-W2/2,y2,zc),-np.pi/2): framed(k,D2,h2,[],gap=1.35,missing=ms)
     with face(k,(0,y2,-D/2),np.pi): framed(k,W2,h2,[],gap=1.3,missing=ms)
-    corner_posts(k,W2,D2,y2,y2+h2,zc); y3=y2+h2+.12; W3,D3=W2+.22,D2+.45; zc3=zc+.225; F3=zc3+D3/2; p=np.radians(57); H=W3/2*np.tan(p)
+    corner_posts(k,W2,D2,y2,y2+h2,zc); y3=y2+h2+.02; W3,D3=W2+.22,D2+.45; zc3=zc+.225; F3=zc3+D3/2; p=np.radians(57); H=W3/2*np.tan(p)
     if bz:
         with k.push((0,0,zc),np.pi/2): 
             for i in range(5): k.beam((-D2/2+.3+i*1.7,y3,-W2/2),(-D2/2+.3+i*1.7,y3-(.0 if i%2 else 1.3),W2/2),.2,.2,'burnt')
         with k.push((0,0,zc),np.pi/2): burnt_roof(k,D2,W2,y3,p,keep=.35)
         chimney(k,(-1.55,-1.6),.8,.75,0,y3+H*.75,lean=.05,smoke=False); mound(k,W-.9,D-.9,.9); debris(k,W-1,D-1,16,h=.9); col_shell(k,W,D,h1,(dx,1.1)); k.anchor('ember',(-.4,.8,0),(0,1,0)); k.anchor('smoke',(0,1.2,-1),(0,1,0)); return
-    with face(k,(0,y2+h2-.04,F2-.05),0): jetty(k,W2,.45,.16,corb=False)
+    with face(k,(0,y2+h2,F2-.02),0): jetty(k,W2,.45,.03,corb=False)
     with face(k,(0,y3,F3),0): framed(k,W3,h3,[(-1.75,.9,-.65,1.85),(.65,.9,1.75,1.85)],braces='ends'); [win(k,x,1.375,1.1,.95,z=.03) for x in (-1.2,1.2)]
     with face(k,(W3/2,y3,zc3),np.pi/2): framed(k,D3,h3,[],gap=1.35)
     with face(k,(-W3/2,y3,zc3),-np.pi/2): framed(k,D3,h3,[(-.5,1.0,.5,1.85)],gap=1.35); win(k,0,1.425,1.0,.85,z=.03)
@@ -173,9 +173,9 @@ def house_d(k):
     ground(k,W,D,h1+(0 if bz else .18),front=[(dx-.62,0,dx+.62,2.15),(-2.4,1.0,-1.0,2.05)],left=[(-.6,1.05,.6,2.0)],back=[(-.5,1.05,.6,2.0)],right=[],burnt=bz)
     y2=h1+.14; W2,D2=W+.2,D+.2
     dd=-1.9; hf=[(dd-.5,.02,dd+.5,1.95),(.1,.85,1.3,1.75),(2.0,.85,3.0,1.75)]
-    with face(k,(0,y2,D2/2),0): clad(k,W2,h2,hf,missing=ms); [win(k,x,1.3,w,.9,z=.02,burnt=bz) for x,w in ((.7,1.2),(2.5,1.0))]
+    with face(k,(0,y2,D2/2),0): clad(k,W2,h2,hf,missing=ms); [win(k,x,1.3,w,.9,z=.02,burnt=bz,**({} if bz else dict(depth=.09))) for x,w in ((.7,1.2),(2.5,1.0))]
     for sg in (1,-1):
-        with face(k,(sg*W2/2,y2,0),sg*np.pi/2): clad(k,D2,h2,[(-.55,.9,.55,1.75)],missing=ms); win(k,0,1.325,1.1,.85,z=.02,burnt=bz)
+        with face(k,(sg*W2/2,y2,0),sg*np.pi/2): clad(k,D2,h2,[(-.55,.9,.55,1.75)],missing=ms); win(k,0,1.325,1.1,.85,z=.02,burnt=bz,**({} if bz else dict(depth=.09)))
     with face(k,(0,y2,-D2/2),np.pi): clad(k,W2,h2,[],missing=ms)
     corner_posts(k,W2,D2,y2,y2+h2); y3=y2+h2; H=D2/2*np.tan(p); m=TB(k)
     for z in (-D2/2,D2/2): k.beam((-W2/2-.1,y2-.02,z),(W2/2+.1,y2-.02,z),.26,.24,m); k.beam((-W2/2-.1,y3,z),(W2/2+.1,y3,z),.24,.22,m)

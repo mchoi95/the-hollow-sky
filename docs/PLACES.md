@@ -1,0 +1,183 @@
+# Places and nature: what is here and how to use it
+
+Everything is in `public/assets/places/` and `public/assets/nature/`. Each folder has a `manifest.json`, which is the
+source of truth: file, node names, bounds, triangle counts, collision, doors, lights, smoke and fire points. The tables
+here are generated from it.
+
+Delivery state: **nature done, Tolven done** (houses with burnt variants, hall, forge, stalls, well, shrine, casting pit,
+walls, gate, tower, quay, props, bells). Still to come: the other bell settings, Skerrow, Lowlantern, Ashgrave, wilderness.
+
+## Conventions
+- Metres, +Y up, fronts face **+Z**, origin at ground contact in the middle of the footprint. Walls go 0.3 to 1 m below
+  y=0 so a gentle slope does not open a gap. Exceptions are in the `note` of each object (quay pieces: y=0 is the **water
+  surface**; hanging things: y=0 is the hanging point; casting pit: floor at -1.65 m).
+- Node names are `<object>_lod0` and `<object>_lod1`. Burnt houses are separate objects `<house>_burnt`, same origin and
+  footprint, so a raid can swap one for the other in place. Every node transform is identity: geometry can be merged or
+  instanced without looking at the node matrix.
+- Manifest object: `file, nodes{lod0,lod1}, tris{lod0,lod1}, bounds, footprint, height, collision[], walkable[], anchors[], materials[], note`.
+- Collision is in local space: `box {center, half, yaw}` and `cylinder {base, radius, height}`. `walkable` has
+  `rect {center, half[x,z], yaw}` at floor height and `ramp {a, b, width}`. Houses are one solid box unless burnt; burnt
+  houses, the forge, gatehouse passage, boat shed and the tower's ground floor can be walked into.
+- Anchors: `door` (0.6 m in front of the leaf, facing out, with width and height), `window` (size), `light`, `smoke`, `fire`,
+  `forge_fire`, `ember`, `torch`, `banner`, `mooring`, `bell_pivot`, `rope_top`, `relief`, and a few obvious one-offs.
+
+## Buildings: one shared material set
+`places/materials.json` lists 15 layers. All are 1024 px WebP: albedo (sRGB), normal (OpenGL, +Y up), ORM (R occlusion,
+G roughness, B metal). They are made to go in a texture array, so a whole town is one material.
+Building GLBs hold **no textures**, only material names `mat_stone`, `mat_block` and so on.
+- UVs are already in tile units: sample directly, repeat wrapping. `carving` and `cloth` are atlases (UVs inside 0..1).
+- Vertex colour: **R** baked ambient occlusion, **G** moss, damp and grime (0..1), **B** glow mask for window panes, lanterns
+  and embers, **A** 1.
+- Glow: multiply B by something like `smoothstep(.012,.045, albedo.g)` so the lead lattice of the windows stays dark.
+  In the preview 0.008 by day and 1.5 at night looked right with a warm (1, .52, .18).
+- Moss: blend towards a dark olive where G is high, a little more on bright parts of the albedo (`preview/page.js`, `kind=='place'`).
+- 15 layers x 3 maps at 1024 is roughly 250 MB of GPU memory uncompressed with mipmaps. **On a phone load them at 512**
+  (about 63 MB), or drop occlusion and pack normal.xy + roughness + metal into one map.
+
+## Tower and bells
+`grandmother_tower` has no bell in it. Put `bell_grandmother` at its anchor `bell_pivot` (origin = axle, swing about x),
+`bell_grandmother_clapper` at that bell's own anchor `clapper`, and `bell_rope` at `rope_top` (17.2 m, origin at the top).
+Inside, four carved panels (anchor `relief`, `panel` 1 to 4) tell the shell story in pictures. The ground floor is walkable
+through the front door; the player stands at `ring_spot`. `bell_big` is the plain great bell for the other six.
+
+## Nature
+- Foliage: alpha test about 0.42 to 0.45, double sided. **Do not flip normals on back faces**: they are bent out from the crown on purpose.
+- Vertex colour: R occlusion, G branch flutter, B trunk sway (0 at the ground).
+- `impostors.json`: 8 views per tree, 256 px cells, view convention written in the file.
+- Terrain: `terrain/terrain.json`, 8 layers, each `_ah` (albedo + height in alpha) and `_nra` (normal.xy, roughness, occlusion).
+
+## Objects in places/
+<!-- table:start -->
+| Object | File | Footprint x*z, height (m) | LOD0 / LOD1 tris | Doors at (x,y,z) | Other points | Note |
+|---|---|---|---|---|---|---|
+| `bell_grandmother` | bells.glb | 5.4 x 3.6, 1.8 | 3309 / 676 | - | clapper 1 | 3 m bell with headstock, straps and rope wheel; origin on the axle, swing about x |
+| `bell_grandmother_clapper` | bells.glb | 0.6 x 0.6, 0.0 | 169 / 87 | - | - | hang at bell_grandmother anchor clapper |
+| `bell_big` | bells.glb | 2.8 x 2.7, -0.4 | 2026 / 510 | - | clapper 1 | plain great bell for the other six; origin at the hanging point |
+| `bell_big_clapper` | bells.glb | 0.5 x 0.5, 0.0 | 169 / 87 | - | - | hang at bell_big anchor clapper |
+| `bell_small` | bells.glb | 1.2 x 1.0, 0.2 | 1440 / 411 | - | - | 0.9 m bell on a short beam; origin on the beam |
+| `bell_rope` | bells.glb | 0.1 x 0.1, 0.0 | 219 | - | - | 17.2 m rope with woollen grip, origin at the top |
+| `barrel` | props.glb | 0.7 x 0.7, 0.9 | 444 / 62 | - | - |  |
+| `barrel_open` | props.glb | 0.7 x 0.7, 0.7 | 444 / 86 | - | - |  |
+| `barrels_group` | props.glb | 1.4 x 1.4, 0.9 | 1332 / 186 | - | - |  |
+| `crate` | props.glb | 0.7 x 0.7, 0.6 | 341 / 20 | - | - |  |
+| `crates_group` | props.glb | 1.4 x 0.8, 1.0 | 1016 / 66 | - | - |  |
+| `basket` | props.glb | 0.6 x 0.6, 0.6 | 235 / 62 | - | - |  |
+| `basket_full` | props.glb | 0.6 x 0.6, 0.3 | 405 / 67 | - | - |  |
+| `bucket` | props.glb | 0.3 x 0.3, 0.5 | 138 / 15 | - | - |  |
+| `sacks` | props.glb | 1.2 x 1.0, 0.8 | 432 / 220 | - | - |  |
+| `lantern` | props.glb | 0.2 x 0.2, 0.4 | 227 / 73 | - | light 1 |  |
+| `lamp_post` | props.glb | 0.5 x 1.0, 3.2 | 433 / 117 | - | light 1 |  |
+| `firepit` | props.glb | 1.8 x 1.7, 1.6 | 1372 / 239 | - | fire 1, light 1, smoke 1 |  |
+| `brazier` | props.glb | 0.6 x 0.6, 1.0 | 307 / 117 | - | fire 1, light 1 |  |
+| `torch_wall` | props.glb | 0.1 x 0.3, 0.4 | 201 / 54 | - | fire 1, light 1 |  |
+| `cart_sacks` | props.glb | 1.9 x 4.1, 1.6 | 1969 / 672 | - | hitch 1 |  |
+| `cart_hay` | props.glb | 1.9 x 4.1, 1.8 | 1725 / 438 | - | hitch 1 |  |
+| `haystack` | props.glb | 3.5 x 3.6, 3.8 | 495 / 96 | - | - |  |
+| `hay_heap` | props.glb | 2.4 x 2.1, 1.6 | 261 / 40 | - | - |  |
+| `woodpile` | props.glb | 1.8 x 1.1, 1.0 | 1074 / 36 | - | - |  |
+| `anvil` | props.glb | 0.8 x 0.6, 0.8 | 224 / 47 | - | - |  |
+| `workbench` | props.glb | 1.9 x 0.7, 0.9 | 305 / 76 | - | - |  |
+| `bench` | props.glb | 1.6 x 0.3, 0.5 | 305 / 82 | - | - |  |
+| `table_benches` | props.glb | 1.9 x 1.9, 0.9 | 1171 / 244 | - | - |  |
+| `fish_rack` | props.glb | 1.1 x 2.0, 2.0 | 1122 / 312 | - | - |  |
+| `net_rack` | props.glb | 3.9 x 1.1, 2.3 | 1055 / 120 | - | - |  |
+| `banner_bell` | props.glb | 1.6 x 0.2, 0.4 | 268 / 58 | - | - | origin at the bar |
+| `banner_shell` | props.glb | 1.6 x 0.2, 0.4 | 268 / 58 | - | - | origin at the bar |
+| `banner_pole_bell` | props.glb | 1.6 x 0.6, 5.0 | 404 / 116 | - | - |  |
+| `banner_pole_shell` | props.glb | 1.6 x 0.6, 5.0 | 405 / 116 | - | - |  |
+| `beehive` | props.glb | 0.8 x 0.9, 1.3 | 615 / 248 | - | bees 1 |  |
+| `saddle_rack` | props.glb | 1.1 x 0.8, 1.4 | 481 / 84 | - | - |  |
+| `trough` | props.glb | 1.7 x 0.6, 0.5 | 166 / 12 | - | water 1 |  |
+| `signpost` | props.glb | 1.7 x 1.5, 2.8 | 534 / 116 | - | - |  |
+| `rowboat_a` | props.glb | 1.5 x 5.5, 1.4 | 2218 / 251 | - | seat 1, mooring 1 | origin at keel; floats with waterline at y=0.22 |
+| `rowboat_b` | props.glb | 1.7 x 6.5, 1.4 | 2139 / 250 | - | seat 1, mooring 1 | origin at keel; waterline y=0.24 |
+| `cobble_apron` | props.glb | 8.0 x 8.0, 0.1 | 288 / 32 | - | - | 8 m paving patch |
+| `tolven_house_a` | tolven_houses.glb | 7.6 x 10.4, 11.1 | 8143 / 1146 | (-1.4, 0, 4.7) | window 10, smoke 1, light 1 | two storeys and attic, gable to the street, jettied |
+| `tolven_house_a_burnt` | tolven_houses.glb | 7.0 x 11.0, 9.7 | 5206 / 1112 | - | ember 1, smoke 1 | two storeys and attic, gable to the street, jettied |
+| `tolven_house_b` | tolven_houses.glb | 6.4 x 10.2, 13.2 | 8263 / 1165 | (1.4, 0, 4.1) | window 8, smoke 1 | three narrow storeys, shop counter, hoist |
+| `tolven_house_b_burnt` | tolven_houses.glb | 5.7 x 8.3, 9.5 | 4412 / 928 | - | ember 1, smoke 1 | three narrow storeys, shop counter, hoist |
+| `tolven_house_c` | tolven_houses.glb | 10.4 x 7.4, 7.5 | 5993 / 863 | (-0.6, 0, 3.5) | window 7, smoke 1 | long cottage, dormer, gable chimney |
+| `tolven_house_c_burnt` | tolven_houses.glb | 10.3 x 6.5, 7.4 | 3290 / 688 | - | ember 1, smoke 1 | long cottage, dormer, gable chimney |
+| `tolven_house_d` | tolven_houses.glb | 8.2 x 9.0, 10.3 | 8280 / 1138 | (1.7, 0, 3.6) (-1.9, 2.9, 3.9) | window 8, smoke 1 | weaver house with outside stair and gallery |
+| `tolven_house_d_burnt` | tolven_houses.glb | 7.6 x 8.3, 9.0 | 3942 / 1023 | - | ember 1, smoke 1 | weaver house with outside stair and gallery |
+| `quay_straight` | tolven_quay.glb | 8.0 x 4.5, 2.0 | 2185 / 182 | - | mooring 1 | 8 m along x; y=0 water surface; deck +1.30; water at +z; foot at -3 m |
+| `quay_steps` | tolven_quay.glb | 8.4 x 4.5, 2.0 | 1048 / 261 | - | mooring 1 | 8 m along x with a stair to the water |
+| `pier` | tolven_quay.glb | 2.9 x 10.0, 2.7 | 1130 / 263 | - | mooring 1, light 1 | 10 m timber pier along +z from the quay edge; y=0 water; deck +0.98 |
+| `quay_crane` | tolven_quay.glb | 1.5 x 5.0, 5.3 | 1141 / 154 | - | hook 1 | stands on the deck |
+| `boat_shed` | tolven_quay.glb | 6.5 x 12.4, 5.6 | 4053 / 445 | (0, 0.1, -4.6) | light 1, boat 1 | open towards +z, slip runs down to the water |
+| `grandmother_tower` | tolven_tower.glb | 10.2 x 11.0, 38.5 | 25369 / 3354 | (0, 0, 5.2) | relief 4, bell_pivot 1, rope_top 1, ring_spot 1, light 3, torch 2 | bell, clapper and rope are separate nodes: put them at anchors bell_pivot and rope_top. Belfry is open: safe to fly past, not through |
+| `stall_a` | tolven_town.glb | 3.4 x 2.5, 2.4 | 3498 / 423 | - | light 1, stand 1 |  |
+| `stall_b` | tolven_town.glb | 3.4 x 2.5, 2.4 | 900 / 330 | - | light 1, stand 1 |  |
+| `well` | tolven_town.glb | 2.9 x 2.4, 3.7 | 2028 / 218 | - | - |  |
+| `shrine_bells` | tolven_town.glb | 2.9 x 2.7, 4.3 | 3655 / 1188 | - | light 1, candle 2, ring 1 | seven small bells on a hoop |
+| `casting_pit` | tolven_town.glb | 11.3 x 6.3, 5.2 | 3837 / 1229 | - | forge_fire 1, smoke 1, light 1, pit 1 | pit floor at -1.65 m: cut the terrain or place on a mound |
+| `forge` | tolven_town.glb | 9.2 x 7.5, 7.9 | 5764 / 732 | - | window 1, smoke 1, forge_fire 1, light 1, anvil 1, spark 1 | open front, walk in |
+| `inn` | tolven_town.glb | 17.6 x 11.3, 12.7 | 16375 / 2535 | (0.5, 0, 4.6) | window 21, smoke 2, light 2 | long hall / inn 16 m |
+| `wall_straight` | tolven_town.glb | 12.1 x 3.2, 6.1 | 1538 / 337 | - | light 1 | 12 m, tiles end to end along x; outside is +z |
+| `wall_tower` | tolven_town.glb | 8.5 x 8.3, 16.1 | 3784 / 891 | (0, 0, -3.9) | light 1, flag 1 | 8.4 m drum with boarded gallery |
+| `gatehouse` | tolven_town.glb | 11.9 x 8.6, 11.7 | 12586 / 1442 | (0, 0, 3.2) | window 2, light 2, banner 2 | passage 3.5 m wide along z |
+<!-- table:end -->
+
+## Pipeline
+All geometry for buildings and props is generated by Python, no Blender scene to keep. `assets-src/places/`:
+`fetch.sh` downloads the sources; `build_nature.sh all` and `build_places.sh materials` rebuild everything.
+`lib/kit.py` holds the pieces (chamfered beams, block walls, lapped slates, thatch, arches, doors, windows, bells),
+`lib/parts.py` the assemblies (timber framing, jetties, roofs, burnt remains), `buildings/*.py` the objects.
+After building, triangles nobody can see are removed, ambient occlusion is ray traced per vertex (embree), and
+`lib/pack_places.mjs` writes `EXT_meshopt_compression`. `preview/shoot.cjs` renders any object through real three.js.
+
+## Sources and licences
+Every downloaded source is from Poly Haven, licence **CC0 1.0** (https://polyhaven.com/license). Nothing CC-BY is used, so
+credit is a courtesy, not a condition. Two Poly Haven sky images were used only to light the previews and are not shipped.
+Carvings, banner devices, wicker, leaded glass, ice, snow and all buildings and props are original to this project.
+
+| Used for | Asset | Author | Page | Licence |
+|---|---|---|---|---|
+| terrain | Cliff Side (`cliff_side`) | James Ray Cock, Jenelle van Heerden, Dario Barresi | https://polyhaven.com/a/cliff_side | CC0 |
+| terrain | Rocks Ground 01 (`rocks_ground_01`) | Rob Tuytel | https://polyhaven.com/a/rocks_ground_01 | CC0 |
+| terrain | Ganges River Pebbles (`ganges_river_pebbles`) | Amal Kumar | https://polyhaven.com/a/ganges_river_pebbles | CC0 |
+| terrain | Forest Ground 03 (`forrest_ground_03`) | Rob Tuytel | https://polyhaven.com/a/forrest_ground_03 | CC0 |
+| terrain | Brown Mud 03 (`brown_mud_03`) | Rob Tuytel | https://polyhaven.com/a/brown_mud_03 | CC0 |
+| terrain | Grass Medium 01 (`grass_medium_01`) | Rob Tuytel, Rico Cilliers | https://polyhaven.com/a/grass_medium_01 | CC0 |
+| terrain | Grass Medium 02 (`grass_medium_02`) | Rico Cilliers | https://polyhaven.com/a/grass_medium_02 | CC0 |
+| terrain | Grass Bermuda 01 (`grass_bermuda_01`) | Rico Cilliers | https://polyhaven.com/a/grass_bermuda_01 | CC0 |
+| terrain | Moss 01 (`moss_01`) | Rob Tuytel | https://polyhaven.com/a/moss_01 | CC0 |
+| trees | Fir Sapling Medium (`fir_sapling_medium`) | Rob Tuytel, Rico Cilliers | https://polyhaven.com/a/fir_sapling_medium | CC0 |
+| trees | Fir Tree 01 (`fir_tree_01`) | Rob Tuytel, Rico Cilliers | https://polyhaven.com/a/fir_tree_01 | CC0 |
+| trees | Pine Tree 01 (`pine_tree_01`) | Rob Tuytel, Rico Cilliers | https://polyhaven.com/a/pine_tree_01 | CC0 |
+| trees | Shrub 01 (`shrub_01`) | Rico Cilliers | https://polyhaven.com/a/shrub_01 | CC0 |
+| trees | Bark Platanus (`bark_platanus`) | Dimitrios Savva | https://polyhaven.com/a/bark_platanus | CC0 |
+| trees | Pine Bark (`pine_bark`) | Dimitrios Savva | https://polyhaven.com/a/pine_bark | CC0 |
+| trees | Palm Tree Bark (`palm_tree_bark`) | Dimitrios Savva, Rico Cilliers | https://polyhaven.com/a/palm_tree_bark | CC0 |
+| trees | Chinese Cedar Bark (`chinese_cedar_bark`) | Charlotte Baglioni | https://polyhaven.com/a/chinese_cedar_bark | CC0 |
+| ground cover | Fern 02 (`fern_02`) | Rob Tuytel, Rico Cilliers | https://polyhaven.com/a/fern_02 | CC0 |
+| ground cover | Celandine 01 (`celandine_01`) | Rob Tuytel, Rico Cilliers | https://polyhaven.com/a/celandine_01 | CC0 |
+| ground cover | Nettle Plant (`nettle_plant`) | Rob Tuytel, Rico Cilliers | https://polyhaven.com/a/nettle_plant | CC0 |
+| rocks | Rock Moss Set 02 (`rock_moss_set_02`) | Kless Gyzen | https://polyhaven.com/a/rock_moss_set_02 | CC0 |
+| rocks | Namaqualand Boulder 03 (`namaqualand_boulder_03`) | Jenelle van Heerden, Dario Barresi | https://polyhaven.com/a/namaqualand_boulder_03 | CC0 |
+| dead wood | Dead Tree Trunk (`dead_tree_trunk`) | Rob Tuytel | https://polyhaven.com/a/dead_tree_trunk | CC0 |
+| dead wood | Tree Stump 01 (`tree_stump_01`) | Rob Tuytel | https://polyhaven.com/a/tree_stump_01 | CC0 |
+| dead wood | Tree Stump 02 (`tree_stump_02`) | Rob Tuytel | https://polyhaven.com/a/tree_stump_02 | CC0 |
+| building materials | Castle Wall Slates (`castle_wall_slates`) | Rob Tuytel | https://polyhaven.com/a/castle_wall_slates | CC0 |
+| building materials | Medieval Blocks 03 (`medieval_blocks_03`) | Rob Tuytel | https://polyhaven.com/a/medieval_blocks_03 | CC0 |
+| building materials | Rough Wood (`rough_wood`) | Rob Tuytel | https://polyhaven.com/a/rough_wood | CC0 |
+| building materials | Wood Trunk Wall (`wood_trunk_wall`) | Amal Kumar | https://polyhaven.com/a/wood_trunk_wall | CC0 |
+| building materials | Medieval Wall 01 (`medieval_wall_01`) | Rob Tuytel | https://polyhaven.com/a/medieval_wall_01 | CC0 |
+| building materials | Worn Plaster Wall (`worn_plaster_wall`) | Dimitrios Savva | https://polyhaven.com/a/worn_plaster_wall | CC0 |
+| building materials | Roof Slates 02 (`roof_slates_02`) | Rob Tuytel | https://polyhaven.com/a/roof_slates_02 | CC0 |
+| building materials | Thatch Roof Angled (`thatch_roof_angled`) | Rob Tuytel, Dimitrios Savva | https://polyhaven.com/a/thatch_roof_angled | CC0 |
+| building materials | Cobblestone Floor 07 (`cobblestone_floor_07`) | Rob Tuytel | https://polyhaven.com/a/cobblestone_floor_07 | CC0 |
+| building materials | Rusty Metal 04 (`rusty_metal_04`) | Amal Kumar | https://polyhaven.com/a/rusty_metal_04 | CC0 |
+| building materials | Rusty Metal Sheet (`rusty_metal_sheet`) | Amal Kumar | https://polyhaven.com/a/rusty_metal_sheet | CC0 |
+
+## Honest weak spots
+- **Nothing here has been run on a phone.** Frame rate, memory and load time are unmeasured. Previews ran in Chromium with a
+  software renderer. Triangle counts and file sizes are exact.
+- LOD switch distances are suggestions by eye, not measurements.
+- Collision boxes were written by hand from the same numbers as the walls; they were not tested by walking a character through them.
+- Hero buildings are over the 2,000 to 6,000 triangle brief: the tower is about 25,000, the inn 16,000, the gatehouse 12,500, houses 6,000 to 8,300.
+- Ambient occlusion is per vertex, so contact shadows are soft and a little approximate, and large flat walls have none in the middle.
+- Stone and block textures repeat every 2.4 to 2.6 m. Moss and grime break it up close to; it is still visible on the plain back of a long wall.
+- Window panes are opaque. There are no interiors except the tower's ground floor, the forge and the sheds.
+- LOD1 loses small bells, chains, brackets and shutters' battens, and round towers show their facets if used too near.
+- Burnt houses assume the fire is out. Flames, smoke and embers are the game's particles at the `ember` and `smoke` points.

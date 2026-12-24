@@ -41,7 +41,7 @@ def _(i):
     for t0, g in (((.02, 1),), ((.02, .9), (.72, .7)))[i]: q = throat([(0, 210), (.06, 330), (.28, 190)], .3, .8, .5, .3, .35, ((0, "e"), (.1, "a"), (.3, "o")), 21 + i, [(0, 0), (.015, 1), (.12, .7), (.3, 0)]); add(y, q, t0, g); b = pitch(G("80-cc0-creature-sfx/**/barking_0*.ogg", i), -5); add(y, nz(fade(b, .003, .08)) * .1, t0, g)
     return verb(y[: int((.5, 1.2)[i] * SR)], -7, 3800, 1.4)
 # ---------- drift-whales: the great sound of the high air
-@var("whale_song", 4, lev=-17, group="life", br=80, note="dusk, from inside the cloud. 1 asks (D F G), 2 answers higher (A C D), 3 comes down (G F D), 4 two of them together. Leave 20 to 60 s between; they are in the key of the flight score")
+@var("whale_song", 4, lev=-17, group="life", br=64, note="dusk, from inside the cloud. 1 asks (D F G), 2 answers higher (A C D), 3 comes down (G F D), 4 two of them together. Leave 20 to 60 s between; they are in the key of the flight score")
 def _(i):
     D = {"D2": 73.4, "A2": 110., "C3": 130.8, "D3": 146.8, "F3": 174.6, "G3": 196., "A3": 220., "C4": 261.6, "D4": 293.7, "E4": 329.6, "F4": 349.2, "A4": 440.}; g = lambda *a: [(t, D[n] * c) for t, n, c in a]
     L = [([(g((0, "A2", 1), (.8, "D3", 1), (2.6, "D3", 1), (3.3, "F3", 1), (4.6, "F3", 1), (5.4, "G3", 1), (7.4, "G3", .995), (8.6, "D3", .97)), 8.8, 0, 1.)]),
@@ -63,7 +63,7 @@ def _(i):
 # ---------- the Walker
 @var("walker_step", 2, lev=-13, group="life", note="a cathedral puts its foot down, a long way off. Shake the camera at peakAt; dust off the eaves 0.3 s later")
 def _(i):
-    y = np.zeros(int(3.4 * SR)); r = rng(300 + i); add(y, thump(110, 38, 1.2, .3, .2, i), .08, 1.); add(y, thump(210, 95, .8, .13, .3, i + 5), .085, .8); b = bp(white(int(1. * SR), r), 150, 620) * np.exp(-T(1.) / .14); add(y, b / np.abs(b).max(), .08, .7); q = pitch(G("100-cc0-sfx/**/slam_0*.ogg", 2 + i), -12); add(y, fade(lp(q, 1500), .002, .3), .08, .7)
+    y = np.zeros(int(3.4 * SR)); r = rng(300 + i); add(y, thump(110, 38, 1.2, .3, .2, i), .08, .55); add(y, thump(330, 165, .8, .12, .4, i + 5), .085, .9); b = bp(white(int(1. * SR), r), 150, 620) * np.exp(-T(1.) / .17); add(y, b / np.abs(b).max(), .08, 1.1); q = pitch(G("100-cc0-sfx/**/slam_0*.ogg", 2 + i), -12); add(y, fade(lp(q, 1500), .002, .3), .08, .7)
     add(y, debris(2.4, 40, "80-cc0-rpg-sfx/**/stones_0*.ogg", 31 + i, -12, -2, 1.5), .16, .2); k = pitch(G("100-cc0-metal-and-wood-sfx/**/wood_squeak_0*.ogg", i), -17); add(y, nz(fade(k, .1, .4)) * .1, .5, 1.); return fade(far(sat(y, 1.1), "valley", -5, 80, 1800, 2.4), .001, 1.8)
 @sfx("walker_groan", lev=-18, group="life", note="its legs take the weight: old timber, old bell-rope, something like a voice")
 def _():
