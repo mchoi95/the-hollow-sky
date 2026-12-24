@@ -90,7 +90,7 @@ export class Sky {
   sunAt(h, out) { const a = (h - 6) / 12 * Math.PI; return out.set(Math.cos(a), Math.sin(a) * 0.76, Math.sin(a) * 0.62 + 0.06).normalize(); }
   update(dt, w, cam) {
     const G = this.G, s = this.sunAt(this.hour, this.sun), el = s.y; const day = smooth(-0.10, 0.12, el), night = smooth(0.03, -0.16, el); this.day = day; this.night = night;
-    const bm = 3.2e-6 + w.haze * 9e-6 + w.rain * 14e-6, SI = 21; const over = clamp(w.over); this.over = over;
+    const bm = 3.2e-6 + w.haze * 9e-6 + w.rain * 9e-6, SI = 21; const over = clamp(w.over); this.over = over;
     trans(500, el, bm, this._a); const st = this._a, vis = smooth(-0.045, 0.02, el);
     const dim = 1 - over * 0.88; const rl = this.rind.reduce((a, b) => a + b, 0) / 7; this.hollowLight = rl;
     const useSun = el > -0.045; this.isSun = useSun;
@@ -105,7 +105,7 @@ export class Sky {
     if (over > 0) { const m = 1 - over * 0.45; G.uAmbUp.value.multiplyScalar(m); G.uAmbHor.value.multiplyScalar(m); }
     const sc = G.uSunCol.value, up = G.uAmbUp.value; const gy = Math.max(0.05, G.uSunDir.value.y);
     G.uAmbDn.value.setRGB((sc.r * gy * 0.32 + up.r) * 0.13, (sc.g * gy * 0.32 + up.g) * 0.12, (sc.b * gy * 0.32 + up.b) * 0.085);
-    G.uAir.value.set(w.airDensity ?? (3.2e-5 + w.haze * 2.6e-4 + w.rain * 9e-4 + over * 5e-5), 1 / (900 + 900 * over), w.mist, w.mistTop); G.uAir2.value.set(w.mistFall, w.hush, w.wet, w.snowLine);
+    G.uAir.value.set(w.airDensity ?? (3.2e-5 + w.haze * 2.6e-4 + w.rain * 2.6e-4 + over * 4e-5), 1 / (900 + 900 * over), w.mist, w.mistTop); G.uAir2.value.set(w.mistFall, w.hush, w.wet, w.snowLine);
     const mc = G.uMistCol.value, h = G.uAmbHor.value; mc.setRGB(h.r * 0.42 + up.r * 0.22 + sc.r * 0.035, h.g * 0.42 + up.g * 0.22 + sc.g * 0.035, h.b * 0.42 + up.b * 0.22 + sc.b * 0.034);
     if (w.hush > 0.01) mc.lerp(new T.Color(mc.g * 0.52, mc.g * 0.66, mc.g * 0.78), w.hush * 0.6);
     const L = this.uLut; L.uBm.value = bm; L.uSunI.value = SI; L.uOver.value = over; L.uNight.value.setRGB(nr * nk, ng * nk, nb * nk);

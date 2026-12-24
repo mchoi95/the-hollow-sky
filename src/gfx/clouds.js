@@ -9,7 +9,7 @@ float wo(vec3 p,float n){p*=n;vec3 i=floor(p),f=fract(p);float m=1.;for(int a=-1
 `;
 const FS = COMMON + /* glsl */`
 precision highp sampler3D;
-varying vec2 vUv;uniform sampler2D uDepth;uniform mat4 uInvVP;uniform mat4 uPrevVP;uniform sampler3D uVol;uniform sampler2D uCloudMap;uniform vec4 uCloud;uniform vec4 uCloudOff;uniform vec3 uCloudLit2;uniform vec3 uCloudAmb2;uniform sampler2D uPrev;uniform float uFrame;uniform float uBlend;uniform vec4 uStorm;
+varying vec2 vUv;uniform sampler2D uDepth;uniform mat4 uInvVP;uniform mat4 uPrevVP;uniform sampler3D uVol;uniform sampler2D uCloudMap;uniform vec4 uCloud;uniform vec4 uCloudOff;uniform vec3 uCloudLit2;uniform vec3 uCloudAmb2;uniform sampler2D uPrev;uniform float uFrame;uniform float uBlend;uniform vec4 uStorm;uniform vec3 uStormP;
 float dens(vec3 p,bool hi){float h=(p.y-uCloud.y)/(uCloud.z-uCloud.y);if(h<0.||h>1.)return 0.;vec2 q=p.xz*uCloud.w+uCloudOff.xy;vec4 mm=textureLod(uCloudMap,q,0.);float m=mm.r;float ty=mm.g;
   float cov=uCloud.x;float top=mix(.35,1.,ty);float prof=smoothstep(0.,.10,h)*smoothstep(top,top*.35,h);float d=(m-(1.-cov))*2.6;d=d*prof-(1.-prof)*.30;if(d<=0.)return 0.;
   vec3 w=p*vec3(1./520.,1./420.,1./520.)+vec3(uCloudOff.z,0.,uCloudOff.w);vec4 n=textureLod(uVol,w,0.);d-=(1.-n.r)*.52*(1.-d*.35);
@@ -26,7 +26,7 @@ void main(){
     for(int i=0;i<N;i++){float f0=pow(float(i)/float(N),pw),f1=pow(float(i+1)/float(N),pw);float ds=(f1-f0)*(t1-t0);float t=t0+(f0+(f1-f0)*jit)*(t1-t0);vec3 p=uCam+d*t;float de=dens(p,t<3500.);
       if(de>0.){float ex=de*.017;float l=0.;float sl=34.;vec3 q=p;for(int j=0;j<3;j++){q+=uSunDir*sl;l+=dens(q,false)*sl;sl*=2.1;}
         float be=exp(-l*.0125)*.8+.28*exp(-l*.0030);float pow_=1.-exp(-de*3.2);float hgt=sat((p.y-uCloud.y)/(uCloud.z-uCloud.y));
-        vec3 S=uCloudLit2*be*ph*mix(1.,pow_*1.6,.6)+uCloudAmb2*(.45+.75*hgt);S+=uStorm.rgb*uStorm.a*exp(-length(p.xz-uHush.xz)*.0012);
+        vec3 S=uCloudLit2*be*ph*mix(1.,pow_*1.6,.6)+uCloudAmb2*(.45+.75*hgt);S+=uStorm.rgb*uStorm.a*exp(-length(p-uStormP)*.0016);
         float tr=exp(-ex*ds);float far=exp(-t*uAir.x*.8);S=mix(skyAt(normalize(vec3(d.x,abs(d.y)*.5+.03,d.z)),2.),S,far);C+=S*(1.-tr)*T_;td+=t*(1.-tr)*T_;tw+=(1.-tr)*T_;T_*=tr;if(T_<.02){T_=0.;break;}}}
     float fade=smoothstep(reach,reach*.45,t0);o=vec4(C*fade,mix(1.,T_,fade));}
   float dist=tw>0.?td/tw:min(maxT,8000.);
@@ -42,7 +42,7 @@ export class Clouds {
     this.map = rt(256, 256, { type: T.UnsignedByteType, wrapS: T.RepeatWrapping, wrapT: T.RepeatWrapping, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter });
     this.vol = new T.WebGL3DRenderTarget(48, 48, 48, { depthBuffer: false, format: T.RGBAFormat, type: T.UnsignedByteType }); const t = this.vol.texture; t.wrapS = t.wrapT = t.wrapR = T.RepeatWrapping; t.minFilter = t.magFilter = T.LinearFilter; t.generateMipmaps = false;
     G.uCloudMap.value = this.map.texture;
-    this.u = { ...G, uDepth: { value: null }, uInvVP: { value: new T.Matrix4() }, uPrevVP: { value: new T.Matrix4() }, uVol: { value: t }, uCloudLit2: { value: new T.Color() }, uCloudAmb2: { value: new T.Color() }, uPrev: { value: null }, uFrame: { value: 0 }, uBlend: { value: 0.86 }, uStorm: { value: new T.Vector4(0, 0, 0, 0) } };
+    this.u = { ...G, uDepth: { value: null }, uInvVP: { value: new T.Matrix4() }, uPrevVP: { value: new T.Matrix4() }, uVol: { value: t }, uCloudLit2: { value: new T.Color() }, uCloudAmb2: { value: new T.Color() }, uPrev: { value: null }, uFrame: { value: 0 }, uBlend: { value: 0.86 }, uStorm: { value: new T.Vector4(0, 0, 0, 0) }, uStormP: { value: new T.Vector3() } };
     this.pass = new Pass(FS, this.u, { defines: { STEPS: q.cloudSteps } });
     this.comp = new Pass(COMP, { uScene: { value: null }, uC: { value: null }, uCr: { value: new T.Vector2() } });
   }

@@ -1,20 +1,21 @@
 from common import *
-import glob, tempfile
+import glob
 OG = W + "/oga/f/"
-_c = {}
+_c = {}; USED = set()                                       # every third-party recording touched while building a sound is logged, so the licence list is a fact and not a memory
 def G(pat, i=0, tr=True, hpf=30):
     """load the i-th file matching a pattern in the OpenGameArt folder, mono, trimmed, peak 1"""
-    k = (pat, i)
+    k = (pat, i, tr, hpf)
     if k not in _c:
         fs = [f for f in sorted(glob.glob(OG + pat, recursive=True)) if f.lower().endswith((".wav", ".flac", ".ogg", ".mp3"))]
         if not fs: raise ValueError("no file " + pat)
-        x = load(fs[i % len(fs)], mono=True).astype(float); x = hp(x - x.mean(), hpf)
+        _p[k] = fs[i % len(fs)]; x = load(fs[i % len(fs)], mono=True).astype(float); x = hp(x - x.mean(), hpf)
         if tr: a = np.abs(x); th = a.max() * .012; w = np.where(a > th)[0]; x = x[max(0, w[0] - 90): w[-1] + 200]
         _c[k] = x / (np.abs(x).max() + 1e-9)
-    return _c[k].copy()
+    USED.add(_p[k][len(OG):]); return _c[k].copy()
+_p = {}
 def N(pat): return len([f for f in glob.glob(OG + pat, recursive=True) if f.lower().endswith((".wav", ".flac", ".ogg", ".mp3"))])
 def S(pat, mono_=True, i=0, mx=None):
-    fs = sorted(glob.glob(SRC + "/" + pat, recursive=True)); x = load(fs[i % len(fs)]).astype(float); x = x - x.mean(0); x = mono(x) if mono_ else x; a = np.abs(mono(x)); w = np.where(a > a.max() * .01)[0]; x = x[max(0, w[0] - 60):]; x = x[: int(mx * SR)] if mx else x; return x / np.abs(x).max()
+    fs = sorted(glob.glob(SRC + "/" + pat, recursive=True)); USED.add("SRC/" + fs[i % len(fs)][len(SRC) + 1:]); x = load(fs[i % len(fs)]).astype(float); x = x - x.mean(0); x = mono(x) if mono_ else x; a = np.abs(mono(x)); w = np.where(a > a.max() * .01)[0]; x = x[max(0, w[0] - 60):]; x = x[: int(mx * SR)] if mx else x; return x / np.abs(x).max()
 def rb(x, stretch=1., semis=0., formant=False):
     """Rubber Band time-stretch / pitch-shift through ffmpeg"""
     x = np.asarray(x, np.float32); ch = 1 if x.ndim == 1 else 2; f = f"rubberband=tempo={1/stretch:.6f}:pitch={2**(semis/12):.6f}" + (":formant=preserved" if formant else "") + ":pitchq=quality"
@@ -33,15 +34,16 @@ def _pulses(f0, jit, shim, sub, oq, u, v):
     return y
 def throat(f0, d, k=.35, rough=.3, sub=.3, breath=.15, vow=((0, "a"),), seed=1, amp=None, oq=.62, bw=1., tilt=0, noise_hp=300):
     """a large animal: pulse source through a scaled vocal tract. k = human/animal tract length ratio. f0: [(t, Hz)], vow: [(t, vowel)]"""
-    r = rng(seed); n = int(d * SR); t = np.arange(n) / SR; f = np.exp(np.interp(t, [q[0] for q in f0], np.log([q[1] for q in f0]))); f *= 2 ** ((.35 * (wander(n, r, 9, -1, 1)) * (.3 + rough) + .12 * wander(n, r, 3, -1, 1)) / 12)
-    c = lambda x: np.interp(t, [q[0] for q in x], [q[1] for q in x]) if not np.isscalar(x) else np.full(n, float(x))
-    ro, su, br = c(rough), c(sub), c(breath); src = _pulses(f, ro * .16, ro * .7, su * .8, oq, r.standard_normal(4096), r.uniform(-1, 1, 4096)); src = np.diff(src, prepend=0); src /= np.sqrt((src ** 2).mean()) + 1e-9
+    r = rng(seed); n = int(d * SR); t = np.arange(n) / SR; c = lambda x: np.interp(t, [q[0] for q in x], [q[1] for q in x]) if not np.isscalar(x) else np.full(n, float(x))
+    from scipy.ndimage import gaussian_filter1d
+    ro, su, br = c(rough), c(sub), c(breath); f = np.exp(gaussian_filter1d(np.interp(t, [q[0] for q in f0], np.log([q[1] for q in f0])), .018 * SR, mode="nearest")); f *= 2 ** ((.35 * (wander(n, r, 9, -1, 1)) * (.3 + ro) + .12 * wander(n, r, 3, -1, 1)) / 12)
+    src = _pulses(f, ro * .03, ro * .32, su * .8, oq, r.standard_normal(4096), r.uniform(-1, 1, 4096)); src = np.diff(src, prepend=0); src = src / src.std() + .7 * hp(src / src.std(), 350, 1) * 2; src /= np.sqrt((src ** 2).mean()) + 1e-9
     ns = white(n, r); fold = lp(np.abs(src), 400) ; ns = hp(ns, noise_hp) * (.4 + fold / (fold.mean() + 1e-9) * .6); ex = src * (1 - .5 * br) + ns * br * 1.1
     V = {"a":(730, 1150, 2500, 3400, 4500), "o":(480, 830, 2450, 3300, 4300), "u":(330, 720, 2300, 3200, 4200), "e":(520, 1750, 2500, 3500, 4600), "i":(300, 2150, 2900, 3600, 4700), "m":(230, 900, 2100, 3100, 4100), "r":(600, 1000, 1700, 3000, 4000)}
-    y = np.zeros(n); G_ = (0, -3, -10, -13, -18)
+    y = np.zeros(n); G_ = (0, 0, -5, -8, -13)
     for j in range(5):
         fc = np.exp(np.interp(t, [q[0] for q in vow], np.log([V[q[1]][j] for q in vow]))) * k * (1 + .03 * wander(n, r, 4, -1, 1)); Q = np.array([5, 6, 7, 7, 6])[j] / bw; y += svf(ex, fc, np.full(n, Q), 1) * db(G_[j] + tilt * j)
-    y += lp(src, 160 + 200 * k) * .15; y /= np.sqrt((y ** 2).mean()) + 1e-9
+    y += lp(src, 160 + 200 * k) * .07; y /= np.sqrt((y ** 2).mean()) + 1e-9
     if amp is not None: y *= env(n, amp, "cos")
     return y * .2
 def grit(x, hz=28, depth=.5, seed=1, irr=.3):
@@ -75,7 +77,7 @@ def var(base, n, **kw):
         return fn
     return deco
 def finish(name):
-    m = REG[name]; x = np.asarray(m["fn"](), float); x = x - x.mean(0); x = hp(x, 28); L = None
+    USED.clear(); m = REG[name]; x = np.asarray(m["fn"](), float); up = W + "/used_sfx.json"; u = json.load(open(up)) if os.path.exists(up) else {}; u[name] = sorted(USED); json.dump(u, open(up, "w")); x = x - x.mean(0); x = hp(x, 28); L = None
     if m["loop"]:
         L, ov = m["loop"]; x = loopify(x, L, ov); y = np.zeros((int(L * SR) * 2 + int(ov * SR),) + x.shape[1:]); add(y, x, 0); add(y, x, L); lv = lufs(y[int(ov * SR): int(L * 2 * SR)]); k = db(m["lev"] - lv)
         if m["kind"] == "loop" and tpeak(x * k) > -1.5: x = limiter(x * k, -1.6)
@@ -84,7 +86,7 @@ def finish(name):
         a = np.abs(mono(x)); w = np.where(a > a.max() * .0009)[0]; x = x[: min(len(x), w[-1] + 600)]; x = fade(x, .0015, min(.06, len(x) / SR * .15)); x = x * db(m["lev"] - momentary_max(x))
         if tpeak(x) > -1.5: x = limiter(x, -1.6)
     save("sfx_" + name, x); m1 = mono(x); lev = lufs(x) if m["loop"] else momentary_max(x)
-    F = np.abs(sf.rfft(m1)) ** 2; f = sf.rfftfreq(len(m1), 1 / SR); cen = (F * f).sum() / F.sum(); ph = F[(f > 200) & (f < 6000)].sum() / F.sum(); s0 = np.abs(m1[:20]).max() / np.abs(m1).max()
+    F = np.abs(sf.rfft(m1)) ** 2; f = sf.rfftfreq(len(m1), 1 / SR); cen = (F * f).sum() / F.sum(); ph = F[(f > 150) & (f < 6000)].sum() / F.sum(); s0 = np.abs(m1[:20]).max() / np.abs(m1).max()
     flag = ("CLICK " if s0 > .05 and not m["loop"] else "") + ("LOW-ONLY " if ph < .25 else "") + ("QUIET " if lev < m["lev"] - 4 else "") + ("NAN " if not np.isfinite(x).all() else "")
     print(f"{name:26s} {len(x)/SR:6.2f}s ch{1 if x.ndim==1 else 2} lev {lev:6.1f} tp {tpeak(x):5.1f} centroid {cen:6.0f} phone-band {ph*100:4.0f}% {flag}", flush=True)
 def main():
