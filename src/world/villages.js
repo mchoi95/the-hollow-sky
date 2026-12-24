@@ -1,0 +1,45 @@
+import * as T from 'three';
+import { K } from '../gfx/parts.js'; import { clamp, damp, smooth, pick } from '../core/math.js';
+const R = Math.random, WARM = [1, 0.52, 0.2], FIRE = [1, 0.42, 0.12];
+/** Places where people live: lamps that are lit and blown out, chimneys, roofs that catch, and what is rebuilt. */
+export class Villages {
+  constructor(g) { this.g = g; g.villages = this; this.towns = {}; this.fires = []; g.fireOn = (e, p, k) => this.scorch(e, p, k); g.placeMood = () => { const t = this.inside(g.focus || g.dragon.pos, 1.15); return t ? (t.name === 'lowlantern' ? 'lowlantern' : t.name === 'ashgrave' ? null : 'village') : null; }; this.acc = 0; }
+  build(plans) {
+    const g = this.g, P = g.places; for (const name in plans) {
+      const p = plans[name], t = (this.towns[name] = { name, title: p.title, plan: p, x: p.cx, z: p.cz, y: p.y ?? g.terr.heightAt(p.cx, p.cz), r: p.radius, items: [], houses: [], lamps: [], alarm: 0, hope: 0, dark: 0, landing: p.landing }); const N = (t.nodes = {}); for (const n of p.nodes) N[n.id] = { ...n, y: 0, to: [] }; for (const [a, b] of p.edges) if (N[a] && N[b]) { N[a].to.push(N[b]); N[b].to.push(N[a]); }
+      for (const [n, x, z, yaw, o] of p.items) { const e = P.put(n, x, z, yaw, o); if (!e) continue; e.town = t; t.items.push(e); if (e.house || e.inn || e.forge) { t.houses.push(e); e.home = 1; e.seen = 0; } this.dress(t, e); }
+      for (const k in N) N[k].y = this.ground(N[k].x, N[k].z);
+    }
+  }
+  ground(x, z, y) { const h = this.g.terr.heightAt(x, z); return Math.max(h, this.g.places.floorAt(x, z, y ?? h + 1.6, 0.5)); }
+  dress(t, e) {
+    const g = this.g, P = g.places; for (const a of e.k.o.anchors) { const w = P.world(e, a.p, new T.Vector3());
+      if (a.type === 'light') { if (e.name === 'wall_straight' && (e.seed * 100 | 0) % 3) continue; const l = g.lights.add({ x: w.x, y: w.y, z: w.z, c: WARM, i: e.name === 'lamp_post' ? 15 : 10, r: 17, night: !/forge|firepit|brazier/.test(e.name), flick: 0.35, size: 0.55, glow: 0.55, rate: 2 }); l.e = e; l.t = t; t.lamps.push(l); (e.lamps ??= []).push(l); }
+      else if (a.type === 'fire' || a.type === 'forge_fire' || a.type === 'torch') { const l = g.lights.add({ x: w.x, y: w.y + 0.5, z: w.z, c: FIRE, i: a.type === 'torch' ? 9 : 20, r: 18, flick: 1, size: 0.7, glow: 0.5, rate: 2, night: a.type === 'torch' }); l.e = e; l.t = t; t.lamps.push(l); (e.lamps ??= []).push(l); this.fires.push({ x: w.x, y: w.y, z: w.z, l, s: a.type === 'torch' ? 0.5 : a.type === 'forge_fire' ? 0.8 : 0.9, acc: 0, out: a.type === 'fire' }); }
+      else if (a.type === 'smoke' && !/burnt|pit/.test(e.name)) { if (e.name === 'firepit') continue; e.plume = g.plumes.add({ x: w.x, y: w.y, z: w.z, h: 26 + e.seed * 22, w: 0.75, a: 0.30, dark: 0.12, on: true, rate: 0.12 }); e.hearth = e.seed; } }
+  }
+  /** which settlement holds this point */
+  inside(p, k = 1) { for (const n in this.towns) { const t = this.towns[n]; if (Math.hypot(p.x - t.x, p.z - t.z) < t.r * k && p.y < t.y + 90) return t; } return null; }
+  nearest(p) { let b = null, d = 1e9; for (const n in this.towns) { const t = this.towns[n], q = Math.hypot(p.x - t.x, p.z - t.z); if (q < d) { d = q; b = t; } } return b ? { t: b, d } : null; }
+  // ------------------------------------------------------------ fire on a roof
+  scorch(e, p, k) { if (!e?.home || e.gone || e.fire) { if (e?.fire) e.fire.fuel = Math.max(e.fire.fuel, 14); return; } e.heat = (e.heat || 0) + k; if (e.heat > 0.85) this.ignite(e, p); }
+  ignite(e, p) {
+    const g = this.g; if (e.fire || e.gone) return; const b = e.k.o.bounds, h = b.max[1], y = e.y + h * 0.42, o = p ? { x: clamp(p.x, e.x - 4, e.x + 4), z: clamp(p.z, e.z - 4, e.z + 4) } : e; const t = e.town; e.ember = 1; t && (t.alarm = 1, t.fire = 1);
+    e.fire = g.burn.light(o.x, o.z, 2.2, { house: true, y, fuel: 46, tick: (dt, f) => { f.r = Math.min(4.6, f.r + dt * 0.11); f.x = damp(f.x, e.x, 0.15, dt); f.z = damp(f.z, e.z, 0.15, dt); e.burn = Math.min(1, e.burn + dt / 40 * f.k); if (e.burn > 0.35) e.litTo = 0; if (e.burn >= 1 && !e.gone) this.collapse(e); if (R() < dt * 0.05 && f.k > 0.6 && !g.W.rain) { const w = g.G.uWind.value; for (const n of t?.houses || []) if (n !== e && !n.fire && !n.gone) { const dx = n.x - e.x, dz = n.z - e.z, d = Math.hypot(dx, dz); if (d < 16 && (dx * w.x + dz * w.z) / d > 1.5) { this.ignite(n); break; } } } }, done: () => { e.fire = null; e.heat = 0; if (!e.gone) { e.ember = 0; e.saved = 1; g.onDeed?.('saved_house', { t, e }); } if (t && !t.houses.some((x) => x.fire)) t.fire = 0; } });
+    if (!e.fire) return; g.sound?.play('fire_big_loop') ; g.onDeed?.('house_fire', { t, e }); return e.fire;
+  }
+  collapse(e) { const g = this.g, P = g.parts; e.gone = e.name; g.places.become(e, e.name + '_burnt'); e.ember = 1; e.since = g.day; for (const l of e.lamps || []) l.on = false; if (e.plume) e.plume.on = false; for (let i = 0; i < 60; i++) { const a = R() * 6.28, r = R() * 6; P.add(K.SMOKE, e.x + Math.cos(a) * r, e.y + R() * 6, e.z + Math.sin(a) * r, Math.cos(a) * 5, 2 + R() * 4, Math.sin(a) * 5, { life: 3 + R() * 2, s0: 1.5, s1: 7, a: 0.5, c: [0.16, 0.14, 0.12], g: -0.3, drag: 0.8 }); P.add(K.SPARK, e.x, e.y + 5, e.z, (R() - 0.5) * 16, R() * 14, (R() - 0.5) * 16, { life: 2, s0: 0.05, a: 6, c: [1, 0.45, 0.1], g: 5, drag: 0.6 }); } const d = Math.hypot(e.x - g.cam.position.x, e.z - g.cam.position.z); g.rig.hit(smooth(60, 8, d) * 0.6); g.sound?.play('fire_collapse', { at: [e.x, e.y, e.z], ref: 20 }) || g.sound?.thump({ f0: 90, f1: 30, len: 1.2, vol: 0.8 * smooth(200, 20, d) }); g.onDeed?.('house_lost', { t: e.town, e }); }
+  mend(e) { if (!e.gone) return; const n = e.gone; e.gone = 0; this.g.places.become(e, n); e.burn = 0; e.ember = 0; e.heat = 0; e.litTo = 1; for (const l of e.lamps || []) l.on = true; if (e.plume) e.plume.on = true; }
+  // ------------------------------------------------------------ lamps
+  /** the quiet takes the lights first */
+  snuff(x, y, z, r, k = 1) { let n = 0; for (const name in this.towns) { const t = this.towns[name]; if (Math.hypot(x - t.x, z - t.z) > t.r + r) continue; for (const l of t.lamps) if (l.on && Math.hypot(l.x - x, l.z - z) < r && R() < k) { l.on = false; l.snuffed = 1; n++; if (this.g.cam.position.distanceToSquared(l) < 9e3) this.g.sound?.puff({ f0: 900, f1: 200, len: 0.4, vol: 0.18, att: 0.01 }); this.g.parts.add(K.SMOKE, l.x, l.y, l.z, 0, 0.8, 0, { life: 1.6, s0: 0.15, s1: 0.9, a: 0.5, c: [0.5, 0.5, 0.52], g: -0.2 }); } for (const e of t.houses) if (e.litTo > 0 && !e.gone && Math.hypot(e.x - x, e.z - z) < r && R() < k) e.litTo = 0; t.dark = t.lamps.filter((l) => l.snuffed).length / Math.max(1, t.lamps.length); } return n; }
+  relight(l) { l.on = true; l.snuffed = 0; const e = l.e; if (e.home && !e.gone && e.burn < 0.35) e.litTo = 1; const t = l.t; t.dark = t.lamps.filter((q) => q.snuffed).length / Math.max(1, t.lamps.length); this.g.sound?.play('fire_light', { at: [l.x, l.y, l.z], ref: 5 }); }
+  update(dt) {
+    const g = this.g, P = g.parts, c = g.cam.position, h = g.sky.hour; for (const f of this.fires) { if (!f.l.on || f.l.k < 0.3) continue; const d = (f.x - c.x) ** 2 + (f.y - c.y) ** 2 + (f.z - c.z) ** 2; if (d > 5500) continue; f.acc += dt * 13 * f.s; while (f.acc > 1) { f.acc--; P.add(K.FIRE, f.x + (R() - 0.5) * 0.4 * f.s, f.y + R() * 0.12, f.z + (R() - 0.5) * 0.4 * f.s, 0, 0.9 + R(), 0, { life: 0.42 + R() * 0.3, s0: 0.24 * f.s, s1: 0.5 * f.s, a: 0.9, g: -1.4, drag: 1, wind: 0.12 }); if (R() < 0.12) P.add(K.SPARK, f.x, f.y + 0.3, f.z, (R() - 0.5), 1.5 + R() * 1.5, (R() - 0.5), { life: 1.3, s0: 0.016, a: 4, c: [1, 0.45, 0.1], g: -0.4, drag: 0.7, wind: 0.6 }); } }
+    this.acc += dt; if (this.acc < 1) return; this.acc = 0; for (const n in this.towns) { const t = this.towns[n]; t.alarm = Math.max(0, t.alarm - (t.fire || t.raid ? 0 : 0.03)); for (const e of t.houses) { if (e.plume && !e.gone) e.plume.on = (h < 9.5 && h > 5 + e.hearth * 1.4) || (h > 16 + e.hearth * 1.5 && h < 22) || e.hearth > 0.72; if (e.gone && e.since !== undefined && g.day - e.since >= 3 && !t.raid) { this.mend(e); g.onDeed?.('rebuilt', { t, e }); } if (e.gone) e.ember = damp(e.ember, 0, 0.01, 1); if (!e.gone && !t.raid && e.litTo > 0 && e.burn < 0.35) { const late = h > 22.4 + e.seed * 1.6 || h < 4.6 + e.seed; e.lit = e.litTo = late ? (e.inn ? 0.7 : e.seed > 0.86 ? 0.8 : 0.16) : 1; } }
+      if (!t.raid && t.dark > 0 && R() < 0.25) { const l = pick(t.lamps.filter((l) => l.snuffed && !l.e.gone)); if (l) this.relight(l); } }
+  }
+  // ------------------------------------------------------------ remembering
+  save() { const o = {}; for (const n in this.towns) { const t = this.towns[n]; o[n] = { h: +t.hope.toFixed(2), b: t.houses.map((e, i) => (e.gone ? [i, e.since] : 0)).filter(Boolean) }; } return o; }
+  restore(o) { for (const n in o || {}) { const t = this.towns[n]; if (!t) continue; t.hope = o[n].h || 0; for (const [i, d] of o[n].b || []) { const e = t.houses[i]; if (!e) continue; e.gone = e.name; this.g.places.become(e, e.name + '_burnt'); e.since = d; for (const l of e.lamps || []) l.on = false; if (e.plume) e.plume.on = false; } } }
+}

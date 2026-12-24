@@ -6,7 +6,7 @@ async function inflate(url) { const r = await fetch(url); if (!r.ok) throw new E
 export const WORLD = 6144, HALF = 3072, LAKE = 120;
 export class Terrain {
   constructor(G, q) { this.G = G; this.q = q; }
-  async load(base, onProg) {
+  async load(base, onProg, before) {
     const [info, hb, mb] = await Promise.all([fetch(base + 'world.json').then((r) => r.json()), inflate(base + 'height.bin'), inflate(base + 'masks.bin')]);
     onProg?.(0.5); this.info = info; const n = (this.n = info.n), N = n * n; this.dx = WORLD / n;
     const h = (this.h = new Float32Array(N)); const step = info.step, lo = info.lo; const d = new Int32Array(n); let q0 = 0;
@@ -14,7 +14,7 @@ export class Terrain {
       let q = 0; for (let x = 0; x < n; x++, i++) { const z = hb[i] | (hb[i + N] << 8); const s = (z >>> 1) ^ -(z & 1); if (x === 0) { if (y === 0) q0 = s; else q0 += s; q = q0; } else { d[x] = y ? d[x] + s : s; q += d[x]; } h[i] = q * step + lo; }
     }
     const m = (this.m = info.mask), M = m * m; const mk = (this.mask = new Uint8Array(M * 4)); for (let c = 0; c < 4; c++) for (let y = 0, i = c * M, o = c; y < m; y++) { let v = 0; for (let x = 0; x < m; x++, i++, o += 4) { v = (v + mb[i]) & 255; mk[o] = v; } }
-    this.trimFall(); this.buildLake(); this.buildTree();
+    this.trimFall(); before?.(this); this.buildLake(); this.buildTree();
     return this;
   }
   /** the last river must end at the cliff, not carry its own wall out over the cloud */

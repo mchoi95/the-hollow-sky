@@ -14,7 +14,7 @@ export class Flight {
   }
   emit(k, d) { this.ev.push([k, d]); }
 
-  floor(x, z) { if (x * x + z * z > 9.2e6) { const h = this.terr.heightAt(x, z); return h < -60 ? -170 : h; }  const h = this.terr.heightAt(x, z), w = this.terr.waterAt(x, z); return w > h ? w : h; }
+  floor(x, z, far) { if (this.over && (x - this.pos.x) ** 2 + (z - this.pos.z) ** 2 < 9e4) { const r = this.over(x, z); if (r > -1e8 && (far || this.pos.y > r - 1.6)) return r; } if (x * x + z * z > 9.2e6) { const h = this.terr.heightAt(x, z); return h < -60 ? -170 : h; }  const h = this.terr.heightAt(x, z), w = this.terr.waterAt(x, z); return w > h ? w : h; }
   step(dt, I, W) { this.ev.length = 0; dt = Math.min(dt, 0.06); const k = Math.ceil(dt / 0.0168); for (let i = 0; i < k; i++) this[this.mode](dt / k, I, W || {}); this.speed = this.vel.length(); return this.ev; }
   // ------------------------------------------------------------------ in the air
   air(dt, I, W) {
@@ -30,7 +30,7 @@ export class Flight {
     if (Math.abs(sy) < 0.07) { const g0 = I.dive ? -62 * D2R : I.land ? this.landAngle(h, v) : this.effort > 0.8 && I.flap ? (v < 20 ? 0.16 : 0.24) : this.cruise(h); wp = clamp((g0 - ga) * (I.dive ? 1.5 : 1.7), -wP * 0.75, wP * 0.75); if (inv) wp = wP * 0.3; }
     else if (free || inv) wp = sy * wP; else { const g1 = sy > 0 ? sy * 78 * D2R : sy * 84 * D2R; wp = clamp((g1 - ga) * 2.6, -wP * Math.min(1, Math.abs(sy) * 1.5), wP * Math.min(1, Math.abs(sy) * 1.5)); }
     // ---- the dragon's own nerve: it will not fly into the ground, but the more it trusts you the later it says so
-    const pull = lerp(3.1, 4.7, this.trust) * G, R = Math.max(12, (v * v) / pull), floorH = this.overWater ? 0.5 : 3.0; const hv = Math.hypot(f.x, f.z), dx = f.x / Math.max(hv, 0.05), dz = f.z / Math.max(hv, 0.05); let sl = -9, d0 = 0; const look = Math.max(16, v * hv * 2.7); for (let i = 1; i <= 7; i++) { const d = look * (i / 7) * (i / 7); const g2 = this.floor(P.x + dx * d, P.z + dz * d); sl = Math.max(sl, Math.atan2(g2 - gnd + (i > 3 ? 2 : 0), d + 2)); if (g2 > P.y) d0 = d0 || d; } this.slope = sl;
+    const pull = lerp(3.1, 4.7, this.trust) * G, R = Math.max(12, (v * v) / pull), floorH = this.overWater ? 0.5 : 3.0; const hv = Math.hypot(f.x, f.z), dx = f.x / Math.max(hv, 0.05), dz = f.z / Math.max(hv, 0.05); let sl = -9, d0 = 0; const look = Math.max(16, v * hv * 2.7); for (let i = 1; i <= 7; i++) { const d = look * (i / 7) * (i / 7); const g2 = this.floor(P.x + dx * d, P.z + dz * d, 1); sl = Math.max(sl, Math.atan2(g2 - gnd + (i > 3 ? 2 : 0), d + 2)); if (g2 > P.y) d0 = d0 || d; } this.slope = sl;
     if (!I.land || h > 14) { const gm = sl - Math.acos(clamp(1 - (h - floorH - (d0 ? 4 : 0)) / R, -1, 1)), gn = h < floorH ? sl + clamp((floorH - h) * 1.2 / v, 0, 0.5) : gm; const e = gn - ga; if (e > 0) { const need = Math.min(e * 5.5, pull * 1.12 / v + 0.25); if (need > wp) { const s = clamp((need - Math.max(wp, 0)) * v / pull); if (s > 0.35 && ga < -0.3 && v > 45 && this.save <= 0) { this.save = 5; this.emit('nerve', { v }); } wp = need; } } if (d0 && d0 < look * 0.95) { const s = this.floor(P.x + dx * d0 * 0.7 + dz * 25, P.z + dz * d0 * 0.7 - dx * 25), s2 = this.floor(P.x + dx * d0 * 0.7 - dz * 25, P.z + dz * d0 * 0.7 + dx * 25); this.avoid = damp(this.avoid || 0, s < s2 ? 0.6 : -0.6, 3, dt); } else this.avoid = damp(this.avoid || 0, 0, 3, dt); }
     this.save = Math.max(0, this.save - dt);
     // ---- lift: enough to hold weight and bend the path
@@ -71,7 +71,7 @@ export class Flight {
   }
   // ------------------------------------------------------------------ on the ground
   walk(dt, I, W) {
-    const P = this.pos; this.landT = (this.landT || 0) + dt; const swim = this.terr.waterAt(P.x, P.z) - this.terr.heightAt(P.x, P.z) > 2.2; this.swim = swim; this.overWater = swim; const mag = Math.min(1, Math.hypot(I.x, I.y)); const can = this.landT > 0.5 && !I.hold;
+    const P = this.pos; this.landT = (this.landT || 0) + dt; const swim = this.terr.waterAt(P.x, P.z) - this.terr.heightAt(P.x, P.z) > 2.2 && !(P.y > this.terr.waterAt(P.x, P.z) - 0.4); this.swim = swim; this.overWater = swim; const mag = Math.min(1, Math.hypot(I.x, I.y)); const can = this.landT > 0.5 && !I.hold;
     // stick is relative to the camera
     let want = 0, dh = 0; if (mag > 0.12 && can) { const wh = (I.cam ?? this.heading) + Math.atan2(-I.x, I.y); dh = wrapPi(wh - this.heading); want = (mag < 0.75 ? mag * 4.6 : I.dive || this.runT > 0.9 ? 13.5 : 5.2) * (swim ? 0.55 : 1) * clamp(1.25 - Math.abs(dh) * 0.55, 0.25, 1); this.runT = mag > 0.9 ? (this.runT || 0) + dt : 0; } else this.runT = 0;
     this.turn = damp(this.turn, clamp(dh * 2.4, -1.5, 1.5) * (this.gs > 7 ? 0.7 : 1), 5, dt); this.heading += this.turn * dt; this.gs = damp(this.gs, want, want > this.gs ? 1.6 : this.landT < 1.4 ? 1.7 : 3.2, dt);
@@ -82,6 +82,6 @@ export class Flight {
     // the leap: legs first, then the sky has to be earned
     if (I.flap && can) { this.crouch = damp(this.crouch, 1, 5, dt); this.wind0 = (this.wind0 || 0) + dt; } else { if (this.wind0 > 0.12) this.leap(); this.wind0 = 0; this.crouch = damp(this.crouch, swim ? 0 : I.rest ? 1 : 0, 3.4, dt); } if (this.wind0 > 0.52) this.leap(); this.lift = G; this.load = 1; this.h = 0; this.effort = 0; this.ph = damp(this.ph % TAU, 0.0, 5, dt);
   }
-  stand(x, z) { const h = this.terr.heightAt(x, z), w = this.terr.waterAt(x, z); return w - h > 2.2 ? w - 1.75 : h; }
+  stand(x, z) { const h = this.terr.heightAt(x, z), w = this.terr.waterAt(x, z), b = w - h > 2.2 ? w - 1.75 : h; if (this.over) { const r = this.over(x, z); if (r > -1e8 && this.pos.y > r - 2) return r; const d = this.deck(x, z, this.pos.y); if (d > b) return d; } return b; }
   leap() { const c = clamp((this.wind0 || 0.3) / 0.52, 0.35, 1), sp = this.gs; this.wind0 = 0; this.mode = 'air'; this.vel.set(Math.sin(this.heading), 0, Math.cos(this.heading)).multiplyScalar(sp * 0.95 + 5.5 + 2.5 * c); this.vel.y = (this.swim ? 6.4 : 6.6) + 2.4 * c; this.pos.y += 1.1; this.up.set(0, 1, 0); this.roll = 0; this.effort = 1; this.airT = 0; this.ph = 0.15; this.lift = 0; this.tuck = 0; this.brake = 0; this.alpha = 0.3; this.emit('leap', { water: this.swim, c }); this.swim = false; }
 }
