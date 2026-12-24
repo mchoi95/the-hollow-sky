@@ -10,7 +10,7 @@ function simplify(prim, target) {
   const idx = new Uint32Array(prim.getIndices().getArray()); if (idx.length / 3 <= target) return; const [r] = MeshoptSimplifier.simplifyWithAttributes(idx, P, 3, A, 5, [.35, .35, .35, 1.2, 1.2], null, target * 3, .02, []); prim.getIndices().setArray(n < 65535 ? new Uint16Array(r) : r);
 }
 if (!anim) {
-  const cl = root.listMeshes().filter((m) => /^cloth/.test(m.getName())); const tot = cl.reduce((s, m) => s + m.listPrimitives()[0].getIndices().getCount() / 3, 0);
+  const cl = root.listMeshes().filter((m) => /^cloth/.test(m.getName()) && !/_lod1/.test(m.getName())); const tot = cl.reduce((s, m) => s + m.listPrimitives()[0].getIndices().getCount() / 3, 0);
   if (budget) for (const m of cl) { const p = m.listPrimitives()[0]; simplify(p, Math.round(p.getIndices().getCount() / 3 * Math.min(1, budget / tot))); }
   for (const m of root.listMeshes()) if (m.getName() === 'facehair') for (const t of m.listPrimitives()[0].listTargets()) t.setAttribute('NORMAL', null);
   for (const m of root.listMeshes()) for (const p of m.listPrimitives()) { F.compactPrimitive ? F.compactPrimitive(p) : 0; }
@@ -21,4 +21,4 @@ if (!anim) await doc.transform(F.quantize({ ...Q, pattern: /^(?!NORMAL)/, patter
 doc.createExtension(X.EXTMeshoptCompression).setRequired(true).setEncoderOptions({ method: X.EXTMeshoptCompression.EncoderMethod.QUANTIZE });
 await io.write(out, doc);
 const d2 = await io.read(out); const r = d2.getRoot(); const tris = {}; for (const m of r.listMeshes()) tris[m.getName()] = m.listPrimitives().reduce((s, p) => s + p.getIndices().getCount() / 3, 0);
-console.log(JSON.stringify({ out: path.basename(out), bytes: fs.statSync(out).size, tris, total: Object.values(tris).reduce((a, b) => a + b, 0), textures: r.listTextures().map((t) => [t.getName(), t.getImage().byteLength]) }));
+console.log(JSON.stringify({ out: path.basename(out), bytes: fs.statSync(out).size, tris, total: Object.values(tris).reduce((a, b) => a + b, 0), materials: r.listMaterials().map((m) => m.getName()), textures: r.listTextures().map((t) => [t.getName(), t.getImage().byteLength, ...(t.getSize() || [])]) }));

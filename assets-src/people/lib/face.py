@@ -120,11 +120,11 @@ class Face:
                 keep.append(r); gid.append(np.full(len(r), -1 if k == big else k))
             np.savez(c, T=np.concatenate(keep), g=np.concatenate(gid), l=l)
         z = np.load(c); T, gid, l = z['T'], z['g'], z['l']; rng = np.random.default_rng(p.get('seed', 1)); Q = P.copy(); upv = np.isin(pr.refs[:, 0], vgroups()['helper-upper-teeth']); Q += s.seat_teeth(Q, upv); teeth = [k for k in np.unique(gid) if k >= 0]; miss = p.get('missing', []); V0 = Proxy.fit(pr, ref_shape())
-        order = sorted(teeth, key=lambda k: (V0[l == k][:, 1].mean() < .6885, V0[l == k][:, 0].mean())); drop = {order[i] for i in miss} | {k for k in teeth if V0[l == k][:, 1].mean() < .6885 and abs(V0[l == k][:, 0].mean()) > .0125}
+        order = sorted(teeth, key=lambda k: (V0[l == k][:, 1].mean() < .6885, V0[l == k][:, 0].mean())); drop = {order[i] for i in miss} | {k for k in teeth if V0[l == k][:, 1].mean() < .6885 and abs(V0[l == k][:, 0].mean()) > .0100}
         cr = p.get('crooked', .3); up = {}
         for k in teeth:
             i = l == k; c_ = Q[i].mean(0); a = rng.normal(0, .09 * cr, 3); q = m2q(np.eye(3)); q = qmul(axang([0, 1., 0], a[0] * 2.2), qmul(axang([0, 0, 1.], a[1] * 1.3), axang([1., 0, 0], a[2]))); sc = 1 + rng.normal(0, .06 * cr, 3); wear = p.get('wear', 0) * rng.uniform(.3, 1); Y = (Q[i] - c_) * sc; Y[:, 1] *= 1 - .25 * wear; Q[i] = c_ + qrot(np.repeat(q[None], len(Y), 0), Y) + rng.normal(0, .00045 * cr, 3)
-        sel = np.array([g not in drop for g in gid]); cg_ = V0[T].mean(1); sel &= ~((gid < 0) & (cg_[:, 1] < .6885) & (np.abs(cg_[:, 0]) > .0135)); T, gid = T[sel], gid[sel]; N = np.zeros_like(Q)
+        sel = np.array([g not in drop for g in gid]); cg_ = V0[T].mean(1); sel &= ~((gid < 0) & (cg_[:, 1] < .6885) & (np.abs(cg_[:, 0]) > .0110)); T, gid = T[sel], gid[sel]; N = np.zeros_like(Q)
         full = quads_to_tris(pr.F); N = vnormals(Q, full); T2, u = np.unique(T, return_inverse=True)[1].reshape(T.shape), np.unique(T)
         # uv: teeth -> vertical swatch by height within the tooth, horizontal by tooth id; gums -> gum swatch
         x0, y0, x1, y1 = box; UV = np.zeros((len(u), 2)); tid = l[u]; big = l[T[gid < 0]][0, 0] if (gid < 0).any() else -1
@@ -154,7 +154,7 @@ class Face:
         T = np.load(c); P = P * [.90, 1, 1] + [0, -.0075 * s.hs, .0010 * s.hs]; N = vnormals(P, quads_to_tris(pr.F)); u = np.unique(T); T2 = np.unique(T, return_inverse=True)[1].reshape(T.shape); q = P[u]; a, b = q.min(0), q.max(0); x0, y0, x1, y1 = box
         UV = np.stack([x0 + (x1 - x0) * (q[:, 0] - a[0]) / (b[0] - a[0]), y0 + (y1 - y0) * (q[:, 2] - a[2]) / (b[2] - a[2])], 1); W = np.zeros((len(u), NJ)); W[:, IDX['Head']] = 1; mo = {}
         for n, (D, _) in s.morph_all().items(): dd = dm(D)[u]; mo[n] = (dd, np.zeros_like(dd))
-        return dict(P=q, N=N[u], UV=UV / 1024, T=T2, W=W, mo=mo, ao=.02 + .42 * smooth(a[2] + .25 * (b[2] - a[2]), b[2], q[:, 2]) ** 2)
+        return dict(P=q, N=N[u], UV=UV / 1024, T=T2, W=W, mo=mo, ao=.04 + .60 * smooth(a[2] + .15 * (b[2] - a[2]), b[2], q[:, 2]) ** 1.6)
 
     # -- eyes ----------------------------------------------------------------------------------------------
     def eyes_parts(s, iris=.365, pupil=.125):

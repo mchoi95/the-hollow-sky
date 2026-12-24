@@ -12,7 +12,7 @@ def eye_tile(iris='21140c', iris2='4d3119', pr=(.54, .30), lim=.88, white='4a3a3
     return fn
 def tuft(c0, c1, seed, dark=.55, **k):
     """hair card: c0 root colour, c1 tip colour"""
-    def fn(s, t): a, h, r = bake.hair_tile(s, t, seed, **k); c = mix(rgb(c0), rgb(c1), S_(.25, .95, t+r*.25-.1)); return dict(col=c*((dark+(1-dark)*S_(0, .45, t))*(.70+.55*r))[:, None], ro=np.full(len(s), .82), a=a, h=h, hk=2.2)
+    def fn(s, t): a, h, r = bake.hair_tile(s, t, seed, **k); c = mix(rgb(c0), rgb(c1), S_(.25, .95, t+r*.25-.1)); return dict(col=c*((dark+(1-dark)*S_(0, .45, t))*(.70+.55*r))[:, None], ro=np.full(len(s), .82), a=a, h=h, hk=.9)
     return fn
 def lerp(o, a, *kv):
     """a, then blended towards each (mask, value) in turn"""

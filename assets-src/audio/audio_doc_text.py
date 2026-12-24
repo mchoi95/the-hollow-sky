@@ -1,4 +1,4 @@
-GROUPS = [("Dragon", grp("dragon")), ("Flight: air and water", grp("flight")), ("Music", lambda k, v: k.startswith("music_")), ("Stings", lambda k, v: k.startswith("sting_")), ("The seven bells and the small ones", grp("bells")), ("Weather and places", grp("world")), ("Living things", grp("life")), ("People", grp("people")), ("Fighting and feet", grp("combat")), ("Magic and fire", grp("magic")), ("Interface", grp("ui"))]
+GROUPS = [("Dragon", grp("dragon")), ("Flight: air and water", lambda k, v: v["group"] == "flight" and v["bus"] != "music"), ("Music", lambda k, v: k.startswith("music_")), ("Stings", lambda k, v: k.startswith("sting_")), ("The seven bells and the small ones", grp("bells")), ("Weather and places", grp("world")), ("Living things", grp("life")), ("People", grp("people")), ("Fighting and feet", grp("combat")), ("Magic and fire", grp("magic")), ("Interface", grp("ui"))]
 def TEXT():
     tabs = "\n\n".join(f"### {n}\n{table(s)}" for n, s in GROUPS if any(s(k, v) for k, v in F.items())); lib = "\n".join(f"| [{a}]({b}) | {c} | {d} |" for a, b, c, d in SRCM); res = lambda *g: dec(grp(*g)); core = dec(lambda k, v: v["load"] == "core"); fx = dec(lambda k, v: v["bus"] != "music")
     return f"""# Sound and music
@@ -11,14 +11,14 @@ def TEXT():
 
 ```js
 const ab  = await (await fetch('assets/audio/' + m.file)).arrayBuffer();
-const buf = await new OfflineAudioContext(2, 1, m.decodeRate).decodeAudioData(ab);   // decoding at 32 kHz keeps memory down by a third
+const buf = await new OfflineAudioContext(2, 1, m.decodeRate).decodeAudioData(ab);   // each file names the lowest rate that loses nothing audible: 16, 24, 32 or 44.1 kHz
 const s = ctx.createBufferSource(); s.buffer = buf;
 if (m.loopEnd) {{ s.loop = true; s.loopStart = m.loopStart; s.loopEnd = m.loopEnd; }}
 s.start(t0);
 ```
 
 - **Loops.** The stretch from `loopStart` to `loopEnd` is exactly periodic, including the ring-out of the last bar over the first. The browser's own looping does everything: no timers, no re-triggering, and a slow frame cannot open a gap. The part before `loopStart` is a clean cold start, so always start at offset 0. This replaces the "re-trigger at loopLen" idea in the original brief; `loopLen` is still given for musical timing.
-- **Stems.** Start every stem of a group at the *same* `t0` and only change their gains. They stay locked for ever (each wraps by the same length even where its loop points differ by a few hundredths). Fade over 2 to 4 s, ideally from a bar line: `barLength = 60 / bpm * beatsPerBar`, bar 1 at time 0.
+- **Stems.** Start every stem of a group at the *same* `t0` and only change their gains. They stay locked for ever (each wraps by the same length even where its loop points differ by a few hundredths). A stem loaded late can join in step: with `e = ctx.currentTime - t0`, call `s.start(0, e < m.loopEnd ? e : m.loopStart + (e - m.loopStart) % m.loopLen)`. Fade over 2 to 4 s, ideally from a bar line: `barLength = 60 / bpm * beatsPerBar`, bar 1 at time 0.
 - **Levels.** Everything is already balanced: leave `gainDb` (0 everywhere so far) and trim on the buses. Suggested buses: music -3 dB, ambience 0, fx 0, voice 0, ui -4. Keep the engine's limiter on the master; a roar over full combat music will exceed full scale without it.
 - **LUFS figures.** Loops and music: integrated. One-shots: the loudest 400 ms. Mono files are measured as one channel, which is how loud they are through a panner set to centre; played with no panner they are 3 dB louder.
 - **`peakAt`** on one-shots is the moment of impact in seconds. To land a sound on an animation frame, start it `peakAt` early, or accept it as the natural wind-up.
@@ -27,21 +27,21 @@ s.start(t0);
 
 ## Memory
 
-Decoded audio is far larger than the files. Everything at once would take **{dec(lambda k, v: True, 48000):.0f} MB** as 48 kHz float, or **{dec(lambda k, v: True):.0f} MB** at the suggested decode rates. **That is over the 150 MB limit you set, so do not load everything together.** What to hold instead:
+Decoded audio is far larger than the files. Everything at once would take **{dec(lambda k, v: True, 48000):.0f} MB** as 48 kHz float, or **{dec(lambda k, v: True):.0f} MB** at the suggested decode rates. **That is far over the 150 MB budget, so do not load everything together.** What to hold instead:
 
 | Resident set | MB decoded at `decodeRate` |
 |---|---|
 | core (dragon, air, flight score, feet, interface, main stings) | {core:.0f} |
-| add day or night score (one pair at a time) | {res('day'):.0f} / {res('night'):.0f} |
-| or drop the flight score on foot and hold combat instead | {res('combat'):.0f} |
-| village / Lowlantern / bard with voice | {res('village'):.0f} / {res('lowlantern'):.0f} / {res('bard'):.0f} |
-| every sound that is not music | {fx:.0f} |
+| plus the day or the night score (one pair at a time) | {res('day'):.0f} / {res('night'):.0f} |
+| plus combat (drop day and night first) | {res('combat'):.0f} |
+| plus village / Lowlantern / bard with voice | {res('village'):.0f} / {res('lowlantern'):.0f} / {res('bard'):.0f} |
+| (for reference: every sound that is not music, all areas) | {fx:.0f} |
 
-Free a pair (drop the buffer reference) after its fade-out. The largest single item is the flight score ({dec(lambda k, v: k.startswith('music_flight')):.0f} MB); on a phone short of memory, leave out `music_flight_high` first.
+Core plus the day score is {core + res('day'):.0f} MB, right at the budget with no room for an area's own sounds. Two easy ways to make room: while flying, leave out `music_flight_high` ({F['music_flight_high']['dur'] * 8 * F['music_flight_high']['decodeRate'] / 1e6:.0f} MB) until it is wanted; when the player has been on foot for a minute, let the whole flight score go. Load each area's sounds on arrival and drop them on leaving (`load: area`). Free a pair (drop the buffer reference) after its fade-out. The largest single item is the flight score ({dec(lambda k, v: k.startswith('music_flight')):.0f} MB).
 
 ## The score
 
-Everything grows from one seven-note figure, the bells' call: D F G A C D' E'. It is two copies of the same small shape (up a third, a step, a step) that share the A. Every piece uses the shape, turned, stretched or broken off; **the whole call is never stated anywhere except `music_callhome`**, where the last note, which the bells leave hanging, is finally answered by an F sharp no bell can ring.
+Everything grows from one seven-note figure, the bells' call: D F G A C D' E'. It is two copies of the same small shape (up a third, a step, a step) that share the A. Every piece uses the shape, turned, stretched or broken off; **the whole call is never stated anywhere except `music_callhome`** (`check_call.py` searches every part of every score and confirms it), where the last note, which the bells leave hanging, is finally answered by an F sharp no bell can ring.
 
 - **flight** (118 bpm, 32 bars, 65 s): four stems. Base alone is held breath; rhythm gives it wings; melody is horn and strings in long arcs; high is a soprano line above it all. Save the fourth layer. It works because it is not always there.
 - **day** and **night**: slow, open, mostly space. The lead stem rests for whole phrases; leave it out for whole passes too.
@@ -70,7 +70,7 @@ Measured and passing: loudness by category, true peak below -1 dBTP after encodi
 **Not verified, and it needs a person with headphones and then the phone's own speaker:**
 {EARS}
 
-**Not verified on a device:** any iPhone or any Safari. Chromium decoded and looped every file correctly; Safari's decoder, its handling of 32 kHz buffers in a 48 kHz context, and its memory use are untested here.
+**Not verified on a device:** any iPhone or any Safari. Chromium decoded and looped every file correctly; Safari's decoder, its handling of 16 to 32 kHz buffers in a 48 kHz context, and its memory use are untested here.
 
 ## Weakest items, honestly
 {WEAK}
@@ -104,8 +104,8 @@ EARS = """- whether the choir, the bard and the villagers sound like people or l
 - whether the roars thrill or merely growl, and whether the three ages read as one dragon;
 - whether the flight melody is memorable, and whether the four stems give the lift they were written for;
 - whether blows feel heavy. They are short and dense on paper; freezing the picture for 60 to 90 ms on contact will do as much as the sound;
-- whether any loop becomes tiresome after ten minutes. None has an obvious landmark in its spectrogram, but the ear is better at this than the eye;
-- the balance between music, wind and wing-beats at speed, on a phone speaker. `qa_mix.py` plays the shipped files together in five situations and finds nothing important buried, which is a check, not a judgement."""
+- whether any loop becomes tiresome after ten minutes. Wind, rain, storm, water and insects hold within about 2 dB with nothing sticking out. The hearth, dawn birds, crows, market, murmur and whisper loops contain single events that a listener will come to know after a few minutes: play those by distance and never at full level for long;
+- the balance between music, wind and wing-beats at speed, on a phone speaker. `qa_mix.py` plays the shipped files together in five situations and finds the roars, wings, blows, spells, voices and bells all standing clear of the music and weather, and footsteps lost under a full fight or a busy market. That is a check, not a judgement."""
 WEAK = """In the order I would replace them if a real budget appeared:
 
 1. **The bard's voice and the choir.** One real vowel, computed everything else. Consonants are the likeliest giveaway. The choir sits behind the orchestra for that reason; the bard is exposed.

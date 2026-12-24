@@ -8,14 +8,14 @@
 
 ```js
 const ab  = await (await fetch('assets/audio/' + m.file)).arrayBuffer();
-const buf = await new OfflineAudioContext(2, 1, m.decodeRate).decodeAudioData(ab);   // decoding at 32 kHz keeps memory down by a third
+const buf = await new OfflineAudioContext(2, 1, m.decodeRate).decodeAudioData(ab);   // each file names the lowest rate that loses nothing audible: 16, 24, 32 or 44.1 kHz
 const s = ctx.createBufferSource(); s.buffer = buf;
 if (m.loopEnd) { s.loop = true; s.loopStart = m.loopStart; s.loopEnd = m.loopEnd; }
 s.start(t0);
 ```
 
 - **Loops.** The stretch from `loopStart` to `loopEnd` is exactly periodic, including the ring-out of the last bar over the first. The browser's own looping does everything: no timers, no re-triggering, and a slow frame cannot open a gap. The part before `loopStart` is a clean cold start, so always start at offset 0. This replaces the "re-trigger at loopLen" idea in the original brief; `loopLen` is still given for musical timing.
-- **Stems.** Start every stem of a group at the *same* `t0` and only change their gains. They stay locked for ever (each wraps by the same length even where its loop points differ by a few hundredths). Fade over 2 to 4 s, ideally from a bar line: `barLength = 60 / bpm * beatsPerBar`, bar 1 at time 0.
+- **Stems.** Start every stem of a group at the *same* `t0` and only change their gains. They stay locked for ever (each wraps by the same length even where its loop points differ by a few hundredths). A stem loaded late can join in step: with `e = ctx.currentTime - t0`, call `s.start(0, e < m.loopEnd ? e : m.loopStart + (e - m.loopStart) % m.loopLen)`. Fade over 2 to 4 s, ideally from a bar line: `barLength = 60 / bpm * beatsPerBar`, bar 1 at time 0.
 - **Levels.** Everything is already balanced: leave `gainDb` (0 everywhere so far) and trim on the buses. Suggested buses: music -3 dB, ambience 0, fx 0, voice 0, ui -4. Keep the engine's limiter on the master; a roar over full combat music will exceed full scale without it.
 - **LUFS figures.** Loops and music: integrated. One-shots: the loudest 400 ms. Mono files are measured as one channel, which is how loud they are through a panner set to centre; played with no panner they are 3 dB louder.
 - **`peakAt`** on one-shots is the moment of impact in seconds. To land a sound on an animation frame, start it `peakAt` early, or accept it as the natural wind-up.
@@ -24,21 +24,21 @@ s.start(t0);
 
 ## Memory
 
-Decoded audio is far larger than the files. Everything at once would take **671 MB** as 48 kHz float, or **423 MB** at the suggested decode rates. **That is over the 150 MB limit you set, so do not load everything together.** What to hold instead:
+Decoded audio is far larger than the files. Everything at once would take **671 MB** as 48 kHz float, or **409 MB** at the suggested decode rates. **That is far over the 150 MB budget, so do not load everything together.** What to hold instead:
 
 | Resident set | MB decoded at `decodeRate` |
 |---|---|
-| core (dragon, air, flight score, feet, interface, main stings) | 115 |
-| add day or night score (one pair at a time) | 41 / 35 |
-| or drop the flight score on foot and hold combat instead | 36 |
-| village / Lowlantern / bard with voice | 17 / 17 / 27 |
-| every sound that is not music | 133 |
+| core (dragon, air, flight score, feet, interface, main stings) | 110 |
+| plus the day or the night score (one pair at a time) | 36 / 35 |
+| plus combat (drop day and night first) | 33 |
+| plus village / Lowlantern / bard with voice | 17 / 17 / 27 |
+| (for reference: every sound that is not music, all areas) | 133 |
 
-Free a pair (drop the buffer reference) after its fade-out. The largest single item is the flight score (69 MB); on a phone short of memory, leave out `music_flight_high` first.
+Core plus the day score is 146 MB, right at the budget with no room for an area's own sounds. Two easy ways to make room: while flying, leave out `music_flight_high` (18 MB) until it is wanted; when the player has been on foot for a minute, let the whole flight score go. Load each area's sounds on arrival and drop them on leaving (`load: area`). Free a pair (drop the buffer reference) after its fade-out. The largest single item is the flight score (64 MB).
 
 ## The score
 
-Everything grows from one seven-note figure, the bells' call: D F G A C D' E'. It is two copies of the same small shape (up a third, a step, a step) that share the A. Every piece uses the shape, turned, stretched or broken off; **the whole call is never stated anywhere except `music_callhome`**, where the last note, which the bells leave hanging, is finally answered by an F sharp no bell can ring.
+Everything grows from one seven-note figure, the bells' call: D F G A C D' E'. It is two copies of the same small shape (up a third, a step, a step) that share the A. Every piece uses the shape, turned, stretched or broken off; **the whole call is never stated anywhere except `music_callhome`** (`check_call.py` searches every part of every score and confirms it), where the last note, which the bells leave hanging, is finally answered by an F sharp no bell can ring.
 
 - **flight** (118 bpm, 32 bars, 65 s): four stems. Base alone is held breath; rhythm gives it wings; melody is horn and strings in long arcs; high is a soprano line above it all. Save the fourth layer. It works because it is not always there.
 - **day** and **night**: slow, open, mostly space. The lead stem rests for whole phrases; leave it out for whole passes too.
@@ -100,10 +100,6 @@ Orchestra: sampled real instruments played by a small phrase engine (dynamics, v
 | `flight_tack_loop` | fx | loop, stereo | 12.5 s | 0.20 to 12.20 (= 12.00) | -27.0 | -7.8 | saddle leather, girth, one buckle: irregular on purpose. Gain with G-load and wing-beats; silent in a clean glide |
 | `flight_wind_high_loop` | ambience | loop, stereo | 10.5 s | 0.16 to 10.16 (= 10.00) | -18.2 | -7.1 | speed: tearing air, buffet at 7-11 Hz, thin harness whistle. Gain from ~45 m/s, full at 100; playbackRate 0.9-1.25 with speed |
 | `flight_wind_low_loop` | ambience | loop, stereo | 14.5 s | 0.43 to 14.43 (= 14.00) | -24.1 | -11.0 | glide: real storm wind plus a soft breathing band. Gain follows airspeed 5-40 m/s |
-| `music_flight_base` | music | loop, stereo | 72.0 s | 6.82 to 71.90 (= 65.08) | -22.1 | -7.8 | strings, low choir, pads. Always on while airborne; alone it is a held breath |
-| `music_flight_high` | music | loop, stereo | 72.0 s | 6.50 to 71.58 (= 65.08) | -27.5 | -10.7 | soprano line, bells and high strings. Skimming, above the cloud, top speed. This is the goosebumps layer; keep it rare |
-| `music_flight_melody` | music | loop, stereo | 72.0 s | 6.70 to 71.78 (= 65.08) | -19.2 | -4.6 | horns, solo strings, choir. Fade in after ~8 s of committed flying, or on a dive that pulls out |
-| `music_flight_rhythm` | music | loop, stereo | 72.0 s | 6.59 to 71.67 (= 65.08) | -22.1 | -2.3 | frame drums, tagelharpa, spiccato. Fade in with airspeed 35 -> 70 m/s |
 | `water_plunge` | fx | once, mono | 2.9 s | - | -12.2 | -1.6 | the dragon comes down in the lake |
 | `water_tip_1..3` | fx | once, mono | 0.6 to 0.8 s | - | -18.5 to -18.1 | -3.5 to -1.8 | a wing-tip cuts the lake; pan to that wing |
 
@@ -330,10 +326,10 @@ Measured and passing: loudness by category, true peak below -1 dBTP after encodi
 - whether the roars thrill or merely growl, and whether the three ages read as one dragon;
 - whether the flight melody is memorable, and whether the four stems give the lift they were written for;
 - whether blows feel heavy. They are short and dense on paper; freezing the picture for 60 to 90 ms on contact will do as much as the sound;
-- whether any loop becomes tiresome after ten minutes. None has an obvious landmark in its spectrogram, but the ear is better at this than the eye;
-- the balance between music, wind and wing-beats at speed, on a phone speaker. `qa_mix.py` plays the shipped files together in five situations and finds nothing important buried, which is a check, not a judgement.
+- whether any loop becomes tiresome after ten minutes. Wind, rain, storm, water and insects hold within about 2 dB with nothing sticking out. The hearth, dawn birds, crows, market, murmur and whisper loops contain single events that a listener will come to know after a few minutes: play those by distance and never at full level for long;
+- the balance between music, wind and wing-beats at speed, on a phone speaker. `qa_mix.py` plays the shipped files together in five situations and finds the roars, wings, blows, spells, voices and bells all standing clear of the music and weather, and footsteps lost under a full fight or a busy market. That is a check, not a judgement.
 
-**Not verified on a device:** any iPhone or any Safari. Chromium decoded and looped every file correctly; Safari's decoder, its handling of 32 kHz buffers in a 48 kHz context, and its memory use are untested here.
+**Not verified on a device:** any iPhone or any Safari. Chromium decoded and looped every file correctly; Safari's decoder, its handling of 16 to 32 kHz buffers in a 48 kHz context, and its memory use are untested here.
 
 ## Weakest items, honestly
 In the order I would replace them if a real budget appeared:
@@ -354,14 +350,13 @@ Only CC0 and CC-BY material was used. Nothing here is quoted from existing music
 
 | Library | Licence | Used for |
 |---|---|---|
-| [VSCO 2 Community Edition (Versilian Studios, Sam Gossner)](https://github.com/sgossner/VSCO-2-CE) | CC0 1.0 | strings, brass, woodwind, harp, percussion, organ: most of the orchestra |
-| [Versilian Community Sample Library (Versilian Studios)](https://github.com/sgossner/VCSL) | CC0 1.0 | recorders, psaltery, wine glasses, chimes, frame drums, gongs, bowed metal, anvil, didgeridoo |
-| [Horse Pulse, bass tagelharpa (Karoryfer Lecolds)](https://github.com/sfzinstruments/Karoryfer.HorsePulse) | CC0 1.0 | tagelharpa plucks in flight and combat |
+| [VSCO 2 Community Edition (Versilian Studios, Sam Gossner)](https://github.com/sgossner/VSCO-2-CE) | CC0 1.0 | string sections, solo violin, contrabass, horn, trumpet, trombone, tuba, flute, oboe, clarinet, bassoon, harp, giant drums, snare, gong |
+| [Versilian Community Sample Library (Versilian Studios)](https://github.com/sgossner/VCSL) | CC0 1.0 | recorders, psaltery, folk harp, organ pedal, wine glasses, bowed vibraphone, hand chimes, glockenspiel, timpani, frame drum, bass drum, toms, shaker, suspended cymbal, gong; anvil and cowbells in the sound effects |
+| [Horse Pulse, bass tagelharpa (Karoryfer Lecolds)](https://github.com/sfzinstruments/Karoryfer.HorsePulse) | CC0 1.0 | tagelharpa plucks in the scores and under the magnificent roars |
 | [Cithara Barbarica, lyre (Karoryfer Lecolds)](https://github.com/sfzinstruments/cithara-barbarica) | CC0 1.0 | the bard's lyre |
-| [Aliexpress Erhu (Karoryfer Lecolds)](https://github.com/sfzinstruments/aliexpress-erhu) | CC0 1.0 | a bowed colour under the folk fiddle |
+| [Aliexpress Erhu (Karoryfer Lecolds)](https://github.com/sfzinstruments/aliexpress-erhu) | CC0 1.0 | a bowed colour in the folk tunes and quiet scores |
 | [Karoryfer x bigcat Cello, played by Kamila Borowiak](https://github.com/sfzinstruments/karoryfer-bigcat.cello) | CC0 1.0 | solo cello |
 | [Legato Vocal Tutorial, baritone 'ah' (sfzinstruments)](https://github.com/sfzinstruments/legato_vocal_tutorial) | CC0 1.0 | the one real sung vowel every choir voice and the bard are built from |
-| [272 Merry Orks (Karoryfer Lecolds)](https://github.com/sfzinstruments/karoryfer.272-merry-orks) | CC0 1.0 | consonants and growls in the choir shouts and some creatures |
 
 **Recordings from OpenGameArt** (this list is generated from a log of the files each script opened)
 
@@ -422,6 +417,5 @@ Only CC0 and CC-BY material was used. Nothing here is quoted from existing music
 - "Thunder" by Jerimee, https://opengameart.org/content/thunder, CC-BY 3.0. Edited (cut, filtered, layered).
 - "Thunder, Very Close, Rain, 01" by InspectorJ, https://opengameart.org/content/thunder-very-close-rain-01, CC-BY 3.0. Edited (cut, filtered, layered).
 - "Stream Sounds" by kurt, https://opengameart.org/content/stream-sounds, CC-BY 3.0. Edited (cut, filtered, layered).
-- "Crickets" by dklon, https://opengameart.org/content/crickets, CC-BY 3.0. Edited (cut, filtered, layered).
 
 **Tools, not shipped:** Kokoro-82M text-to-speech model (Apache 2.0) through kokoro-onnx (MIT) for a little speaker colour in the choir and for the raw speech behind the villagers' and the Unsaid's voices; WORLD vocoder (BSD); Rubber Band through ffmpeg for stretching; ffmpeg's AAC encoder. The generated audio contains no part of those programs. One library, Kudu Shofar by Starbirth, was downloaded, found to forbid redistribution, and **not used**.

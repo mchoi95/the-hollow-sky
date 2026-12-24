@@ -38,7 +38,7 @@ def sculpt():
     S.loft([(0, y, z, u, d, w, *n) for z, y, u, d, w, *n in J], .012, name='jaw'); S.fn = True; S.ell((0, .004, .105), (.0075, .006, .075), .006, op=1); S.fn = False; S.F = W0
     return S
 EYP = HEAD.p((.0385, .0075, .0835)); EYER = .0142; EAX = HEAD.v((.60, .14, .78)); EUP = (-.20, 1, .15)
-BOX = ((0, -.02, -.80), (.20, 1.08, .97)); H = .0040; SIZE = 1024; BODY = 1930; TRIS = (7000, 2200, 500); CARDLOD = (.36, .06); LODTILE = .17; SEED = 7; AOSCALE = .75; HEAT = .6
+BOX = ((0, -.02, -.80), (.20, 1.08, .97)); H = .0040; SIZE = 1024; BODY = 1930; TRIS = (7000, 2150, 480); CARDLOD = (.36, .06); LODTILE = .17; SEED = 7; AOSCALE = .75; HEAT = .6
 HC = HEAD.p((0, -.01, .12)); WARP = [(HC, (.14, .14, .18), 1.7), ((.083, .03, .38), (.07, .09, .08), .9), ((.081, .03, -.40), (.07, .09, .08), .9)]
 INFO = dict(view=dict(centre=[0, .56, .05], dist=4.3, head=[0, .90, .78], hdist=1.35, eye=[.03, .90, .75], grid=.5), eye_bones=['eye_l', 'eye_r'], lid_bones=['lid_l', 'lid_r'], jaw_bone='jaw', head_bone='head', mouth_bone='jaw', jaw_closed_degrees=-16)
 def scale(v, n): L = HEAD.inv(v); return 1+1.35*S_(-.05, .05, L[:, 2])*(np.abs(L[:, 1]) < .3)+.30*S_(.12, .06, v[:, 1])
@@ -105,7 +105,7 @@ def parts(c):
     rg = lambda P: region(P)[1]; hair = growhair(c, coat); HI = HEAD.inv
     hair(lambda P, N: rg(P)['ridge']*(P[:, 2] < .60), 96, .115, .055, [T[0], T[0], T[3]], lift=.62, fin=.75, droop=.10)
     hair(lambda P, N: rg(P)['chest']*(1-rg(P)['head'])*(P[:, 2] < .62)*S_(.0, .5, N[:, 2]+.2), 44, .095, .058, [T[2], T[1]], lift=.28, fin=.65, droop=.45)
-    hair(lambda P, N: rg(P)['neck']*(1-rg(P)['ridge'])*(P[:, 1] < .86), 60, .095, .055, [T[1], T[2]], lift=.30, fin=.65, droop=.35)
+    hair(lambda P, N: rg(P)['neck']*(1-rg(P)['ridge'])*(P[:, 1] < .77), 34, .095, .055, [T[1], T[2]], lift=.28, fin=.6, droop=.40); hair(lambda P, N: rg(P)['neck']*(1-rg(P)['ridge'])*(P[:, 1] >= .77)*(P[:, 1] < .87), 28, .090, .055, [T[1], T[3]], lift=.24, fin=.55, droop=.35)
     hair(lambda P, N: rg(P)['tail']*(P[:, 1] < .74), 62, .125, .055, [T[3], T[0], T[1]], lift=.26, fin=.8, droop=.25)
     hair(lambda P, N: S_(.60, .56, P[:, 1])*(np.abs(P[:, 2]) < .26)*np.exp(-(P[:, 0]/.04)**2), 24, .065, .055, [T[2], T[1]], lift=.30, fin=.6, droop=.3)
     hair(lambda P, N: (HI(P)[:, 2] < .045)*(HI(P)[:, 2] > -.03)*(HI(P)[:, 1] < .015)*(P[:, 0] > .035)*1., 34, .050, .048, [T[1], T[2]], lift=.14, fin=.35, droop=.45)

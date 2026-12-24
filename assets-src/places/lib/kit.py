@@ -23,7 +23,7 @@ def rot(yaw=0,pitch=0,roll=0):
 
 class Kit:
     def __init__(s,name,seed=1,lod=0):
-        s.name=name;s.lod=lod;s.r=np.random.default_rng(seed);s.parts=[];s.M=np.eye(3);s.T=np.zeros(3);s.stack=[];s.anchors=[];s.col=[];s.floors=[];s.g=0.;s.noao=False;s.warpable=True;s.node=None;s.nodes={};s.uvbox=None;s.deform=None
+        s.name=name;s.lod=lod;s.r=np.random.default_rng(seed);s.parts=[];s.M=np.eye(3);s.T=np.zeros(3);s.stack=[];s.anchors=[];s.col=[];s.floors=[];s.g=0.;s.noao=False;s.warpable=True;s.node=None;s.nodes={};s.uvbox=None;s.deform=None;s.single=False
     # ---- transform stack (local frame of a sub-assembly)
     def push(s,t=(0,0,0),yaw=0,pitch=0,roll=0,scale=1.): s.stack.append((s.M,s.T)); s.T=s.M@np.asarray(t,float)+s.T; s.M=s.M@rot(yaw,pitch,roll)*scale; return s
     def pop(s): s.M,s.T=s.stack.pop()
@@ -35,7 +35,17 @@ class Kit:
         P=np.asarray(P,float).reshape(-1,3);n=len(P);N=nz(np.asarray(N,float).reshape(-1,3)@s.M.T); G=np.full(n,s.g) if g is None else np.broadcast_to(np.asarray(g,float),(n,)); B=np.broadcast_to(np.asarray(b,float),(n,))
         UV=np.asarray(UV,float).reshape(-1,2)
         if s.uvbox is not None and mat in ('cloth','carving'): a,b_,c,d=s.uvbox; lo=UV.min(0); UV=(UV-lo)/max(1e-6,np.ptp(UV,axis=0).max())*[c-a,d-b_]+[a,b_]
+        if s.single and mat=='block': UV=s.oneface(P,N@s.M)
         s.parts.append(dict(mat=mat,P=s.w(P),N=N,UV=UV,F=np.asarray(F,int).reshape(-1,3),G=G,B=B,ao=ao,warp=s.warpable,node=s.node,aoff=aoff,deform=s.deform,aoP=None if aoP is None else s.w(aoP)))
+    FACES=((.03,.42,.36,.60),(.635,.42,.98,.60),(.33,.625,.72,.80),(.04,.625,.285,.80),(.15,.02,.46,.19))
+    def oneface(s,P,N):
+        """k.single: every face of a stone falls inside ONE rough granite face of the ashlar layer, so loose stones carry no mortar lines"""
+        Q=P-(P.max(0)+P.min(0))/2; ax=np.abs(N).argmax(1); U=np.zeros((len(P),2)); t=TILE['block']
+        for a,(i,j) in enumerate(((2,1),(0,2),(0,1))):
+            m=ax==a
+            if not m.any(): continue
+            e=np.abs(Q).max(0)*2; i,j=(j,i) if e[j]>e[i] else (i,j); x0,y0,x1,y1=s.FACES[s.r.integers(5)]; sc=min(1/t,(x1-x0)/max(e[i],1e-3),(y1-y0)/max(e[j],1e-3)); dx=max(0,(x1-x0-e[i]*sc)/2);dy=max(0,(y1-y0-e[j]*sc)/2); U[m]=Q[m][:,[i,j]]*[sc,-sc]+[(x0+x1)/2+s.r.uniform(-dx,dx),(y0+y1)/2+s.r.uniform(-dy,dy)]
+        return U
     def quad(s,mat,p,uv=None,n=None,rotuv=False,g=None,b=0.,off=None,ao=None,two=False,aoff=.012):
         """p: 4 corners counter-clockwise seen from outside"""
         p=np.asarray(p,float); n=np.cross(p[1]-p[0],p[3]-p[0]) if n is None else np.asarray(n,float); n=nz(n)
@@ -113,6 +123,7 @@ class Kit:
         m=trimesh.creation.icosphere(subdivisions=sub); P=m.vertices.copy(); d=s.r.uniform(.72,1.12,len(P)); f=np.abs(P).max(1,keepdims=True); P=P/f**.55*d[:,None]; P=P*np.array([1,flat,s.r.uniform(.75,1.1)])*r@rot(s.r.uniform(0,6.3)).T; F=m.faces.copy(); fn=nz(np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]])); N=np.zeros_like(P); [np.add.at(N,F[:,k],fn) for k in range(3)]; N=nz(N); t=TILE[mat]; o=s.r.uniform(0,1,2)
         # box-project per face
         Pq=P[F].reshape(-1,3);Nq=(N[F]*.6+fn[:,None]*.4).reshape(-1,3);ax=np.abs(fn).argmax(1).repeat(3); U=np.where((ax==0)[:,None],Pq[:,[2,1]],np.where((ax==1)[:,None],Pq[:,[0,2]],Pq[:,[0,1]]))*np.array([1,-1])/t+o
+        if s.single and mat=='block': q=s.FACES[s.r.integers(5)]; U=(U-o)*t*min(1/t,.082/(r*.72))+[(q[0]+q[2])/2,(q[1]+q[3])/2]; sv,s.single=s.single,False; s.add(mat,Pq+np.asarray(c,float),Nq,U,np.arange(len(Pq)).reshape(-1,3),g); s.single=sv; return
         s.add(mat,Pq+np.asarray(c,float),Nq,U,np.arange(len(Pq)).reshape(-1,3),g)
     # ---- walls
     def wall(s,p0,p1,y0,y1,mat='stone',th=.5,holes=(),cell=1.3,bump=.03,top=False,ends=False,back=False,g=None,gable=None,toprag=0.,uvo=None,yt=None):

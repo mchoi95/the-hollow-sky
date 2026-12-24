@@ -15,7 +15,7 @@ def comps(T, n):
     return cc(sp.coo_matrix((np.ones(2 * len(T)), (np.r_[T[:, 0], T[:, 1]], np.r_[T[:, 1], T[:, 2]])), (n, n)), directed=False)[1]
 
 
-def make(src, dst, cloth=1500, head=560, hair=760, skin=150):
+def make(src, dst, cloth=1750, head=560, hair=760, skin=150):
     j, b = read_glb(src); ims = {}
     for i, im in enumerate(j['images']): v = j['bufferViews'][im['bufferView']]; ims[im['name']] = Image.open(io.BytesIO(b[v.get('byteOffset', 0):v.get('byteOffset', 0) + v['byteLength']]))
     AW, AH = 768, 512; at = Image.new('RGBA', (AW, AH), (60, 50, 40, 255)); cl = ims.get('body_base') or ims.get('cloth_base'); at.paste(cl.convert('RGB').resize((512, 512), Image.LANCZOS), (0, 0)); at.paste(ims['head_base'].convert('RGB').resize((256, 256), Image.LANCZOS), (512, 0)); hi = ims['hair_base'].convert('RGBA'); hh = round(hi.size[1] / 2); at.paste(hi.resize((256, hh), Image.LANCZOS), (512, 256)); at.paste(ims['eyes_base'].convert('RGB').resize((44, 22), Image.LANCZOS), (512, 489)); boxes = dict(cloth=(0, 0, 512, 512), body=(0, 0, 512, 512), cloth_tint=(0, 0, 512, 512), head=(512, 0, 256, 256), hair=(512, 256, 256, hh), facehair=(512, 256, 256, hh), eyes=(512, 489, 44, 22)); rng = np.random.default_rng(1); out = {}; info = {}
@@ -50,4 +50,21 @@ def make(src, dst, cloth=1500, head=560, hair=760, skin=150):
     g.save(dst); print(os.path.basename(dst), sum(info.values()), info, os.path.getsize(dst), len(f.getvalue()))
 
 
-if __name__ == '__main__': make(sys.argv[1], sys.argv[2])
+def embed(src, lod, dst):
+    """Put the small version inside the main file as extra meshes called *_lod1 (same skeleton)."""
+    j, b = read_glb(src); k, c = read_glb(lod); b = bytearray(b[:j['buffers'][0]['byteLength']])
+    while len(b) % 4: b.append(0)
+    o = len(b); nv, na, ni, nt, nm, me = [len(j[x]) for x in ('bufferViews', 'accessors', 'images', 'textures', 'materials', 'meshes')]; b += c[:k['buffers'][0]['byteLength']]
+    for v in k['bufferViews']: j['bufferViews'].append(dict(v, byteOffset=v.get('byteOffset', 0) + o))
+    for v in k['accessors']: j['accessors'].append(dict(v, bufferView=v['bufferView'] + nv))
+    for v in k['images']: j['images'].append(dict(v, bufferView=v['bufferView'] + nv))
+    for v in k['textures']: v = json.loads(json.dumps(v)); v['extensions']['EXT_texture_webp']['source'] += ni; j['textures'].append(v)
+    for v in k['materials']: v = json.loads(json.dumps(v)); v['pbrMetallicRoughness']['baseColorTexture']['index'] += nt; v['name'] = 'hair_lod1' if v['name'] == 'lod' else 'cloth_tint_lod1'; j['materials'].append(v)
+    for v in k['meshes']:
+        p = v['primitives'][0]; nn = ('body_lod1' if v['name'] == 'lod' else 'cloth_tint_lod1'); j['meshes'].append(dict(name=nn, primitives=[dict(attributes={x: y + na for x, y in p['attributes'].items()}, indices=p['indices'] + na, material=p['material'] + nm)])); j['nodes'].append(dict(name=nn, mesh=len(j['meshes']) - 1, skin=0)); j['nodes'][0]['children'].append(len(j['nodes']) - 1)
+    g = GLB(); g.j = j; g.b = b; g.save(dst)
+
+
+if __name__ == '__main__':
+    make(sys.argv[1], sys.argv[2])
+    if len(sys.argv) > 3: embed(sys.argv[1], sys.argv[2], sys.argv[3])

@@ -58,7 +58,7 @@ from lib.bake import S_, rgb, fb, mix
 from lib.pipeline import *
 from lib.anim import *
 from lib.parts import *
-SIZE = 1024; BODY = 1880; TRIS = (7000, 2200, 500); CARDLOD = (.38, .07); LODTILE = .22; SEED = 4
+SIZE = 1024; BODY = 1880; TRIS = (7000, 2150, 470); CARDLOD = (.38, .07); LODTILE = .22; SEED = 4
 HC = HEAD.p((0, 0, .17)); WARP = [(HC, (.22, .22, .24), 1.5), ((.127, .06, .50), (.10, .12, .10), .8), ((.121, .06, -.53), (.10, .12, .10), .8)]
 def hl(P): L = HEAD.inv(P); L[:, 2] = np.where(L[:, 2] < .14, L[:, 2], .14+(L[:, 2]-.14)/SQ); return L
 def hp(x, y, z): return HEAD.p((x, y, z if z < .14 else .14+(z-.14)*SQ))

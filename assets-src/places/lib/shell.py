@@ -5,7 +5,7 @@ def rrect(a,b,rc,n):
     p=[];q=np.linspace(0,np.pi/2,8)
     for cx,cz,t0 in ((a-rc,b-rc,0),(-(a-rc),b-rc,np.pi/2),(-(a-rc),-(b-rc),np.pi),(a-rc,-(b-rc),1.5*np.pi)): p+=[(cx+rc*np.cos(t0+t),cz+rc*np.sin(t0+t)) for t in q]
     p=np.array(p+p[:1]); L=np.concatenate([[0],np.cumsum(np.linalg.norm(np.diff(p,axis=0),axis=1))]); s=np.linspace(0,L[-1],n+1); return np.stack([np.interp(s,L,p[:,0]),np.interp(s,L,p[:,1])],1),L[-1]
-def shellroof(k,E,R,per,mat='thatch',th=.34,nv=7,g=.12,sw=.10,lump=.06,rag=.05,soffit=1.0,lift=None,hole=None,top=.985,moss=.28,closed=True):
+def shellroof(k,E,R,per,mat='thatch',th=.34,nv=7,g=.12,sw=.10,lump=.06,rag=.05,soffit=1.0,lift=None,hole=None,top=.985,moss=.28,closed=True,crest=False):
     """E,R: (n+1,3) eave and ridge points. lift: dy added at the eave (n+1,), fading up the slope. hole(x,y,z)->True removes."""
     E=np.asarray(E,float).copy();R=np.asarray(R,float); n=len(E)-1; t=TILE[mat]; r=k.r; lift=np.zeros(n+1) if lift is None else lift; E[:,1]+=lift
     tg=np.gradient(E,axis=0); 
@@ -17,9 +17,10 @@ def shellroof(k,E,R,per,mat='thatch',th=.34,nv=7,g=.12,sw=.10,lump=.06,rag=.05,s
         jj=j*(dd>.0); rows.append(E+dn*(dd+jj)[:,None]+N*(h+th*.5)); acc+=0 if prev is None else np.hypot(dd-prev[0],h-prev[1]); prev=(dd,h); U.append(np.stack([uu+o[0],np.full(n+1,-acc/t+o[1])],1))
     vs=np.linspace(0,top,(nv if not k.lod else 3)+1)[1:]
     for v in vs: P=E*(1-v)+R*v+N*th*.5; P[:,1]-=sw*H*4*v*(1-v)*.5; P[:,1]-=lift*0; rows.append(P); U.append(np.stack([uu+o[0],-(acc+v*Sl[:,0])/t+o[1]],1))
+    if crest: P=R+V(0,th*.62,0); rows.append(P); U.append(U[-1]-np.array([0,th*.7/t])); N=np.asarray(N)
     P=np.array(rows);U=np.array(U); q=k.w(P.reshape(-1,3))
     if not k.lod: 
-        w=(noise3(q,.55,0)*lump+noise3(q,1.5,1)*lump*.5).reshape(P.shape[:2]); w[:,-1]=w[:,0]; P=P+N[None]*w[...,None]
+        w=(noise3(q,.55,0)*lump+noise3(q,1.5,1)*lump*.5).reshape(P.shape[:2]); w[:,-1]=w[:,0]; NN=np.repeat(N[None],len(P),0); NN[-1]=np.where(crest,[0,1.,0],NN[-1]); P=P+NN*w[...,None]
     G=np.clip(g+noise3(q,.30,2).reshape(P.shape[:2])*moss+np.linspace(0,-.05,len(P))[:,None],0,1); G[:,-1]=G[:,0]
     a=np.cross(P[-1,1]-P[-1,0],P[-2,0]-P[-1,0])@N[0]; keep=len(k.parts); k.grid(mat,P,U,g=G,flip=bool(np.cross(P[-2,1]-P[-2,0],P[-1,0]-P[-2,0])@N[0]<0),aoff=.5 if k.lod else .12)
     if hole is not None:

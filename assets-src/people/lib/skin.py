@@ -200,8 +200,8 @@ def make(p, res_hair=(.12, .09, .07), seed=1):
     bald = p.get('bald')
     beard = beard_mask(); st = p.get('stubble', 0)
     if st > 0:
-        sa, _, si = worley(P * [1, .8, 1], 780., seed + 40); dots = smooth(.36, .14, sa) * (si > .25); dens = beard * smooth(-.5, .35, q(40, 44, 2) + .25); sc = np.array(p.get('stubblecol', hc), float); sd = (dens * st)
-        tint(sd * .55, [.80, .84, .90]); k = np.clip(dots * sd * 1.1, 0, .92)[..., None]; A = A * (1 - k) + sc * k; h += dots * sd * .00010
+        sa, _, si = worley(P * [1, .72, 1], 1150., seed + 40); sb, _, sj = worley(P * [1, .72, 1] + 3.1, 1500., seed + 41); dots = np.maximum(smooth(.40, .10, sa) * (.35 + .65 * si), smooth(.42, .10, sb) * (.3 + .6 * sj)); dens = beard * smooth(-.5, .35, q(40, 44, 2) + .25); sc = np.array(p.get('stubblecol', hc), float); sd = (dens * st)
+        tint(sd * .75, [.76, .80, .86]); k = np.clip(dots * sd * .62, 0, .70)[..., None]; A = A * (1 - k) + sc * k; h += dots * sd * .00010
     if p.get('grime'):
         gr = smooth(-.1, .6, q(34, 81, 4) + .25 * (1 - smooth(-.0004, .0002, h - ndi.gaussian_filter(h, 6)))) * p['grime']; tint(gr * (.5 + .5 * smooth(120, 330, np.abs(XX - MX)) + .5 * (YY > 640)), [.62, .53, .44])
     cav = np.clip((ndi.gaussian_filter(h, 4) - h) / .0005, -1, 1); tint(np.clip(cav, 0, 1) * .42 * (1 - lip * .5), [.62, .48, .45]); tint(np.clip(-cav, 0, 1) * .35, [1.08, 1.06, 1.05])

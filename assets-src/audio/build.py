@@ -85,6 +85,11 @@ def write(man):
     out = dict(version=2, note="Loops: src.loop=true; src.loopStart; src.loopEnd (seconds). Start all stems of a group at the same time. gainDb is the suggested trim; levels are already balanced against each other at 0.", totals=dict(files=len(F), bytes=sum(v["bytes"] for v in F.values()), bytesByLoad={l: sum(v["bytes"] for v in F.values() if v["load"] == l) for l in ("core", "area", "lazy")}, decodedMB_allAt48k=dec(("core", "area", "lazy"), 48000), decodedMB_allAtDecodeRate=dec(("core", "area", "lazy")), decodedMB_coreAtDecodeRate=dec(("core",)), bytesByGroup=g), sets=sets, files=F)
     s = json.dumps(out, indent=1, ensure_ascii=False); import re; s = re.sub(r'\n   +"', ' "', s); s = re.sub(r'\n  +\}', ' }', s); s = re.sub(r'\[\s+([^\[\]]*?)\s+\]', lambda m: "[" + re.sub(r"\s+", " ", m.group(1)) + "]", s); json.loads(s); open(OUT + "/manifest.json", "w").write(s); return out
 CORE = ("dragon_", "flight_", "water_", "foot_", "ui_", "bell_hand", "sword_", "hit_", "magic_ember", "magic_hark", "magic_toll", "player_", "dodge_")
+def pick_rate(z, m):
+    """lowest decode rate that loses nothing worth hearing. Bass and rhythm stems, which always sit under brighter ones, may lose a little more"""
+    if m["decodeRate"] == 44100: return
+    f, P = sg.welch(mono(z), SR, nperseg=4096); th = -46 if m["bus"] == "music" and m.get("stem") in ("base", "rhythm", "accomp") else -48 if m["bus"] == "music" else -52
+    q = [r_ for r_ in (16000, 24000) if 10 * np.log10(P[f > r_ * .46].sum() / P.sum() + 1e-15) < th and not (r_ == 16000 and m["bus"] == "music")]; m["decodeRate"] = min(q) if q else 32000
 def one(k, man):
     if k in MUSIC:
         q = MUSIC[k]; x = load(f"{REND}/{q['f']}.wav").astype(float); x = mono(x) if q.get("mono") else x; m = dict(file=k + ".m4a", kind="music" if k.startswith("music") else "sting", bus="music", group=q["group"], stem=q["stem"], load=q["load"], decodeRate=q["rate"], notes=q["note"])
@@ -107,8 +112,7 @@ def one(k, man):
         if tpeak(z) <= -1.0: break
         y = limiter(y, min(-1.3, tpeak(y) - (tpeak(z) + 1.3))); encode(y, p, kb); z = decode(p, 1 if y.ndim == 1 else 2)
     if "loopStart" in m: best_wrap(z, m)
-    if m["decodeRate"] == 32000:                                                                                            # lowest sample rate that loses nothing worth hearing (energy above its limit at least 52 dB down)
-        f, P = sg.welch(mono(z), SR, nperseg=4096); q = [r_ for r_ in (16000, 24000) if 10 * np.log10(P[f > r_ * .46].sum() / P.sum() + 1e-15) < -52 and not (r_ == 16000 and m["bus"] == "music")]; m["decodeRate"] = min(q) if q else 32000
+    pick_rate(z, m)
     fl = check(k, z, m, y); iv = lufs(z) if m["kind"] in ("music", "loop") else momentary_max(z)
     m.update(dur=round(len(z) / SR, 3), ch=1 if y.ndim == 1 else 2, bytes=os.path.getsize(p), gainDb=REG[k]["g"] if k in REG else 0, lufs=round(float(iv), 1), lufsType="integrated" if m["kind"] in ("music", "loop") else "loudest 400 ms", truePeakDb=round(float(tpeak(z)), 1)); sm = m.pop("_seam", "")
     if m["kind"] == "oneshot": e = np.sqrt(np.maximum(sg.fftconvolve(mono(z) ** 2, np.ones(441) / 441, "same"), 0)); m["peakAt"] = round(float(np.argmax(e > e.max() * .7)) / SR, 3); man["files"][k] = m
@@ -119,7 +123,9 @@ if __name__ == "__main__":
     for m in MODS:
         if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), m + ".py")): importlib.import_module(m)
     import sfxlib; man = load_man(); allk = list(MUSIC) + ["bell_" + b for b in BEL] + list(sfxlib.REG); a = sys.argv[1:]
-    for k in ([] if a == ["manifest"] else allk if a == ["all"] else [k for k in allk if any(k.startswith(p) for p in a)]):
+    if a == ["rates"]:
+        for k, m in man["files"].items(): pick_rate(decode(f"{OUT}/{m['file']}", m["ch"]), m)
+    for k in ([] if a in (["manifest"], ["rates"]) else allk if a == ["all"] else [k for k in allk if any(k.startswith(p) for p in a)]):
         try: one(k, man); write(man)
         except Exception as e: print("FAIL", k, repr(e))
     print(json.dumps(write(man)["totals"]))
