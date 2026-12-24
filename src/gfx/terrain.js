@@ -72,6 +72,7 @@ export class Terrain {
     this.mark = rt(1024, 1024, { type: T.UnsignedByteType }); G.uMark = { value: this.mark.texture }; r.setRenderTarget(this.mark); r.setClearColor(0, 0); r.clear(); r.setRenderTarget(null);
     G.uLayA = { value: layers.a }; G.uLayN = { value: layers.n }; G.uLayMean = { value: layers.mean };
     const g = this.q.patch, pos = [], idx = []; for (let y = 0; y <= g; y++) for (let x = 0; x <= g; x++) pos.push(x / g, 0, y / g); for (let y = 0; y < g; y++) for (let x = 0; x < g; x++) { const a = y * (g + 1) + x, b = a + 1, c = a + g + 1, d = c + 1; if ((x + y) & 1) idx.push(a, c, b, b, c, d); else idx.push(a, c, d, a, d, b); }
+    { const at = (x, y) => y * (g + 1) + x, edge = (f, flip) => { const s0 = pos.length / 3; for (let i = 0; i <= g; i++) { const [x, y] = f(i); pos.push(x / g, -1, y / g); } for (let i = 0; i < g; i++) { const a = at(...f(i)), b = at(...f(i + 1)), a2 = s0 + i, b2 = a2 + 1; if (flip) idx.push(a, a2, b, b, a2, b2); else idx.push(a, b, a2, b, b2, a2); } }; edge((i) => [i, 0], false); edge((i) => [i, g], true); edge((i) => [0, i], true); edge((i) => [g, i], false); } // skirts hide the hairline seams between levels
     const mk = () => { const geo = new T.InstancedBufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); const ia = new T.InstancedBufferAttribute(new Float32Array(900 * 4), 4); ia.setUsage(T.DynamicDrawUsage); geo.setAttribute('iP', ia); geo.boundingSphere = new T.Sphere(new T.Vector3(), 1e6); return geo; };
     this.mat = this.material(false); this.matR = this.material(true);
     this.mesh = new T.Mesh(mk(), this.mat); this.mesh.frustumCulled = false; this.mesh.renderOrder = 30; this.meshR = new T.Mesh(mk(), this.matR); this.meshR.frustumCulled = false;
@@ -83,7 +84,7 @@ export class Terrain {
       uniforms: u, defines: cheap ? { CHEAP: 1, CHEAP_SHADOW: 1 } : this.q.cheapShadow ? { CHEAP_SHADOW: 1 } : {},
       vertexShader: COMMON + /* glsl */`attribute vec4 iP;uniform highp sampler2D uHeight;uniform float uGrid;uniform float uRange;varying vec3 vP;
         float hAt(vec2 p){vec2 f=clamp((p+3072.)/${this.dx.toFixed(4)}-.5,vec2(0.),vec2(${(this.n - 1.001).toFixed(3)}));ivec2 i=ivec2(f);vec2 u=fract(f);float a=texelFetch(uHeight,i,0).r,b=texelFetch(uHeight,i+ivec2(1,0),0).r,c=texelFetch(uHeight,i+ivec2(0,1),0).r,d=texelFetch(uHeight,i+ivec2(1,1),0).r;return mix(mix(a,b,u.x),mix(c,d,u.x),u.y);}
-        void main(){vec2 g=position.xz;vec2 p=iP.xy+g*iP.z;float h=hAt(p);float r=uRange*exp2(iP.w);float D=distance(uCam,vec3(p.x,h,p.y));float k=clamp((D/r-.62)/.32,0.,1.);vec2 fr=fract(g*uGrid*.5)*2./uGrid;p-=fr*iP.z*k;h=hAt(p);vP=vec3(p.x,h,p.y);gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`,
+        void main(){vec2 g=position.xz;vec2 p=iP.xy+g*iP.z;float h=hAt(p);float r=uRange*exp2(iP.w);float D=distance(uCam,vec3(p.x,h,p.y));float k=clamp((D/r-.62)/.32,0.,1.);vec2 fr=fract(g*uGrid*.5)*2./uGrid;p-=fr*iP.z*k;h=hAt(p)+position.y*(iP.z*.05+1.);vP=vec3(p.x,h,p.y);gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`,
       fragmentShader: 'precision highp sampler2DArray;\n' + COMMON + SHADOWS + LIGHT + TERR_FS,
     });
   }
@@ -116,7 +117,7 @@ void main(){
   float sl=1.-n.y;float rock=smoothstep(.17,.34,sl+(n2-.5)*.12+(nm.b-.5)*-.25);float cliff=smoothstep(.30,.52,sl+(n2-.5)*.1);
   float alt=vP.y+(n1-.5)*70.+(n2-.5)*22.;float north=-n.z*70.;
   float snow=smoothstep(uAir2.w-40.,uAir2.w+60.,alt+north)*smoothstep(.52,.26,sl+(n2-.5)*.16);
-  float sh=smoothstep(3.2,.7,vP.y-120.+(n2-.5)*1.4)*texture(uLake,uv).r;sh=max(sh,smoothstep(.62,.95,mk.g)*step(vP.y,700.));
+  float sh=smoothstep(3.2,.7,vP.y-120.+(n2-.5)*1.4)*texture(uLake,uv).r;sh=max(sh,smoothstep(.42,.86,mk.g+(n2-.5)*.30+(n1-.5)*.16)*step(vP.y,700.));
   float w[8];
   w[3]=smoothstep(.25,.7,mk.b+(n2-.5)*.3);
   w[2]=smoothstep(.18,.55,mk.r+(n2-.5)*.25)*(1.-w[3]);

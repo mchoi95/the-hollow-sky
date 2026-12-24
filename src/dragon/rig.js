@@ -20,7 +20,7 @@ export async function loadDragon(q) {
   return (SRC = { scene: g.scene, sa, sn, wa, wn });
 }
 // ---- what the hide, the wings and the eyes are made of
-const SKIN_PARS = 'uniform vec4 uHide;/* hue-mix rgb, amount */uniform vec4 uLive;/* throat fire, breath, wet, wound */uniform float uGlow;';
+const SKIN_PARS = 'uniform vec4 uWreck;/* moth holes, dissolve, pale glow, _ */uniform vec4 uHide;/* hue-mix rgb, amount */uniform vec4 uLive;/* throat fire, breath, wet, wound */uniform float uGlow;';
 const matsFor = (S, L) => ({
   skin: surface({ map: S.sa, normalMap: S.sn, nrmRough: true, vc: true, snow: false, normalScale: 1.15, sheen: 1, uniforms: L, vertPars: SKIN_PARS, vertMod: 'transformed+=objectNormal*uLive.y*.075*exp(-pow((position.z-.75)/1.25,2.))*smoothstep(3.3,2.2,position.y);',
     fragPars: SKIN_PARS + 'uniform vec3 uEyeC;', fragMod: /* glsl */`float part=floor(vC.g*16.+.5);{vec3 e=vec3(abs(vO.x),vO.yz)-uEyeC;float d=length(e)/.098;if(d<2.2){float al2=dot(e,vec3(.86,.10,.50))/.098;float rd=sqrt(max(0.,d*d-al2*al2));if(d<1.035||(al2>0.&&rd<.93&&d>1.13))discard;}}float gum=smoothstep(.28,.42,al.r-al.g)*step(4.6,vO.z);s.alb*=s.alb;s.alb=mix(s.alb,vec3(.055,.010,.010)*(.7+al.r),gum);s.rough=mix(s.rough,.22,gum);float hideK=uHide.a*step(part,1.5);float lm=dot(s.alb,vec3(.3,.6,.1));s.alb=mix(s.alb,uHide.rgb*(lm*2.6+.02),hideK);
@@ -28,10 +28,10 @@ const matsFor = (S, L) => ({
       s.alb=mix(s.alb,vec3(.10,.008,.006)*(.5+s.alb),uLive.w*smoothstep(.62,.80,vn3(vO*1.9+3.)));
       /* fire behind the scales of the breast and throat */
       float th=exp(-pow((vO.z-3.2)/1.9,2.))*smoothstep(.35,-.5,vO.y-(2.55+max(vO.z-1.2,0.)*.62))*step(part,1.5);float seam=smoothstep(.62,.30,al.r*1.3+al.g*.6)*.75+.25;s.emi+=vec3(7.,1.5,.16)*uLive.x*uLive.x*th*seam*(.75+.25*sin(uTime*23.+vO.z*4.));
-      s.sheen=.25;` }),
-  wing: surface({ map: S.wa, normalMap: S.wn, nrmXY: true, vc: true, snow: false, alphaTest: 0.5, side: T.DoubleSide, rough: 0.52, normalScale: 1.3, uniforms: L, vertPars: SKIN_PARS + 'uniform vec4 uAirW;/* billow, flutter, phase, speed */',
+      s.sheen=.25;if(uWreck.y>0.){float dn=vn3(vO*1.7)*.6+vn3(vO*6.1)*.4;if(dn<uWreck.y)discard;s.emi+=vec3(.55,.75,1.)*smoothstep(uWreck.y+.09,uWreck.y,dn)*2.5;}s.emi+=vec3(.30,.42,.55)*uWreck.z*pow(1.-abs(dot(n,normalize(uCam-vP))),3.);` }),
+  wing: surface({ map: S.wa, normalMap: S.wn, nrmXY: true, vc: true, snow: false, alphaTest: 0.5, side: T.DoubleSide, rough: 0.52, normalScale: 1.3, shOff: 0.28, uniforms: L, vertPars: SKIN_PARS + 'uniform vec4 uAirW;/* billow, flutter, phase, speed */',
     vertMod: 'float mb=aCol.b;float edge=aCol.g;transformed+=objectNormal*(mb*uAirW.x+mb*uAirW.y*(sin(position.x*3.1+position.z*2.3-uAirW.z)*.55+sin(position.x*7.3-position.z*4.1-uAirW.z*1.9)*.25)*(.3+edge));',
-    fragPars: SKIN_PARS, fragMod: /* glsl */`s.alb*=s.alb;float thin=texture(tNrm,vUv).b;float lm=dot(s.alb,vec3(.4,.5,.1));s.alb=mix(s.alb,mix(uHide.rgb*(lm*2.6+.01),s.alb,thin*.35),uHide.a);s.alb*=1.-.3*uLive.z;s.rough=mix(s.rough,.2,uLive.z);
+    fragPars: SKIN_PARS, fragMod: /* glsl */`if(uWreck.x>0.){float mo=vn(vO.xz*2.1+3.)*.55+vn(vO.xz*6.3)*.3+vn(vO.xz*17.)*.15;if(mo<uWreck.x*.62)discard;if(uWreck.y>0.&&mo<uWreck.y*1.05)discard;}s.alb*=s.alb;float thin=texture(tNrm,vUv).b;float lm=dot(s.alb,vec3(.4,.5,.1));s.alb=mix(s.alb,mix(uHide.rgb*(lm*2.6+.01),s.alb,thin*.35),uHide.a);s.alb*=1.-.3*uLive.z;s.rough=mix(s.rough,.2,uLive.z);
       s.ao=mix(1.,vC.r,.6);s.sheen=.3;s.sss=.5*thin;vec3 tr=mix(vec3(1.35,.36,.10),uHide.rgb*4.+vec3(.25,.12,.08),uHide.a);s.sssCol=tr*thin*(.35+s.alb*4.);`,
     litMod: /* glsl */`{float tl=sat(-dot(gn,uSunDir));c+=s.sssCol*uSunCol*sh*(tl*.16+pow(sat(dot(-normalize(uCam-vP),uSunDir)),6.)*.22)*(.35+.65*al.a);}` }),
   tack: surface({ vc: true, snow: false, rough: 0.7, uniforms: L, fragMod: 'vec3 k=vC.rgb;s.alb=k*k*(.75+.5*vn3(vO*42.));s.ao=1.;float mt=smoothstep(.10,.02,abs(k.r-k.g*1.12))*step(.42,k.g);s.metal=mt*.9;s.rough=mix(.72+.2*vn3(vO*17.),.34,mt);' }),
@@ -45,7 +45,7 @@ const sideNames = ['_l', '_r'];
 /** One dragon body: geometry, bones, and everything that moves without being told to. */
 export class DragonRig {
   constructor(pipe, G, S, o = {}) {
-    this.o = o; const L = (this.L = { uHide: { value: new T.Vector4(...(o.hide || [0, 0, 0, 0])) }, uLive: { value: new T.Vector4(0, 0, 0, 0) }, uGlow: { value: 0 }, uAirW: { value: new T.Vector4(0, 0, 0, 0) }, uEye: { value: new T.Vector4(0.3, 0, o.eyeHue || 0, 0) }, uEyeC: { value: new T.Vector3() } });
+    this.o = o; const L = (this.L = { uHide: { value: new T.Vector4(...(o.hide || [0, 0, 0, 0])) }, uLive: { value: new T.Vector4(0, 0, 0, 0) }, uGlow: { value: 0 }, uWreck: { value: new T.Vector4(...(o.wreck || [0, 0, 0, 0])) }, uAirW: { value: new T.Vector4(0, 0, 0, 0) }, uEye: { value: new T.Vector4(0.3, 0, o.eyeHue || 0, 0) }, uEyeC: { value: new T.Vector3() } });
     this.root = new T.Group(); this.body = new T.Group(); this.root.add(this.body); this.scene = cloneSkinned(S.scene); this.body.add(this.scene); if (o.scale) this.root.scale.setScalar(o.scale); this.size = o.scale || 1;
     this.b = {}; this.scene.traverse((n) => { if (n.isBone) this.b[n.name] = n; }); this.rest = {}; for (const k in this.b) this.rest[k] = this.b[k].position.clone();
     this.root.updateMatrixWorld(true); this.p0 = {}; for (const k in this.b) this.p0[k] = this.root.worldToLocal(this.b[k].getWorldPosition(new T.Vector3())); L.uEyeC.value.copy(this.p0.eye_l);

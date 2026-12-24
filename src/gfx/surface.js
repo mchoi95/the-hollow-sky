@@ -101,7 +101,7 @@ void main(){
   float sk=uSnow*smoothstep(.35,.75,gn.y+(s.n.y-gn.y)*.4+(vn(vP.xz*2.3)-.5)*.35);s.alb=mix(s.alb,vec3(.80,.84,.90),sk);s.rough=mix(s.rough,.75,sk);
   s.alb*=1.-.32*uAir2.z*(1.-sk);s.rough=mix(s.rough,min(s.rough,.32),uAir2.z*.7*(1.-sk));
   #endif
-  s.rough=clamp(s.rough,.06,1.);float sh=sunShadow(vP,gn);
+  s.rough=clamp(s.rough,.06,1.);float sh=sunShadow(vP${o.shOff ? `+gn*sign(dot(gn,uSunDir))*${o.shOff.toFixed(2)}` : ''},gn);
   ${o.shadowMod || ''}
   vec3 c=shade(s,vP,sh);
   ${o.litMod || ''}

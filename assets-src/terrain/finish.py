@@ -105,9 +105,15 @@ def path(a,b_,slopew,avoid=None,n=512,water=LAKE+.3,ds=6):
 # inflows follow the valley floor from high ground (cost on climbing), outflow through the southern gap
 def valley(a,b_):
     n=512; S=gaussian_filter(H,2)[2::4,2::4]; lowc=np.clip((S-gaussian_filter(S,9))*.10,0,None)+np.clip(S-LAKE,0,None)*.012; return path(a,b_,5.0,lowc,water=-1e9,ds=5)
-i1=valley((bx+95,bz+120),(-820,640)); carve(i1,None,LAKE-.4,8,20,'stairwater')
-i2=valley((1330,-1180),(830,-170)); carve(i2,None,LAKE-.4,6,16,'tollbeck')
-out=valley((-330,830),(20,2290)); out=np.vstack([out,[[30,2420],[35,2560],[38,2660]]]); D=carve(out,LAKE-.15,LAKE-16,15,34,'long_water',1.3)
+def meander(P,amp,wl,seed=0.,end=60.):
+    """water on level ground wanders; on steep ground it has no time to"""
+    P=poly(P,6); P=np.stack([gaussian_filter(np.pad(P[:,k],12,mode='edge'),4)[12:-12] for k in (0,1)],1); s=np.concatenate([[0],np.cumsum(np.linalg.norm(np.diff(P,axis=0),axis=1))])
+    G=gaussian_filter(H,7); gy_,gx_=np.gradient(G,W/N); sl=map_coordinates(np.hypot(gx_,gy_),[px(P[:,1]),px(P[:,0])],order=1); fl=gaussian_filter(np.pad(smooth(.30,.07,sl),10,mode='edge'),5)[10:-10]
+    t=np.gradient(P,axis=0); t/=np.linalg.norm(t,axis=1,keepdims=True)+1e-9; nrm=np.stack([-t[:,1],t[:,0]],1); ph=2*np.pi*s/wl+seed; o=np.sin(ph+1.4*np.sin(2*np.pi*s/(wl*2.7)+seed*2))*(.75+.25*np.sin(2*np.pi*s/(wl*4.1)+seed)); tp=smooth(0,end,s)*smooth(0,end,s[-1]-s)
+    Q=P+nrm*(o*amp*fl*tp)[:,None]; return np.vstack([Q[:-3:4],Q[-1:]])
+i1=valley((bx+95,bz+120),(-820,640)); i1=meander(i1,34,175,.4); carve(i1,None,LAKE-.4,8,20,'stairwater')
+i2=valley((1330,-1180),(830,-170)); i2=meander(i2,26,130,1.9); carve(i2,None,LAKE-.4,6,16,'tollbeck')
+out=valley((-330,830),(20,2290)); out=meander(out,48,300,.9,110.); out=np.vstack([out,[[30,2420],[35,2560],[38,2660]]]); D=carve(out,LAKE-.15,LAKE-16,15,34,'long_water',1.3)
 print('rivers',time.time()-t0,flush=True)
 H=droplets_out if False else H
 hh=H.copy(); m=(H>LAKE+2); sed=droplets(H,N,420000,5,.55); H=np.where(m,H,hh); H=np.where(D<20,hh,H)
