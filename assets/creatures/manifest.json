@@ -1,0 +1,517 @@
+{
+ "version": 1,
+ "units": "metres, seconds, m/s, degrees",
+ "up": "+Y",
+ "forward": "+Z",
+ "vertex_colour": {
+  "r": "ambient occlusion",
+  "g": "surface kind / 16",
+  "b": "hair-card tip weight, 0 at the root to 1 at the tip"
+ },
+ "kinds": {
+  "coat": 0,
+  "horn": 1,
+  "eye": 2,
+  "lid": 3,
+  "ear": 4,
+  "tooth": 5,
+  "mouth": 6,
+  "prop": 7,
+  "card": 8
+ },
+ "creatures": {
+  "hart": {
+   "files": {
+    "model": "hart.glb",
+    "albedo": "hart_a.webp",
+    "normal": "hart_n.webp"
+   },
+   "triangles": {
+    "lod0": 6826,
+    "lod1": 2166,
+    "lod2": 504
+   },
+   "vertices": {
+    "lod0": 6474,
+    "lod1": 2559,
+    "lod2": 672
+   },
+   "bones": [
+    "root",
+    "hips",
+    "spine1",
+    "spine2",
+    "ribs",
+    "chest",
+    "neck1",
+    "neck2",
+    "neck3",
+    "head",
+    "jaw",
+    "ear_l",
+    "eye_l",
+    "lid_l",
+    "tail1",
+    "tail2",
+    "fl_scap_l",
+    "fl_upper_l",
+    "fl_lower_l",
+    "fl_cannon_l",
+    "fl_foot_l",
+    "hl_thigh_l",
+    "hl_shank_l",
+    "hl_cannon_l",
+    "hl_foot_l",
+    "ear_r",
+    "eye_r",
+    "lid_r",
+    "fl_scap_r",
+    "fl_upper_r",
+    "fl_lower_r",
+    "fl_cannon_r",
+    "fl_foot_r",
+    "hl_thigh_r",
+    "hl_shank_r",
+    "hl_cannon_r",
+    "hl_foot_r"
+   ],
+   "clips": {
+    "idle": {
+     "length": 8.0,
+     "loop": true,
+     "speed": 0.0
+    },
+    "graze": {
+     "length": 6.0,
+     "loop": true,
+     "speed": 0.0
+    },
+    "look": {
+     "length": 4.5,
+     "loop": false,
+     "speed": 0.0
+    },
+    "walk": {
+     "length": 1.14,
+     "loop": true,
+     "speed": 1.16
+    },
+    "trot": {
+     "length": 0.65,
+     "loop": true,
+     "speed": 3.1
+    },
+    "run": {
+     "length": 0.46,
+     "loop": true,
+     "speed": 10.0
+    },
+    "die": {
+     "length": 3.2,
+     "loop": false,
+     "speed": 0.0
+    }
+   },
+   "height": 2.636,
+   "radius": 2.028,
+   "centre": [
+    0.0,
+    1.318,
+    0.177
+   ],
+   "eye_bones": [
+    "eye_l",
+    "eye_r"
+   ],
+   "lid_bones": [
+    "lid_l",
+    "lid_r"
+   ],
+   "jaw_bone": "jaw",
+   "head_bone": "head",
+   "mouth_bone": "jaw",
+   "rest_radius": 1.51,
+   "bytes": 768008,
+   "lod_distance": [
+    18,
+    55
+   ],
+   "lid_axis": [
+    0.456,
+    0.0,
+    -0.89
+   ]
+  },
+  "wolf": {
+   "files": {
+    "model": "wolf.glb",
+    "albedo": "wolf_a.webp",
+    "normal": "wolf_n.webp"
+   },
+   "triangles": {
+    "lod0": 6484,
+    "lod1": 2262,
+    "lod2": 500
+   },
+   "vertices": {
+    "lod0": 6671,
+    "lod1": 2634,
+    "lod2": 632
+   },
+   "bones": [
+    "root",
+    "hips",
+    "spine1",
+    "spine2",
+    "ribs",
+    "chest",
+    "neck1",
+    "neck2",
+    "neck3",
+    "head",
+    "jaw",
+    "ear_l",
+    "eye_l",
+    "lid_l",
+    "tail1",
+    "tail2",
+    "tail3",
+    "fl_scap_l",
+    "fl_upper_l",
+    "fl_lower_l",
+    "fl_cannon_l",
+    "fl_foot_l",
+    "hl_thigh_l",
+    "hl_shank_l",
+    "hl_cannon_l",
+    "hl_foot_l",
+    "ear_r",
+    "eye_r",
+    "lid_r",
+    "fl_scap_r",
+    "fl_upper_r",
+    "fl_lower_r",
+    "fl_cannon_r",
+    "fl_foot_r",
+    "hl_thigh_r",
+    "hl_shank_r",
+    "hl_cannon_r",
+    "hl_foot_r"
+   ],
+   "clips": {
+    "idle": {
+     "length": 7.0,
+     "loop": true,
+     "speed": 0.0
+    },
+    "stalk": {
+     "length": 1.5,
+     "loop": true,
+     "speed": 0.62
+    },
+    "trot": {
+     "length": 0.48,
+     "loop": true,
+     "speed": 3.2
+    },
+    "run": {
+     "length": 0.42,
+     "loop": true,
+     "speed": 9.2
+    },
+    "bite": {
+     "length": 1.0,
+     "loop": false,
+     "speed": 0.0
+    },
+    "hit": {
+     "length": 0.6,
+     "loop": false,
+     "speed": 0.0
+    },
+    "howl": {
+     "length": 5.0,
+     "loop": false,
+     "speed": 0.0
+    },
+    "die": {
+     "length": 2.7,
+     "loop": false,
+     "speed": 0.0
+    }
+   },
+   "height": 1.064,
+   "radius": 1.191,
+   "centre": [
+    -0.004,
+    0.505,
+    0.053
+   ],
+   "eye_bones": [
+    "eye_l",
+    "eye_r"
+   ],
+   "lid_bones": [
+    "lid_l",
+    "lid_r"
+   ],
+   "jaw_bone": "jaw",
+   "head_bone": "head",
+   "mouth_bone": "jaw",
+   "jaw_closed_degrees": -16,
+   "rest_radius": 0.916,
+   "bytes": 850870,
+   "lod_distance": [
+    16,
+    50
+   ],
+   "lid_axis": [
+    0.7781,
+    0.2425,
+    -0.5794
+   ]
+  },
+  "sheep": {
+   "files": {
+    "model": "sheep.glb",
+    "albedo": "sheep_a.webp",
+    "normal": "sheep_n.webp"
+   },
+   "triangles": {
+    "lod0": 6454,
+    "lod1": 2148,
+    "lod2": 486
+   },
+   "vertices": {
+    "lod0": 6211,
+    "lod1": 2439,
+    "lod2": 582
+   },
+   "bones": [
+    "root",
+    "hips",
+    "spine1",
+    "spine2",
+    "ribs",
+    "chest",
+    "neck1",
+    "neck2",
+    "neck3",
+    "head",
+    "jaw",
+    "ear_l",
+    "eye_l",
+    "lid_l",
+    "tail1",
+    "fl_scap_l",
+    "fl_upper_l",
+    "fl_lower_l",
+    "fl_cannon_l",
+    "fl_foot_l",
+    "hl_thigh_l",
+    "hl_shank_l",
+    "hl_cannon_l",
+    "hl_foot_l",
+    "ear_r",
+    "eye_r",
+    "lid_r",
+    "fl_scap_r",
+    "fl_upper_r",
+    "fl_lower_r",
+    "fl_cannon_r",
+    "fl_foot_r",
+    "hl_thigh_r",
+    "hl_shank_r",
+    "hl_cannon_r",
+    "hl_foot_r"
+   ],
+   "clips": {
+    "idle": {
+     "length": 8.0,
+     "loop": true,
+     "speed": 0.0
+    },
+    "graze": {
+     "length": 6.0,
+     "loop": true,
+     "speed": 0.0
+    },
+    "walk": {
+     "length": 0.86,
+     "loop": true,
+     "speed": 0.8
+    },
+    "run": {
+     "length": 0.4,
+     "loop": true,
+     "speed": 5.6
+    },
+    "die": {
+     "length": 2.4,
+     "loop": false,
+     "speed": 0.0
+    }
+   },
+   "height": 0.909,
+   "radius": 0.883,
+   "centre": [
+    0.0,
+    0.455,
+    0.038
+   ],
+   "eye_bones": [
+    "eye_l",
+    "eye_r"
+   ],
+   "lid_bones": [
+    "lid_l",
+    "lid_r"
+   ],
+   "jaw_bone": "jaw",
+   "head_bone": "head",
+   "mouth_bone": "jaw",
+   "rest_radius": 0.696,
+   "bytes": 801080,
+   "lod_distance": [
+    14,
+    45
+   ],
+   "lid_axis": [
+    0.4137,
+    0.0,
+    -0.9104
+   ]
+  },
+  "hoarback": {
+   "files": {
+    "model": "hoarback.glb",
+    "albedo": "hoarback_a.webp",
+    "normal": "hoarback_n.webp"
+   },
+   "triangles": {
+    "lod0": 15985,
+    "lod1": 4769,
+    "lod2": 978
+   },
+   "vertices": {
+    "lod0": 17632,
+    "lod1": 5782,
+    "lod2": 1074
+   },
+   "bones": [
+    "root",
+    "hips",
+    "spine1",
+    "spine2",
+    "ribs",
+    "chest",
+    "neck1",
+    "neck2",
+    "neck3",
+    "head",
+    "jaw",
+    "ear_l",
+    "eye_l",
+    "lid_l",
+    "beard",
+    "chime1_l",
+    "chime2_l",
+    "skirt_l",
+    "tail1",
+    "tail2",
+    "fl_scap_l",
+    "fl_upper_l",
+    "fl_lower_l",
+    "fl_cannon_l",
+    "fl_foot_l",
+    "hl_thigh_l",
+    "hl_shank_l",
+    "hl_cannon_l",
+    "hl_foot_l",
+    "ear_r",
+    "eye_r",
+    "lid_r",
+    "chime1_r",
+    "chime2_r",
+    "skirt_r",
+    "fl_scap_r",
+    "fl_upper_r",
+    "fl_lower_r",
+    "fl_cannon_r",
+    "fl_foot_r",
+    "hl_thigh_r",
+    "hl_shank_r",
+    "hl_cannon_r",
+    "hl_foot_r"
+   ],
+   "clips": {
+    "idle": {
+     "length": 12.0,
+     "loop": true,
+     "speed": 0.0
+    },
+    "graze": {
+     "length": 10.0,
+     "loop": true,
+     "speed": 0.0
+    },
+    "walk": {
+     "length": 2.6,
+     "loop": true,
+     "speed": 0.98
+    },
+    "rumble": {
+     "length": 7.0,
+     "loop": false,
+     "speed": 0.0
+    },
+    "lie": {
+     "length": 10.0,
+     "loop": true,
+     "speed": 0.0
+    },
+    "lie_down": {
+     "length": 5.6,
+     "loop": false,
+     "speed": 0.0
+    }
+   },
+   "height": 4.68,
+   "radius": 4.707,
+   "centre": [
+    -0.027,
+    2.155,
+    0.201
+   ],
+   "eye_bones": [
+    "eye_l",
+    "eye_r"
+   ],
+   "lid_bones": [
+    "lid_l",
+    "lid_r"
+   ],
+   "jaw_bone": "jaw",
+   "head_bone": "head",
+   "mouth_bone": "jaw",
+   "jaw_closed_degrees": -13,
+   "chime_bones": [
+    "chime1_l",
+    "chime1_r",
+    "chime2_l",
+    "chime2_r"
+   ],
+   "rest_radius": 4.357,
+   "bytes": 2031242,
+   "lod_distance": [
+    45,
+    130
+   ],
+   "lid_axis": [
+    0.5093,
+    0.1359,
+    -0.8498
+   ]
+  }
+ }
+}

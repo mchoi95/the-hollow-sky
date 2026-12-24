@@ -1,0 +1,2515 @@
+{
+ "version": 1,
+ "note": "Metres, +Y up, facing +Z, feet at y = 0. One skeleton for everybody. See docs/PEOPLE.md.",
+ "morphs": [
+  "blinkL",
+  "blinkR",
+  "browUpL",
+  "browUpR",
+  "browDownL",
+  "browDownR",
+  "browInnerUp",
+  "squintL",
+  "squintR",
+  "cheekUpL",
+  "cheekUpR",
+  "noseWrinkle",
+  "smileL",
+  "smileR",
+  "frownL",
+  "frownR",
+  "jawOpen",
+  "mouthPress",
+  "mouthPucker",
+  "mouthWide",
+  "lipUpperUp",
+  "lipLowerDown",
+  "jawFwd",
+  "jawSide",
+  "aa",
+  "ee",
+  "oo",
+  "mm",
+  "ff"
+ ],
+ "expressions": {
+  "smile": {
+   "smileL": 0.8,
+   "smileR": 0.75,
+   "cheekUpL": 0.7,
+   "cheekUpR": 0.7,
+   "squintL": 0.3,
+   "squintR": 0.3
+  },
+  "fear": {
+   "browInnerUp": 0.75,
+   "browUpL": 0.65,
+   "browUpR": 0.6,
+   "mouthWide": 0.45,
+   "lipLowerDown": 0.3,
+   "jawOpen": 0.16,
+   "frownL": 0.2,
+   "frownR": 0.2
+  },
+  "grief": {
+   "browInnerUp": 1,
+   "frownL": 0.6,
+   "frownR": 0.6,
+   "squintL": 0.3,
+   "squintR": 0.3,
+   "mouthPress": 0.3
+  },
+  "anger": {
+   "browDownL": 1,
+   "browDownR": 1,
+   "noseWrinkle": 0.6,
+   "frownL": 0.5,
+   "frownR": 0.5,
+   "squintL": 0.4,
+   "squintR": 0.4,
+   "lipUpperUp": 0.3
+  }
+ },
+ "characters": {
+  "oda": {
+   "name": "Oda, bell-wright of Tolven",
+   "role": "named",
+   "file": "oda.glb",
+   "bytes": 871552,
+   "height": 1.66,
+   "scale": 0.93,
+   "tris": 18380,
+   "trisLod1": 2944,
+   "parts": {
+    "head": 6378,
+    "eyes": 1008,
+    "cornea": 432,
+    "facehair": 450,
+    "hair": 1050,
+    "body": 1600,
+    "cloth": 7462
+   },
+   "materials": [
+    "head",
+    "eyes",
+    "cornea",
+    "hair",
+    "body",
+    "cloth",
+    "hair_lod1"
+   ],
+   "textures": [
+    [
+     "head_base",
+     98084,
+     1024,
+     1024
+    ],
+    [
+     "head_orm",
+     21480,
+     1024,
+     1024
+    ],
+    [
+     "head_normal",
+     74072,
+     1024,
+     1024
+    ],
+    [
+     "eyes_base",
+     8000,
+     512,
+     256
+    ],
+    [
+     "hair_base",
+     21808,
+     512,
+     592
+    ],
+    [
+     "body_base",
+     48428,
+     1024,
+     1024
+    ],
+    [
+     "body_orm",
+     33728,
+     1024,
+     1024
+    ],
+    [
+     "body_normal",
+     63302,
+     1024,
+     1024
+    ],
+    [
+     "lod_base",
+     23954,
+     768,
+     512
+    ]
+   ],
+   "rest": {
+    "browInnerUp": 0.12,
+    "smileR": 0.1,
+    "squintR": 0.12,
+    "squintL": 0.05,
+    "mouthPress": 0.1
+   },
+   "voice": "oldwoman"
+  },
+  "rider_a": {
+   "name": "The knight (a woman), road harness",
+   "role": "player",
+   "file": "rider_a.glb",
+   "bytes": 1107868,
+   "height": 1.74,
+   "scale": 0.985,
+   "tris": 24651,
+   "trisLod1": 0,
+   "parts": {
+    "head": 6403,
+    "eyes": 1008,
+    "cornea": 432,
+    "facehair": 486,
+    "hair": 1618,
+    "cloth": 12500,
+    "helm": 2204
+   },
+   "materials": [
+    "head",
+    "eyes",
+    "cornea",
+    "hair",
+    "cloth"
+   ],
+   "textures": [
+    [
+     "head_base",
+     50388,
+     1024,
+     1024
+    ],
+    [
+     "head_orm",
+     15812,
+     1024,
+     1024
+    ],
+    [
+     "head_normal",
+     45968,
+     1024,
+     1024
+    ],
+    [
+     "eyes_base",
+     8416,
+     512,
+     256
+    ],
+    [
+     "hair_base",
+     18680,
+     512,
+     592
+    ],
+    [
+     "cloth_base",
+     154930,
+     1536,
+     1536
+    ],
+    [
+     "cloth_orm",
+     133730,
+     1536,
+     1536
+    ],
+    [
+     "cloth_normal",
+     190106,
+     1536,
+     1536
+    ]
+   ],
+   "rest": {
+    "browInnerUp": 0.05,
+    "squintL": 0.12,
+    "squintR": 0.12,
+    "smileL": 0.08,
+    "mouthPress": 0.12
+   },
+   "voice": "woman"
+  },
+  "rider_b": {
+   "name": "The knight (a man), road harness",
+   "role": "player",
+   "file": "rider_b.glb",
+   "bytes": 1127420,
+   "height": 1.78,
+   "scale": 1.02,
+   "tris": 23979,
+   "trisLod1": 0,
+   "parts": {
+    "head": 6403,
+    "eyes": 1008,
+    "cornea": 432,
+    "facehair": 504,
+    "hair": 928,
+    "cloth": 12500,
+    "helm": 2204
+   },
+   "materials": [
+    "head",
+    "eyes",
+    "cornea",
+    "hair",
+    "cloth"
+   ],
+   "textures": [
+    [
+     "head_base",
+     75634,
+     1024,
+     1024
+    ],
+    [
+     "head_orm",
+     16000,
+     1024,
+     1024
+    ],
+    [
+     "head_normal",
+     47510,
+     1024,
+     1024
+    ],
+    [
+     "eyes_base",
+     8112,
+     512,
+     256
+    ],
+    [
+     "hair_base",
+     17264,
+     512,
+     592
+    ],
+    [
+     "cloth_base",
+     152478,
+     1536,
+     1536
+    ],
+    [
+     "cloth_orm",
+     132220,
+     1536,
+     1536
+    ],
+    [
+     "cloth_normal",
+     197000,
+     1536,
+     1536
+    ]
+   ],
+   "rest": {
+    "browDownL": 0.12,
+    "browDownR": 0.05,
+    "squintL": 0.1,
+    "squintR": 0.14,
+    "mouthPress": 0.12
+   },
+   "voice": "man"
+  },
+  "rider_a_fine": {
+   "name": "The knight (a woman), sky-metal harness",
+   "role": "player",
+   "file": "rider_a_fine.glb",
+   "bytes": 1191708,
+   "height": 1.74,
+   "scale": 0.985,
+   "tris": 25739,
+   "trisLod1": 0,
+   "parts": {
+    "head": 6403,
+    "eyes": 1008,
+    "cornea": 432,
+    "facehair": 486,
+    "hair": 1618,
+    "cloth": 12500,
+    "helm": 3292
+   },
+   "materials": [
+    "head",
+    "eyes",
+    "cornea",
+    "hair",
+    "cloth"
+   ],
+   "textures": [
+    [
+     "head_base",
+     50436,
+     1024,
+     1024
+    ],
+    [
+     "head_orm",
+     15836,
+     1024,
+     1024
+    ],
+    [
+     "head_normal",
+     45952,
+     1024,
+     1024
+    ],
+    [
+     "eyes_base",
+     7878,
+     512,
+     256
+    ],
+    [
+     "hair_base",
+     17936,
+     512,
+     592
+    ],
+    [
+     "cloth_base",
+     232112,
+     1536,
+     1536
+    ],
+    [
+     "cloth_orm",
+     123894,
+     1536,
+     1536
+    ],
+    [
+     "cloth_normal",
+     197906,
+     1536,
+     1536
+    ]
+   ],
+   "rest": {
+    "browInnerUp": 0.05,
+    "squintL": 0.12,
+    "squintR": 0.12,
+    "smileL": 0.08,
+    "mouthPress": 0.12
+   },
+   "voice": "woman"
+  },
+  "rider_b_fine": {
+   "name": "The knight (a man), sky-metal harness",
+   "role": "player",
+   "file": "rider_b_fine.glb",
+   "bytes": 1207456,
+   "height": 1.78,
+   "scale": 1.02,
+   "tris": 25067,
+   "trisLod1": 0,
+   "parts": {
+    "head": 6403,
+    "eyes": 1008,
+    "cornea": 432,
+    "facehair": 504,
+    "hair": 928,
+    "cloth": 12500,
+    "helm": 3292
+   },
+   "materials": [
+    "head",
+    "eyes",
+    "cornea",
+    "hair",
+    "cloth"
+   ],
+   "textures": [
+    [
+     "head_base",
+     77310,
+     1024,
+     1024
+    ],
+    [
+     "head_orm",
+     16124,
+     1024,
+     1024
+    ],
+    [
+     "head_normal",
+     48598,
+     1024,
+     1024
+    ],
+    [
+     "eyes_base",
+     8344,
+     512,
+     256
+    ],
+    [
+     "hair_base",
+     17576,
+     512,
+     592
+    ],
+    [
+     "cloth_base",
+     227496,
+     1536,
+     1536
+    ],
+    [
+     "cloth_orm",
+     120454,
+     1536,
+     1536
+    ],
+    [
+     "cloth_normal",
+     199720,
+     1536,
+     1536
+    ]
+   ],
+   "rest": {
+    "browDownL": 0.12,
+    "browDownR": 0.05,
+    "squintL": 0.1,
+    "squintR": 0.14,
+    "mouthPress": 0.12
+   },
+   "voice": "man"
+  },
+  "hesk": {
+   "name": "Hesk, smith of Tolven",
+   "role": "named",
+   "file": "hesk.glb",
+   "bytes": 1187512,
+   "height": 1.8,
+   "scale": 1.03,
+   "tris": 23638,
+   "trisLod1": 3138,
+   "parts": {
+    "head": 6403,
+    "eyes": 1008,
+    "cornea": 432,
+    "facehair": 5492,
+    "hair": 784,
+    "body": 1920,
+    "cloth": 7599
+   },
+   "materials": [
+    "head",
+    "eyes",
+    "cornea",
+    "hair",
+    "body",
+    "cloth",
+    "hair_lod1"
+   ],
+   "textures": [
+    [
+     "head_base",
+     129826,
+     1024,
+     1024
+    ],
+    [
+     "head_orm",
+     19428,
+     1024,
+     1024
+    ],
+    [
+     "head_normal",
+     66052,
+     1024,
+     1024
+    ],
+    [
+     "eyes_base",
+     7946,
+     512,
+     256
+    ],
+    [
+     "hair_base",
+     32808,
+     512,
+     624
+    ],
+    [
+     "body_base",
+     44020,
+     1024,
+     1024
+    ],
+    [
+     "body_orm",
+     35958,
+     1024,
+     1024
+    ],
+    [
+     "body_normal",
+     65914,
+     1024,
+     1024
+    ],
+    [
+     "lod_base",
+     29418,
+     768,
+     512
+    ]
+   ],
+   "rest": {
+    "browDownL": 0.18,
+    "browDownR": 0.1,
+    "squintL": 0.15,
+    "squintR": 0.1,
+    "mouthPress": 0.08,
+    "frownL": 0.08
+   },
+   "voice": "smith"
+  },
+  "marrin": {
+   "name": "Marrin, captain of the watch",
+   "role": "named",
+   "file": "marrin.glb",
+   "bytes": 975548,
+   "height": 1.78,
+   "scale": 1.01,
+   "tris": 18570,
+   "trisLod1": 2993,
+   "parts": {
+    "head": 6403,
+    "eyes": 1008,
+    "cornea": 432,
+    "facehair": 498,
+    "hair": 1510,
+    "body": 1120,
+    "cloth": 7599
+   },
+   "materials": [
+    "head",
+    "eyes",
+    "cornea",
+    "hair",
+    "body",
+    "cloth",
+    "hair_lod1"
+   ],
+   "textures": [
+    [
+     "head_base",
+     52698,
+     1024,
+     1024
+    ],
+    [
+     "head_orm",
+     17644,
+     1024,
+     1024
+    ],
+    [
+     "head_normal",
+     65538,
+     1024,
+     1024
+    ],
+    [
+     "eyes_base",
+     6584,
+     512,
+     256
+    ],
+    [
+     "hair_base",
+     17574,
+     512,
+     592
+    ],
+    [
+     "body_base",
+     120520,
+     1024,
+     1024
+    ],
+    [
+     "body_orm",
+     76548,
+     1024,
+     1024
+    ],
+    [
+     "body_normal",
+     98062,
+     1024,
+     1024
+    ],
+    [
+     "lod_base",
+     26434,
+     768,
+     512
+    ]
+   ],
+   "rest": {
+    "browDownL": 0.1,
+    "browDownR": 0.1,
+    "squintL": 0.08,
+    "squintR": 0.08,
+    "mouthPress": 0.22,
+    "browUpR": 0.12
+   },
+   "voice": "woman"
+  },
+  "pim": {
+   "name": "Pim, about nine",
+   "role": "named",
+   "file": "pim.glb",
+   "bytes": 914164,
+   "height": 1.4,
+   "scale": 0.755,
+   "tris": 22220,
+   "trisLod1": 2938,
+   "parts": {
+    "head": 6377,
+    "eyes": 1008,
+    "cornea": 432,
+    "facehair": 420,
+    "hair": 4904,
+    "body": 1480,
+    "cloth": 7599
+   },
+   "materials": [
+    "head",
+    "eyes",
+    "cornea",
+    "hair",
+    "body",
+    "cloth",
+    "hair_lod1"
+   ],
+   "textures": [
+    [
+     "head_base",
+     80538,
+     1024,
+     1024
+    ],
+    [
+     "head_orm",
+     14302,
+     1024,
+     1024
+    ],
+    [
+     "head_normal",
+     23436,
+     1024,
+     1024
+    ],
+    [
+     "eyes_base",
+     8848,
+     512,
+     256
+    ],
+    [
+     "hair_base",
+     16892,
+     512,
+     592
+    ],
+    [
+     "body_base",
+     44880,
+     1024,
+     1024
+    ],
+    [
+     "body_orm",
+     32390,
+     1024,
+     1024
+    ],
+    [
+     "body_normal",
+     87592,
+     1024,
+     1024
+    ],
+    [
+     "lod_base",
+     22266,
+     768,
+     512
+    ]
+   ],
+   "rest": {
+    "browUpR": 0.35,
+    "browInnerUp": 0.1,
+    "smileL": 0.35,
+    "smileR": 0.12,
+    "cheekUpL": 0.15
+   },
+   "voice": "boy"
+  },
+  "corvane": {
+   "name": "Corvane, the bard",
+   "role": "named",
+   "file": "corvane.glb",
+   "bytes": 1085456,
+   "height": 1.83,
+   "scale": 1.045,
+   "tris": 27316,
+   "trisLod1": 2943,
+   "parts": {
+    "head": 6403,
+    "eyes": 1008,
+    "cornea": 432,
+    "facehair": 694,
+    "hair": 10060,
+    "body": 1120,
+    "cloth": 7599
+   },
+   "materials": [
+    "head",
+    "eyes",
+    "cornea",
+    "hair",
+    "body",
+    "cloth",
+    "hair_lod1"
+   ],
+   "textures": [
+    [
+     "head_base",
+     75408,
+     1024,
+     1024
+    ],
+    [
+     "head_orm",
+     16904,
+     1024,
+     1024
+    ],
+    [
+     "head_normal",
+     50670,
+     1024,
+     1024
+    ],
+    [
+     "eyes_base",
+     7456,
+     512,
+     256
+    ],
+    [
+     "hair_base",
+     18998,
+     512,
+     592
+    ],
+    [
+     "body_base",
+     66308,
+     1024,
+     1024
+    ],
+    [
+     "body_orm",
+     31584,
+     1024,
+     1024
+    ],
+    [
+     "body_normal",
+     77560,
+     1024,
+     1024
+    ],
+    [
+     "lod_base",
+     26296,
+     768,
+     512
+    ]
+   ],
+   "rest": {
+    "browUpL": 0.3,
+    "browInnerUp": 0.05,
+    "smileR": 0.2,
+    "squintR": 0.1
+   },
+   "voice": "man"
+  },
+  "teal": {
+   "name": "Ysolde Reed, elder of Lowlantern",
+   "role": "named",
+   "file": "teal.glb",
+   "bytes": 946872,
+   "height": 1.64,
+   "scale": 0.925,
+   "tris": 19471,
+   "trisLod1": 3282,
+   "parts": {
+    "head": 6378,
+    "eyes": 1008,
+    "cornea": 432,
+    "facehair": 426,
+    "hair": 2108,
+    "body": 1520,
+    "cloth": 7599
+   },
+   "materials": [
+    "head",
+    "eyes",
+    "cornea",
+    "hair",
+    "body",
+    "cloth",
+    "hair_lod1"
+   ],
+   "textures": [
+    [
+     "head_base",
+     102002,
+     1024,
+     1024
+    ],
+    [
+     "head_orm",
+     21132,
+     1024,
+     1024
+    ],
+    [
+     "head_normal",
+     72654,
+     1024,
+     1024
+    ],
+    [
+     "eyes_base",
+     6388,
+     512,
+     256
+    ],
+    [
+     "hair_base",
+     29288,
+     512,
+     592
+    ],
+    [
+     "body_base",
+     70312,
+     1024,
+     1024
+    ],
+    [
+     "body_orm",
+     31262,
+     1024,
+     1024
+    ],
+    [
+     "body_normal",
+     82616,
+     1024,
+     1024
+    ],
+    [
+     "lod_base",
+     32960,
+     768,
+     512
+    ]
+   ],
+   "rest": {
+    "browInnerUp": 0.18,
+    "squintL": 0.22,
+    "squintR": 0.22,
+    "cheekUpL": 0.1,
+    "cheekUpR": 0.1,
+    "smileL": 0.1,
+    "smileR": 0.05,
+    "mouthPress": 0.08
+   },
+   "voice": "oldwoman"
+  },
+  "noll": {
+   "name": "Noll, a young fisher",
+   "role": "named",
+   "file": "noll.glb",
+   "bytes": 789060,
+   "height": 1.81,
+   "scale": 1.03,
+   "tris": 18131,
+   "trisLod1": 2827,
+   "parts": {
+    "head": 6403,
+    "eyes": 1008,
+    "cornea": 432,
+    "facehair": 480,
+    "hair": 649,
+    "body": 1560,
+    "cloth": 7599
+   },
+   "materials": [
+    "head",
+    "eyes",
+    "cornea",
+    "hair",
+    "body",
+    "cloth",
+    "hair_lod1"
+   ],
+   "textures": [
+    [
+     "head_base",
+     55636,
+     1024,
+     1024
+    ],
+    [
+     "head_orm",
+     16648,
+     1024,
+     1024
+    ],
+    [
+     "head_normal",
+     49210,
+     1024,
+     1024
+    ],
+    [
+     "eyes_base",
+     6660,
+     512,
+     256
+    ],
+    [
+     "hair_base",
+     8384,
+     512,
+     592
+    ],
+    [
+     "body_base",
+     61368,
+     1024,
+     1024
+    ],
+    [
+     "body_orm",
+     34060,
+     1024,
+     1024
+    ],
+    [
+     "body_normal",
+     76594,
+     1024,
+     1024
+    ],
+    [
+     "lod_base",
+     19722,
+     768,
+     512
+    ]
+   ],
+   "rest": {
+    "browInnerUp": 0.22,
+    "smileL": 0.06,
+    "smileR": 0.12
+   },
+   "voice": "man"
+  },
+  "brannoch": {
+   "name": "Brannoch, herder of the Skerrow",
+   "role": "named",
+   "file": "brannoch.glb",
+   "bytes": 1442880,
+   "height": 1.84,
+   "scale": 1.05,
+   "tris": 28948,
+   "trisLod1": 3154,
+   "parts": {
+    "head": 6377,
+    "eyes": 1008,
+    "cornea": 432,
+    "facehair": 5403,
+    "hair": 7008,
+    "body": 1120,
+    "cloth": 7600
+   },
+   "materials": [
+    "head",
+    "eyes",
+    "cornea",
+    "hair",
+    "body",
+    "cloth",
+    "hair_lod1"
+   ],
+   "textures": [
+    [
+     "head_base",
+     153172,
+     1024,
+     1024
+    ],
+    [
+     "head_orm",
+     21678,
+     1024,
+     1024
+    ],
+    [
+     "head_normal",
+     73878,
+     1024,
+     1024
+    ],
+    [
+     "eyes_base",
+     8550,
+     512,
+     256
+    ],
+    [
+     "hair_base",
+     39422,
+     512,
+     624
+    ],
+    [
+     "body_base",
+     51138,
+     1024,
+     1024
+    ],
+    [
+     "body_orm",
+     42778,
+     1024,
+     1024
+    ],
+    [
+     "body_normal",
+     104048,
+     1024,
+     1024
+    ],
+    [
+     "lod_base",
+     34236,
+     768,
+     512
+    ]
+   ],
+   "rest": {
+    "browDownL": 0.05,
+    "squintL": 0.2,
+    "squintR": 0.2,
+    "cheekUpL": 0.15,
+    "cheekUpR": 0.15,
+    "smileL": 0.12,
+    "smileR": 0.12
+   },
+   "voice": "oldman"
+  },
+  "isk": {
+   "name": "Isk, a young herder",
+   "role": "named",
+   "file": "isk.glb",
+   "bytes": 922452,
+   "height": 1.7,
+   "scale": 0.965,
+   "tris": 21262,
+   "trisLod1": 3305,
+   "parts": {
+    "head": 6403,
+    "eyes": 1008,
+    "cornea": 432,
+    "facehair": 474,
+    "hair": 4226,
+    "body": 1120,
+    "cloth": 7599
+   },
+   "materials": [
+    "head",
+    "eyes",
+    "cornea",
+    "hair",
+    "body",
+    "cloth",
+    "hair_lod1"
+   ],
+   "textures": [
+    [
+     "head_base",
+     51314,
+     1024,
+     1024
+    ],
+    [
+     "head_orm",
+     17144,
+     1024,
+     1024
+    ],
+    [
+     "head_normal",
+     36536,
+     1024,
+     1024
+    ],
+    [
+     "eyes_base",
+     6900,
+     512,
+     256
+    ],
+    [
+     "hair_base",
+     28182,
+     512,
+     592
+    ],
+    [
+     "body_base",
+     66602,
+     1024,
+     1024
+    ],
+    [
+     "body_orm",
+     45232,
+     1024,
+     1024
+    ],
+    [
+     "body_normal",
+     84864,
+     1024,
+     1024
+    ],
+    [
+     "lod_base",
+     30978,
+     768,
+     512
+    ]
+   ],
+   "rest": {
+    "smileL": 0.12,
+    "smileR": 0.18,
+    "cheekUpL": 0.1,
+    "cheekUpR": 0.1,
+    "browUpL": 0.1
+   },
+   "voice": "girl"
+  },
+  "folk_1": {
+   "name": "Villager, a woman in middle age",
+   "role": "folk",
+   "file": "folk_1.glb",
+   "bytes": 813428,
+   "height": 1.66,
+   "scale": 0.94,
+   "tris": 17463,
+   "trisLod1": 2738,
+   "parts": {
+    "head": 6403,
+    "eyes": 1008,
+    "cornea": 432,
+    "facehair": 456,
+    "hair": 445,
+    "body": 1120,
+    "cloth": 4615,
+    "cloth_tint": 2984
+   },
+   "materials": [
+    "head",
+    "eyes",
+    "cornea",
+    "hair",
+    "body",
+    "cloth",
+    "cloth_tint",
+    "hair_lod1",
+    "cloth_tint_lod1"
+   ],
+   "textures": [
+    [
+     "head_base",
+     79382,
+     1024,
+     1024
+    ],
+    [
+     "head_orm",
+     16620,
+     1024,
+     1024
+    ],
+    [
+     "head_normal",
+     51034,
+     1024,
+     1024
+    ],
+    [
+     "eyes_base",
+     8846,
+     512,
+     256
+    ],
+    [
+     "hair_base",
+     17160,
+     512,
+     592
+    ],
+    [
+     "body_base",
+     52304,
+     1024,
+     1024
+    ],
+    [
+     "body_orm",
+     28448,
+     1024,
+     1024
+    ],
+    [
+     "body_normal",
+     73218,
+     1024,
+     1024
+    ],
+    [
+     "lod_base",
+     23172,
+     768,
+     512
+    ]
+   ],
+   "rest": {
+    "browInnerUp": 0.15,
+    "smileL": 0.06,
+    "smileR": 0.1
+   },
+   "voice": "woman",
+   "tint": {
+    "material": "cloth_tint",
+    "variants": {
+     "moss": [
+      0.3,
+      0.36,
+      0.22
+     ],
+     "madder": [
+      0.46,
+      0.2,
+      0.16
+     ],
+     "undyed": [
+      0.62,
+      0.56,
+      0.46
+     ]
+    }
+   }
+  },
+  "folk_2": {
+   "name": "Villager, a bearded man",
+   "role": "folk",
+   "file": "folk_2.glb",
+   "bytes": 1194296,
+   "height": 1.77,
+   "scale": 1.0,
+   "tris": 24472,
+   "trisLod1": 3232,
+   "parts": {
+    "head": 6403,
+    "eyes": 1008,
+    "cornea": 432,
+    "facehair": 4722,
+    "hair": 3188,
+    "body": 1120,
+    "cloth": 5217,
+    "cloth_tint": 2382
+   },
+   "materials": [
+    "head",
+    "eyes",
+    "cornea",
+    "hair",
+    "body",
+    "cloth",
+    "cloth_tint",
+    "hair_lod1",
+    "cloth_tint_lod1"
+   ],
+   "textures": [
+    [
+     "head_base",
+     104202,
+     1024,
+     1024
+    ],
+    [
+     "head_orm",
+     17618,
+     1024,
+     1024
+    ],
+    [
+     "head_normal",
+     54620,
+     1024,
+     1024
+    ],
+    [
+     "eyes_base",
+     7212,
+     512,
+     256
+    ],
+    [
+     "hair_base",
+     24094,
+     512,
+     624
+    ],
+    [
+     "body_base",
+     49888,
+     1024,
+     1024
+    ],
+    [
+     "body_orm",
+     33776,
+     1024,
+     1024
+    ],
+    [
+     "body_normal",
+     90246,
+     1024,
+     1024
+    ],
+    [
+     "lod_base",
+     27024,
+     768,
+     512
+    ]
+   ],
+   "rest": {
+    "browDownL": 0.08,
+    "browDownR": 0.08,
+    "squintL": 0.08,
+    "squintR": 0.08
+   },
+   "voice": "man",
+   "tint": {
+    "material": "cloth_tint",
+    "variants": {
+     "woad": [
+      0.22,
+      0.31,
+      0.42
+     ],
+     "bark": [
+      0.4,
+      0.29,
+      0.19
+     ],
+     "ochre": [
+      0.56,
+      0.41,
+      0.19
+     ]
+    }
+   }
+  },
+  "folk_3": {
+   "name": "Villager, an old man",
+   "role": "folk",
+   "file": "folk_3.glb",
+   "bytes": 913812,
+   "height": 1.7,
+   "scale": 0.965,
+   "tris": 17985,
+   "trisLod1": 2942,
+   "parts": {
+    "head": 6336,
+    "eyes": 1008,
+    "cornea": 432,
+    "facehair": 522,
+    "hair": 968,
+    "body": 1120,
+    "cloth": 4440,
+    "cloth_tint": 3159
+   },
+   "materials": [
+    "head",
+    "eyes",
+    "cornea",
+    "hair",
+    "body",
+    "cloth",
+    "cloth_tint",
+    "hair_lod1",
+    "cloth_tint_lod1"
+   ],
+   "textures": [
+    [
+     "head_base",
+     119352,
+     1024,
+     1024
+    ],
+    [
+     "head_orm",
+     25770,
+     1024,
+     1024
+    ],
+    [
+     "head_normal",
+     91276,
+     1024,
+     1024
+    ],
+    [
+     "eyes_base",
+     8720,
+     512,
+     256
+    ],
+    [
+     "hair_base",
+     15276,
+     512,
+     592
+    ],
+    [
+     "body_base",
+     47074,
+     1024,
+     1024
+    ],
+    [
+     "body_orm",
+     27490,
+     1024,
+     1024
+    ],
+    [
+     "body_normal",
+     79340,
+     1024,
+     1024
+    ],
+    [
+     "lod_base",
+     21876,
+     768,
+     512
+    ]
+   ],
+   "rest": {
+    "browInnerUp": 0.25,
+    "browUpR": 0.12,
+    "squintL": 0.1,
+    "squintR": 0.1,
+    "smileL": 0.05
+   },
+   "voice": "oldman",
+   "tint": {
+    "material": "cloth_tint",
+    "variants": {
+     "slate": [
+      0.33,
+      0.35,
+      0.38
+     ],
+     "russet": [
+      0.45,
+      0.25,
+      0.15
+     ],
+     "sage": [
+      0.38,
+      0.42,
+      0.31
+     ]
+    }
+   }
+  },
+  "folk_4": {
+   "name": "Villager, a young woman",
+   "role": "folk",
+   "file": "folk_4.glb",
+   "bytes": 798332,
+   "height": 1.72,
+   "scale": 0.965,
+   "tris": 17721,
+   "trisLod1": 2967,
+   "parts": {
+    "head": 6403,
+    "eyes": 1008,
+    "cornea": 432,
+    "facehair": 474,
+    "hair": 1534,
+    "body": 1120,
+    "cloth": 3710,
+    "cloth_tint": 3040
+   },
+   "materials": [
+    "head",
+    "eyes",
+    "cornea",
+    "hair",
+    "body",
+    "cloth",
+    "cloth_tint",
+    "hair_lod1",
+    "cloth_tint_lod1"
+   ],
+   "textures": [
+    [
+     "head_base",
+     45872,
+     1024,
+     1024
+    ],
+    [
+     "head_orm",
+     16682,
+     1024,
+     1024
+    ],
+    [
+     "head_normal",
+     62810,
+     1024,
+     1024
+    ],
+    [
+     "eyes_base",
+     6616,
+     512,
+     256
+    ],
+    [
+     "hair_base",
+     16884,
+     512,
+     592
+    ],
+    [
+     "body_base",
+     55108,
+     1024,
+     1024
+    ],
+    [
+     "body_orm",
+     26652,
+     1024,
+     1024
+    ],
+    [
+     "body_normal",
+     67736,
+     1024,
+     1024
+    ],
+    [
+     "lod_base",
+     20866,
+     768,
+     512
+    ]
+   ],
+   "rest": {
+    "browInnerUp": 0.12,
+    "smileL": 0.1,
+    "smileR": 0.14
+   },
+   "voice": "girl",
+   "tint": {
+    "material": "cloth_tint",
+    "variants": {
+     "plum": [
+      0.38,
+      0.2,
+      0.3
+     ],
+     "teal": [
+      0.18,
+      0.36,
+      0.38
+     ],
+     "straw": [
+      0.64,
+      0.52,
+      0.3
+     ]
+    }
+   }
+  },
+  "unsaid": {
+   "name": "The Unsaid",
+   "role": "foe",
+   "file": "unsaid.glb",
+   "bytes": 841608,
+   "height": 1.79,
+   "scale": 1.02,
+   "tris": 18784,
+   "trisLod1": 2985,
+   "parts": {
+    "head": 6351,
+    "eyes": 1008,
+    "cornea": 432,
+    "facehair": 408,
+    "hair": 1345,
+    "body": 1640,
+    "cloth": 7600
+   },
+   "materials": [
+    "head",
+    "eyes",
+    "cornea",
+    "hair",
+    "body",
+    "cloth",
+    "hair_lod1"
+   ],
+   "textures": [
+    [
+     "head_base",
+     73972,
+     1024,
+     1024
+    ],
+    [
+     "head_orm",
+     17560,
+     1024,
+     1024
+    ],
+    [
+     "head_normal",
+     67292,
+     1024,
+     1024
+    ],
+    [
+     "eyes_base",
+     8820,
+     512,
+     256
+    ],
+    [
+     "hair_base",
+     18132,
+     512,
+     592
+    ],
+    [
+     "body_base",
+     31774,
+     1024,
+     1024
+    ],
+    [
+     "body_orm",
+     31496,
+     1024,
+     1024
+    ],
+    [
+     "body_normal",
+     73330,
+     1024,
+     1024
+    ],
+    [
+     "lod_base",
+     17222,
+     768,
+     512
+    ]
+   ],
+   "rest": {
+    "browInnerUp": 0.55,
+    "jawOpen": 0.1,
+    "frownL": 0.15,
+    "frownR": 0.15,
+    "squintL": 0.1,
+    "squintR": 0.1
+   },
+   "voice": "hushed"
+  },
+  "unsaid_shield": {
+   "name": "The Unsaid, in armour",
+   "role": "foe",
+   "file": "unsaid_shield.glb",
+   "bytes": 1311828,
+   "height": 1.8,
+   "scale": 1.03,
+   "tris": 23477,
+   "trisLod1": 3187,
+   "parts": {
+    "head": 6403,
+    "eyes": 1008,
+    "cornea": 432,
+    "facehair": 4567,
+    "hair": 2348,
+    "body": 1120,
+    "cloth": 7599
+   },
+   "materials": [
+    "head",
+    "eyes",
+    "cornea",
+    "hair",
+    "body",
+    "cloth",
+    "hair_lod1"
+   ],
+   "textures": [
+    [
+     "head_base",
+     128534,
+     1024,
+     1024
+    ],
+    [
+     "head_orm",
+     17608,
+     1024,
+     1024
+    ],
+    [
+     "head_normal",
+     64164,
+     1024,
+     1024
+    ],
+    [
+     "eyes_base",
+     8670,
+     512,
+     256
+    ],
+    [
+     "hair_base",
+     29640,
+     512,
+     624
+    ],
+    [
+     "body_base",
+     92586,
+     1024,
+     1024
+    ],
+    [
+     "body_orm",
+     99394,
+     1024,
+     1024
+    ],
+    [
+     "body_normal",
+     86990,
+     1024,
+     1024
+    ],
+    [
+     "lod_base",
+     32196,
+     768,
+     512
+    ]
+   ],
+   "rest": {
+    "browInnerUp": 0.4,
+    "browDownL": 0.1,
+    "jawOpen": 0.06,
+    "squintL": 0.15,
+    "squintR": 0.15
+   },
+   "voice": "hushed"
+  },
+  "castellan": {
+   "name": "The Castellan of Ashgrave",
+   "role": "foe",
+   "file": "castellan.glb",
+   "bytes": 1343160,
+   "height": 2.04,
+   "scale": 1.17,
+   "tris": 22301,
+   "trisLod1": 3029,
+   "parts": {
+    "head": 6403,
+    "eyes": 1008,
+    "cornea": 432,
+    "facehair": 5340,
+    "hair": 1519,
+    "cloth": 7599
+   },
+   "materials": [
+    "head",
+    "eyes",
+    "cornea",
+    "hair",
+    "cloth",
+    "hair_lod1"
+   ],
+   "textures": [
+    [
+     "head_base",
+     128214,
+     1024,
+     1024
+    ],
+    [
+     "head_orm",
+     21898,
+     1024,
+     1024
+    ],
+    [
+     "head_normal",
+     78786,
+     1024,
+     1024
+    ],
+    [
+     "eyes_base",
+     8472,
+     512,
+     256
+    ],
+    [
+     "hair_base",
+     28596,
+     512,
+     624
+    ],
+    [
+     "cloth_base",
+     113660,
+     1024,
+     1024
+    ],
+    [
+     "cloth_orm",
+     103962,
+     1024,
+     1024
+    ],
+    [
+     "cloth_normal",
+     74242,
+     1024,
+     1024
+    ],
+    [
+     "lod_base",
+     39354,
+     768,
+     512
+    ]
+   ],
+   "rest": {
+    "browDownL": 0.35,
+    "browDownR": 0.35,
+    "browInnerUp": 0.2,
+    "squintL": 0.2,
+    "squintR": 0.2,
+    "mouthPress": 0.2,
+    "frownL": 0.2,
+    "frownR": 0.2
+   },
+   "voice": "hushed"
+  }
+ },
+ "clips": {
+  "idle": {
+   "duration": 2.5,
+   "loop": true,
+   "source": "UAL1 Idle_Loop"
+  },
+  "idle_talk": {
+   "duration": 2.933,
+   "loop": true,
+   "source": "UAL1 Idle_Talking_Loop"
+  },
+  "idle_arms_folded": {
+   "duration": 2.5,
+   "loop": true,
+   "source": "UAL2 Idle_FoldArms_Loop"
+  },
+  "idle_torch": {
+   "duration": 1.267,
+   "loop": true,
+   "source": "UAL1 Idle_Torch_Loop"
+  },
+  "idle_lantern": {
+   "duration": 2.5,
+   "loop": true,
+   "source": "UAL2 Idle_Lantern_Loop"
+  },
+  "idle_call": {
+   "duration": 2.5,
+   "loop": false,
+   "source": "UAL2 Idle_Rail_Call"
+  },
+  "walk": {
+   "duration": 1.333,
+   "loop": true,
+   "source": "UAL1 Walk_Loop",
+   "speed": 0.95
+  },
+  "walk_formal": {
+   "duration": 1.333,
+   "loop": true,
+   "source": "UAL1 Walk_Formal_Loop",
+   "speed": 0.94
+  },
+  "jog": {
+   "duration": 0.933,
+   "loop": true,
+   "source": "UAL1 Jog_Fwd_Loop",
+   "speed": 5.55
+  },
+  "sprint": {
+   "duration": 0.667,
+   "loop": true,
+   "source": "UAL1 Sprint_Loop",
+   "speed": 8.56
+  },
+  "crouch_idle": {
+   "duration": 2.933,
+   "loop": true,
+   "source": "UAL1 Crouch_Idle_Loop"
+  },
+  "crouch_walk": {
+   "duration": 2.0,
+   "loop": true,
+   "source": "UAL1 Crouch_Fwd_Loop",
+   "speed": 0.71
+  },
+  "sit_enter": {
+   "duration": 1.3,
+   "loop": false,
+   "source": "UAL1 Sitting_Enter"
+  },
+  "sit_idle": {
+   "duration": 1.667,
+   "loop": true,
+   "source": "UAL1 Sitting_Idle_Loop"
+  },
+  "sit_talk": {
+   "duration": 2.933,
+   "loop": true,
+   "source": "UAL1 Sitting_Talking_Loop"
+  },
+  "sit_exit": {
+   "duration": 1.033,
+   "loop": false,
+   "source": "UAL1 Sitting_Exit"
+  },
+  "sword_idle": {
+   "duration": 1.667,
+   "loop": true,
+   "source": "UAL1 Sword_Idle"
+  },
+  "sword_a": {
+   "duration": 0.433,
+   "loop": false,
+   "source": "UAL2 Sword_Regular_A",
+   "hits": [
+    0.23
+   ]
+  },
+  "sword_a_rec": {
+   "duration": 0.967,
+   "loop": false,
+   "source": "UAL2 Sword_Regular_A_Rec"
+  },
+  "sword_b": {
+   "duration": 0.533,
+   "loop": false,
+   "source": "UAL2 Sword_Regular_B",
+   "hits": [
+    0.27
+   ]
+  },
+  "sword_b_rec": {
+   "duration": 1.033,
+   "loop": false,
+   "source": "UAL2 Sword_Regular_B_Rec"
+  },
+  "sword_c": {
+   "duration": 2.0,
+   "loop": false,
+   "source": "UAL2 Sword_Regular_C",
+   "hits": [
+    0.63
+   ]
+  },
+  "sword_heavy": {
+   "duration": 4.333,
+   "loop": false,
+   "source": "UAL2 Sword_Heavy_Combo",
+   "travel": [
+    0.0,
+    0.0
+   ],
+   "hits": [
+    0.5,
+    1.17,
+    1.83,
+    2.6
+   ]
+  },
+  "sword_dash": {
+   "duration": 1.567,
+   "loop": false,
+   "source": "UAL2 Sword_Dash",
+   "hits": [
+    0.33
+   ]
+  },
+  "block": {
+   "duration": 1.233,
+   "loop": false,
+   "source": "UAL2 Sword_Block"
+  },
+  "block_idle": {
+   "duration": 2.5,
+   "loop": true,
+   "source": "UAL2 Idle_Shield_Loop"
+  },
+  "block_hit": {
+   "duration": 1.067,
+   "loop": false,
+   "source": "UAL2 Idle_Shield_Break"
+  },
+  "shield_bash": {
+   "duration": 0.833,
+   "loop": false,
+   "source": "UAL2 Shield_OneShot",
+   "hits": [
+    0.07
+   ]
+  },
+  "dodge": {
+   "duration": 1.467,
+   "loop": false,
+   "source": "UAL1 Roll"
+  },
+  "spell_enter": {
+   "duration": 0.533,
+   "loop": false,
+   "source": "UAL1 Spell_Simple_Enter"
+  },
+  "spell_idle": {
+   "duration": 2.1,
+   "loop": true,
+   "source": "UAL1 Spell_Simple_Idle_Loop"
+  },
+  "spell_shoot": {
+   "duration": 0.5,
+   "loop": false,
+   "source": "UAL1 Spell_Simple_Shoot",
+   "hits": [
+    0.07
+   ]
+  },
+  "spell_exit": {
+   "duration": 0.433,
+   "loop": false,
+   "source": "UAL1 Spell_Simple_Exit"
+  },
+  "hit_chest": {
+   "duration": 0.333,
+   "loop": false,
+   "source": "UAL1 Hit_Chest"
+  },
+  "hit_head": {
+   "duration": 0.433,
+   "loop": false,
+   "source": "UAL1 Hit_Head"
+  },
+  "hit_knockback": {
+   "duration": 0.833,
+   "loop": false,
+   "source": "UAL2 Hit_Knockback"
+  },
+  "death": {
+   "duration": 2.4,
+   "loop": false,
+   "source": "UAL1 Death01",
+   "travel": [
+    0.01,
+    -0.45
+   ]
+  },
+  "get_up": {
+   "duration": 1.533,
+   "loop": false,
+   "source": "UAL2 LayToIdle"
+  },
+  "jump_start": {
+   "duration": 1.333,
+   "loop": false,
+   "source": "UAL1 Jump_Start"
+  },
+  "jump_loop": {
+   "duration": 2.5,
+   "loop": true,
+   "source": "UAL1 Jump_Loop"
+  },
+  "jump_land": {
+   "duration": 1.267,
+   "loop": false,
+   "source": "UAL1 Jump_Land"
+  },
+  "climb_up": {
+   "duration": 0.667,
+   "loop": false,
+   "source": "UAL2 ClimbUp_1m"
+  },
+  "kneel_fix": {
+   "duration": 5.2,
+   "loop": false,
+   "source": "UAL1 Fixing_Kneeling"
+  },
+  "interact": {
+   "duration": 2.0,
+   "loop": false,
+   "source": "UAL1 Interact"
+  },
+  "pickup": {
+   "duration": 0.833,
+   "loop": false,
+   "source": "UAL1 PickUp_Table"
+  },
+  "farm_harvest": {
+   "duration": 2.5,
+   "loop": false,
+   "source": "UAL2 Farm_Harvest"
+  },
+  "farm_plant": {
+   "duration": 2.767,
+   "loop": false,
+   "source": "UAL2 Farm_PlantSeed"
+  },
+  "farm_water": {
+   "duration": 3.8,
+   "loop": false,
+   "source": "UAL2 Farm_Watering"
+  },
+  "chop": {
+   "duration": 0.967,
+   "loop": true,
+   "source": "UAL2 TreeChopping_Loop",
+   "hits": [
+    0.13
+   ]
+  },
+  "carry_walk": {
+   "duration": 2.0,
+   "loop": true,
+   "source": "UAL2 Walk_Carry_Loop",
+   "speed": 0.63
+  },
+  "push": {
+   "duration": 2.667,
+   "loop": true,
+   "source": "UAL1 Push_Loop",
+   "speed": 0.57
+  },
+  "throw": {
+   "duration": 1.333,
+   "loop": false,
+   "source": "UAL2 OverhandThrow",
+   "hits": [
+    0.37
+   ]
+  },
+  "dance": {
+   "duration": 1.0,
+   "loop": true,
+   "source": "UAL1 Dance_Loop"
+  },
+  "consume": {
+   "duration": 1.333,
+   "loop": false,
+   "source": "UAL2 Consume"
+  },
+  "yes": {
+   "duration": 2.5,
+   "loop": false,
+   "source": "UAL2 Yes"
+  },
+  "no": {
+   "duration": 2.5,
+   "loop": true,
+   "source": "UAL2 Idle_No_Loop"
+  },
+  "swim_idle": {
+   "duration": 3.333,
+   "loop": true,
+   "source": "UAL1 Swim_Idle_Loop"
+  },
+  "swim": {
+   "duration": 1.333,
+   "loop": true,
+   "source": "UAL1 Swim_Fwd_Loop"
+  },
+  "unsaid_idle": {
+   "duration": 1.333,
+   "loop": true,
+   "source": "UAL2 Zombie_Idle_Loop"
+  },
+  "unsaid_walk": {
+   "duration": 1.333,
+   "loop": true,
+   "source": "UAL2 Zombie_Walk_Fwd_Loop",
+   "speed": 0.94
+  },
+  "unsaid_scratch": {
+   "duration": 1.8,
+   "loop": false,
+   "source": "UAL2 Zombie_Scratch",
+   "hits": [
+    0.6
+   ]
+  },
+  "ride_idle": {
+   "duration": 3.2,
+   "loop": true,
+   "source": "authored",
+   "note": "Astride the dragon saddle, both hands on its horns. Root = the SEAT point."
+  },
+  "ride_low": {
+   "duration": 0.8,
+   "loop": true,
+   "source": "authored",
+   "note": "Chest down along the neck for dives."
+  },
+  "ride_look_back": {
+   "duration": 3.0,
+   "loop": false,
+   "source": "authored",
+   "note": "One-shot: twists round over the right shoulder and back."
+  },
+  "ride_cast": {
+   "duration": 1.2,
+   "loop": false,
+   "source": "authored",
+   "hits": [
+    0.34
+   ],
+   "note": "Throw a spell from the saddle with the right hand."
+  },
+  "ride_sword": {
+   "duration": 1.3,
+   "loop": false,
+   "source": "authored",
+   "hits": [
+    0.45
+   ],
+   "note": "Sword blow from the saddle, down the right side."
+  },
+  "ride_left": {
+   "duration": 1.6,
+   "loop": true,
+   "source": "authored",
+   "note": "Weight thrown to the left; blend with roll."
+  },
+  "ride_right": {
+   "duration": 1.6,
+   "loop": true,
+   "source": "authored",
+   "note": "Weight thrown to the right; blend with roll."
+  },
+  "ride_back": {
+   "duration": 1.6,
+   "loop": true,
+   "source": "authored",
+   "note": "Sat back on straight arms; climbing, flaring, landing."
+  },
+  "ride_pat": {
+   "duration": 2.8,
+   "loop": false,
+   "source": "authored",
+   "note": "Leans down and strokes the side of the dragon's neck, right hand."
+  },
+  "mount": {
+   "duration": 1.7,
+   "loop": false,
+   "source": "authored",
+   "travel": [
+    -0.8,
+    -0.04
+   ],
+   "note": "Root = seat. Starts hanging from the saddle horns on the dragon's left (pelvis 0.80 m left, 0.42 m below the seat), ends in ride_idle."
+  },
+  "ride_leap": {
+   "duration": 0.933,
+   "loop": false,
+   "source": "authored",
+   "travel": [
+    -0.65,
+    0.08
+   ],
+   "hits": [
+    0.4
+   ],
+   "note": "Stands up on the saddle and leaps off to the right. Root = seat. Feet leave at the hit time; ends in the shape of freefall with the pelvis 0.65 m right, 1.3 m above the seat."
+  },
+  "freefall_dive": {
+   "duration": 0.8,
+   "loop": true,
+   "source": "authored",
+   "note": "Head-down dive, arms swept back. Pelvis 0.95 m above root."
+  },
+  "talk_point": {
+   "duration": 3.0,
+   "loop": false,
+   "source": "authored",
+   "note": "Points at the horizon to the right, then looks back at you."
+  },
+  "talk_shrug": {
+   "duration": 2.2,
+   "loop": false,
+   "source": "authored",
+   "note": "Both palms up, head on one side."
+  },
+  "talk_heart": {
+   "duration": 3.0,
+   "loop": false,
+   "source": "authored",
+   "note": "Hand to the breast and a small bow of the head; thanks, grief or an oath."
+  },
+  "talk_open": {
+   "duration": 2.6,
+   "loop": false,
+   "source": "authored",
+   "note": "Explaining something with both hands."
+  },
+  "pet_dragon": {
+   "duration": 3.6,
+   "loop": true,
+   "source": "authored",
+   "note": "Stands stroking a muzzle about 1.4 m up and 0.6 m in front, right hand."
+  },
+  "kneel_bell_pull": {
+   "duration": 2.6,
+   "loop": true,
+   "source": "authored",
+   "hits": [
+    1.04
+   ],
+   "note": "On one knee, hauling a rope that hangs 0.30 m in front of the pelvis (x = pelvis x). Bell stroke at hit time."
+  },
+  "lantern_sign": {
+   "duration": 6.4,
+   "loop": true,
+   "source": "authored",
+   "note": "Slow lantern signals with the right hand (grip_r holds the lantern)."
+  },
+  "freefall": {
+   "duration": 1.6,
+   "loop": true,
+   "source": "authored",
+   "note": "Belly-down skydive, 1.6 s loop. Pelvis 0.95 m above root."
+  },
+  "reach_up": {
+   "duration": 2.0,
+   "loop": true,
+   "source": "authored",
+   "note": "Hanging by both hands from something 2.0 m above root (a claw)."
+  },
+  "wave": {
+   "duration": 2.6,
+   "loop": false,
+   "source": "authored",
+   "note": "Friendly wave, right hand."
+  }
+ },
+ "animFile": {
+  "file": "anims.glb",
+  "bytes": 2042928,
+  "fps": 30
+ },
+ "props": {
+  "sword": {
+   "file": "sword.glb",
+   "bytes": 52760
+  },
+  "scabbard": {
+   "file": "scabbard.glb",
+   "bytes": 66324
+  },
+  "kite_shield": {
+   "file": "kite_shield.glb",
+   "bytes": 92748
+  },
+  "sword_fine": {
+   "file": "sword_fine.glb",
+   "bytes": 59184
+  },
+  "scabbard_fine": {
+   "file": "scabbard_fine.glb",
+   "bytes": 69612
+  },
+  "kite_shield_fine": {
+   "file": "kite_shield_fine.glb",
+   "bytes": 81836
+  }
+ }
+}
