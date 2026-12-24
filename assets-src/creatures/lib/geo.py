@@ -103,7 +103,8 @@ def cards(rng, v, f, dens, S, flow, n, length, width, tiles, lift=.35, droop=.0,
     # stratified so tufts do not clump
     cs = np.cumsum(d)/d.sum(); m = n*6; pf = np.searchsorted(cs, (np.arange(m)+rng.random(m))/m); pf = np.minimum(pf, len(f)-1); u = rng.random((m, 2)); q = u.sum(1) > 1; u[q] = 1-u[q]; P = a[pf]+(b-a)[pf]*u[:, :1]+(c-a)[pf]*u[:, 1:]
     if both: P[:, 0] *= rng.choice([-1, 1], m)
-    keep = [int(rng.integers(m))]; dist = np.linalg.norm(P-P[keep[0]], axis=1); w0 = d[pf]/np.maximum(ar[pf], 1e-12); w0 = w0/w0.max()
+    w0 = d[pf]/np.maximum(ar[pf], 1e-12); w0 = w0/w0.max(); w0 = np.where(w0 < .15, 0, w0)   # no strays far from where the hair belongs
+    keep = [int(np.argmax(w0*rng.random(m)))]; dist = np.linalg.norm(P-P[keep[0]], axis=1)
     while len(keep) < n: i = int(np.argmax(dist*w0**.5)); keep.append(i); dist = np.minimum(dist, np.linalg.norm(P-P[i], axis=1))
     P = P[keep]; sg = np.sign(P[:, 0]+1e-9)[:, None]*A(1, 0, 0)+A(0, 1, 1); Pm = P*sg; Nn = sdf.grad(S, Pm, .008); Fl = nz(flow(Pm, Nn)); Nn = Nn*sg; Fl = Fl*sg; V = []; F = []; NN = []; X = []; o = 0; L = length(Pm) if callable(length) else np.full(n, length); Wd = width(Pm) if callable(width) else np.full(n, width); RI = []
     for i in range(n):

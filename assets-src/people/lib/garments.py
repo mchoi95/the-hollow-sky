@@ -175,7 +175,7 @@ class Wardrobe:
         if closed: P = np.concatenate([P.reshape(K, m, 3), P.reshape(K, m, 3)[:, :1]], 1).reshape(-1, 3); L2 = np.r_[L, L[-1] + np.linalg.norm(C[0] - C[-1])]; m += 1; g = np.arange(K * m).reshape(K, m); UV = np.stack([np.repeat(vv, m), np.tile(L2, K)], 1)
         a, b, c, d_ = g[:-1, :-1].ravel(), g[:-1, 1:].ravel(), g[1:, :-1].ravel(), g[1:, 1:].ravel(); T = np.concatenate([np.stack([a, b, c], 1), np.stack([b, d_, c], 1)]); Nn = vn(P, T); ref = np.tile(np.r_[nr, nr[:1]] if closed else nr, (K, 1))
         if (Nn * ref).sum() < 0: T = T[:, ::-1]
-        W = s.near_weights(P) if W is None else (np.repeat(W, len(P), 0) if len(W) == 1 else W)
+        W = s.near_weights(P) if W is None else W if callable(W) else (np.repeat(W, len(P), 0) if len(W) == 1 else W)
         p = Piece(name, P, T, W(P) if callable(W) else W, mat, None, None, None, 0, prio, uv=UV, edges=False); p.C = C; p.Nr = nr; s.pieces.append(p); s.col.add(P, T, np.zeros(len(P))); return p
 
     def near_weights(s, P, k=6, src=None):

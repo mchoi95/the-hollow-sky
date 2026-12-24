@@ -68,7 +68,7 @@ through the front door; the player stands at `ring_spot`. `bell_big` is the plai
 | `ash_rubble_a` | ashgrave.glb | 7.6 x 5.7, 1.3 | 1054 / 92 | - | - |  |
 | `ash_rubble_b` | ashgrave.glb | 4.2 x 3.5, 1.3 | 774 / 80 | - | - |  |
 | `ash_heap` | ashgrave.glb | 5.9 x 5.3, 0.7 | 574 / 56 | - | ember 1 |  |
-| `bell_grandmother` | bells.glb | 5.4 x 3.6, 1.8 | 3309 / 676 | - | clapper 1 | 3 m bell with headstock, straps and rope wheel; origin on the axle, swing about x |
+| `bell_grandmother` | bells.glb | 5.4 x 3.6, 1.8 | 3311 / 676 | - | clapper 1 | 3 m bell with headstock, straps and rope wheel; origin on the axle, swing about x |
 | `bell_grandmother_clapper` | bells.glb | 0.6 x 0.6, 0.0 | 169 / 87 | - | - | hang at bell_grandmother anchor clapper |
 | `bell_big` | bells.glb | 2.8 x 2.7, -0.4 | 2026 / 510 | - | clapper 1 | plain great bell for the other six; origin at the hanging point |
 | `bell_big_clapper` | bells.glb | 0.5 x 0.5, 0.0 | 169 / 87 | - | - | hang at bell_big anchor clapper |
@@ -102,7 +102,7 @@ through the front door; the player stands at `ring_spot`. `bell_big` is the plai
 | `brazier` | props.glb | 0.6 x 0.6, 1.0 | 307 / 117 | - | fire 1, light 1 |  |
 | `torch_wall` | props.glb | 0.1 x 0.3, 0.4 | 201 / 54 | - | fire 1, light 1 |  |
 | `cart_sacks` | props.glb | 1.9 x 4.1, 1.6 | 1969 / 672 | - | hitch 1 |  |
-| `cart_hay` | props.glb | 1.9 x 4.1, 1.8 | 1725 / 438 | - | hitch 1 |  |
+| `cart_hay` | props.glb | 1.9 x 4.1, 1.8 | 1729 / 438 | - | hitch 1 |  |
 | `haystack` | props.glb | 3.5 x 3.6, 3.8 | 495 / 96 | - | - |  |
 | `hay_heap` | props.glb | 2.4 x 2.1, 1.6 | 261 / 40 | - | - |  |
 | `woodpile` | props.glb | 1.8 x 1.1, 1.0 | 1074 / 36 | - | - |  |
@@ -120,8 +120,8 @@ through the front door; the player stands at `ring_spot`. `bell_big` is the plai
 | `saddle_rack` | props.glb | 1.1 x 0.8, 1.4 | 481 / 84 | - | - |  |
 | `trough` | props.glb | 1.7 x 0.6, 0.5 | 166 / 12 | - | water 1 |  |
 | `signpost` | props.glb | 1.7 x 1.5, 2.8 | 534 / 116 | - | - |  |
-| `rowboat_a` | props.glb | 1.5 x 5.5, 1.4 | 2218 / 251 | - | seat 1, mooring 1 | origin at keel; floats with waterline at y=0.22 |
-| `rowboat_b` | props.glb | 1.7 x 6.5, 1.4 | 2139 / 250 | - | seat 1, mooring 1 | origin at keel; waterline y=0.24 |
+| `rowboat_a` | props.glb | 1.5 x 5.5, 1.4 | 2218 / 253 | - | seat 1, mooring 1 | origin at keel; floats with waterline at y=0.22 |
+| `rowboat_b` | props.glb | 1.7 x 6.5, 1.4 | 2139 / 253 | - | seat 1, mooring 1 | origin at keel; waterline y=0.24 |
 | `cobble_apron` | props.glb | 8.0 x 8.0, 0.1 | 288 / 32 | - | - | 8 m paving patch |
 | `sker_house_a` | skerrow.glb | 14.6 x 8.6, 6.0 | 6357 / 932 | (-2.2, 0, 2.9) | window 2, byre_door 1, smoke 1, light 1 | long hall with byre; back eave comes down to the hill, sink the back 0.5 m into a slope if you can |
 | `sker_house_a_burnt` | skerrow.glb | 14.4 x 8.2, 5.3 | 5885 / 503 | - | ember 1 | long hall with byre; back eave comes down to the hill, sink the back 0.5 m into a slope if you can |
@@ -138,30 +138,30 @@ through the front door; the player stands at `ring_spot`. `bell_big` is the plai
 | `regret_row` | skerrow.glb | 7.4 x 1.8, 0.8 | 2274 / 16 | - | lay_stone 1 | 7 m long low bank of laid stones |
 | `hoarback_shelter` | skerrow.glb | 8.9 x 5.8, 3.7 | 2867 / 373 | - | beast 1, hay 1 | open to +z, room for two beasts |
 | `felt_tent` | skerrow.glb | 5.3 x 5.0, 3.5 | 1376 / 262 | (0, 0, 2.9) | smoke 1 |  |
-| `tolven_house_a` | tolven_houses.glb | 7.6 x 10.4, 11.1 | 8143 / 1146 | (-1.4, 0, 4.7) | window 10, smoke 1, light 1 | two storeys and attic, gable to the street, jettied |
-| `tolven_house_a_burnt` | tolven_houses.glb | 7.0 x 11.0, 9.7 | 5206 / 1112 | - | ember 1, smoke 1 | two storeys and attic, gable to the street, jettied |
-| `tolven_house_b` | tolven_houses.glb | 6.4 x 10.2, 13.2 | 8263 / 1165 | (1.4, 0, 4.1) | window 8, smoke 1 | three narrow storeys, shop counter, hoist |
-| `tolven_house_b_burnt` | tolven_houses.glb | 5.7 x 8.3, 9.5 | 4412 / 928 | - | ember 1, smoke 1 | three narrow storeys, shop counter, hoist |
-| `tolven_house_c` | tolven_houses.glb | 10.4 x 7.4, 7.5 | 5993 / 863 | (-0.6, 0, 3.5) | window 7, smoke 1 | long cottage, dormer, gable chimney |
+| `tolven_house_a` | tolven_houses.glb | 7.6 x 10.4, 11.1 | 8147 / 1148 | (-1.4, 0, 4.7) | window 10, smoke 1, light 1 | two storeys and attic, gable to the street, jettied |
+| `tolven_house_a_burnt` | tolven_houses.glb | 7.0 x 11.0, 9.7 | 5209 / 1112 | - | ember 1, smoke 1 | two storeys and attic, gable to the street, jettied |
+| `tolven_house_b` | tolven_houses.glb | 6.4 x 10.2, 13.2 | 8269 / 1176 | (1.4, 0, 4.1) | window 8, smoke 1 | three narrow storeys, shop counter, hoist |
+| `tolven_house_b_burnt` | tolven_houses.glb | 5.7 x 8.3, 9.5 | 4416 / 928 | - | ember 1, smoke 1 | three narrow storeys, shop counter, hoist |
+| `tolven_house_c` | tolven_houses.glb | 10.4 x 7.4, 7.5 | 6008 / 863 | (-0.6, 0, 3.5) | window 7, smoke 1 | long cottage, dormer, gable chimney |
 | `tolven_house_c_burnt` | tolven_houses.glb | 10.3 x 6.5, 7.4 | 3290 / 688 | - | ember 1, smoke 1 | long cottage, dormer, gable chimney |
-| `tolven_house_d` | tolven_houses.glb | 8.2 x 9.0, 10.3 | 8280 / 1138 | (1.7, 0, 3.6) (-1.9, 2.9, 3.9) | window 8, smoke 1 | weaver house with outside stair and gallery |
-| `tolven_house_d_burnt` | tolven_houses.glb | 7.6 x 8.3, 9.0 | 3942 / 1023 | - | ember 1, smoke 1 | weaver house with outside stair and gallery |
+| `tolven_house_d` | tolven_houses.glb | 8.2 x 9.0, 10.3 | 8288 / 1142 | (1.7, 0, 3.6) (-1.9, 2.9, 3.9) | window 8, smoke 1 | weaver house with outside stair and gallery |
+| `tolven_house_d_burnt` | tolven_houses.glb | 7.6 x 8.3, 9.0 | 3950 / 1023 | - | ember 1, smoke 1 | weaver house with outside stair and gallery |
 | `quay_straight` | tolven_quay.glb | 8.0 x 4.5, 2.0 | 2185 / 182 | - | mooring 1 | 8 m along x; y=0 water surface; deck +1.30; water at +z; foot at -3 m |
-| `quay_steps` | tolven_quay.glb | 8.4 x 4.5, 2.0 | 1048 / 261 | - | mooring 1 | 8 m along x with a stair to the water |
-| `pier` | tolven_quay.glb | 2.9 x 10.0, 2.7 | 1130 / 263 | - | mooring 1, light 1 | 10 m timber pier along +z from the quay edge; y=0 water; deck +0.98 |
+| `quay_steps` | tolven_quay.glb | 8.4 x 4.5, 2.0 | 1050 / 261 | - | mooring 1 | 8 m along x with a stair to the water |
+| `pier` | tolven_quay.glb | 2.9 x 10.0, 2.7 | 1131 / 273 | - | mooring 1, light 1 | 10 m timber pier along +z from the quay edge; y=0 water; deck +0.98 |
 | `quay_crane` | tolven_quay.glb | 1.5 x 5.0, 5.3 | 1141 / 154 | - | hook 1 | stands on the deck |
-| `boat_shed` | tolven_quay.glb | 6.5 x 12.4, 5.6 | 4053 / 445 | (0, 0.1, -4.6) | light 1, boat 1 | open towards +z, slip runs down to the water |
-| `grandmother_tower` | tolven_tower.glb | 10.2 x 11.0, 38.5 | 25369 / 3354 | (0, 0, 5.2) | relief 4, bell_pivot 1, rope_top 1, ring_spot 1, light 3, torch 2 | bell, clapper and rope are separate nodes: put them at anchors bell_pivot and rope_top. Belfry is open: safe to fly past, not through |
+| `boat_shed` | tolven_quay.glb | 6.5 x 12.4, 5.6 | 4058 / 445 | (0, 0.1, -4.6) | light 1, boat 1 | open towards +z, slip runs down to the water |
+| `grandmother_tower` | tolven_tower.glb | 10.2 x 11.0, 38.5 | 25383 / 3367 | (0, 0, 5.2) | relief 4, bell_pivot 1, rope_top 1, ring_spot 1, light 3, torch 2 | bell, clapper and rope are separate nodes: put them at anchors bell_pivot and rope_top. Belfry is open: safe to fly past, not through |
 | `stall_a` | tolven_town.glb | 3.4 x 2.5, 2.4 | 3498 / 423 | - | light 1, stand 1 |  |
 | `stall_b` | tolven_town.glb | 3.4 x 2.5, 2.4 | 900 / 330 | - | light 1, stand 1 |  |
 | `well` | tolven_town.glb | 2.9 x 2.4, 3.7 | 2028 / 218 | - | - |  |
-| `shrine_bells` | tolven_town.glb | 2.9 x 2.7, 4.3 | 3655 / 1188 | - | light 1, candle 2, ring 1 | seven small bells on a hoop |
+| `shrine_bells` | tolven_town.glb | 2.9 x 2.7, 4.3 | 3659 / 1195 | - | light 1, candle 2, ring 1 | seven small bells on a hoop |
 | `casting_pit` | tolven_town.glb | 11.3 x 6.3, 5.2 | 3837 / 1229 | - | forge_fire 1, smoke 1, light 1, pit 1 | pit floor at -1.65 m: cut the terrain or place on a mound |
-| `forge` | tolven_town.glb | 9.2 x 7.5, 7.9 | 5764 / 732 | - | window 1, smoke 1, forge_fire 1, light 1, anvil 1, spark 1 | open front, walk in |
-| `inn` | tolven_town.glb | 17.6 x 11.3, 12.7 | 16375 / 2535 | (0.5, 0, 4.6) | window 21, smoke 2, light 2 | long hall / inn 16 m |
-| `wall_straight` | tolven_town.glb | 12.1 x 3.2, 6.1 | 1538 / 337 | - | light 1 | 12 m, tiles end to end along x; outside is +z |
-| `wall_tower` | tolven_town.glb | 8.5 x 8.3, 16.1 | 3784 / 891 | (0, 0, -3.9) | light 1, flag 1 | 8.4 m drum with boarded gallery |
-| `gatehouse` | tolven_town.glb | 11.9 x 8.6, 11.7 | 12586 / 1442 | (0, 0, 3.2) | window 2, light 2, banner 2 | passage 3.5 m wide along z |
+| `forge` | tolven_town.glb | 9.2 x 7.5, 7.9 | 5766 / 733 | - | window 1, smoke 1, forge_fire 1, light 1, anvil 1, spark 1 | open front, walk in |
+| `inn` | tolven_town.glb | 17.6 x 11.3, 12.7 | 16425 / 2539 | (0.5, 0, 4.6) | window 21, smoke 2, light 2 | long hall / inn 16 m |
+| `wall_straight` | tolven_town.glb | 12.1 x 3.2, 6.1 | 1548 / 337 | - | light 1 | 12 m, tiles end to end along x; outside is +z |
+| `wall_tower` | tolven_town.glb | 8.5 x 8.3, 16.1 | 3795 / 900 | (0, 0, -3.9) | light 1, flag 1 | 8.4 m drum with boarded gallery |
+| `gatehouse` | tolven_town.glb | 11.9 x 8.6, 11.7 | 12594 / 1442 | (0, 0, 3.2) | window 2, light 2, banner 2 | passage 3.5 m wide along z |
 <!-- table:end -->
 
 ## Pipeline

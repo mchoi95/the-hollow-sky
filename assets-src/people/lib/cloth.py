@@ -89,7 +89,7 @@ def depenetrate(P, T, col, m=.004, it=8, fix=None):
     for _ in range(it):
         mv = np.zeros_like(P); c = np.zeros(len(P))
         for idx in (np.arange(len(P))[:, None], E, T):
-            q = P[idx].mean(1); d, i = col.kd.query(q, distance_upper_bound=.05); ok = np.isfinite(d); i = np.where(ok, i, 0); n = col.N[i]; dd = ((q - col.P[i]) * n).sum(1); p = np.where(ok & (dd < m) & (dd > -.045), m - dd, 0)[:, None] * n; h = p.any(1)
+            q = P[idx].mean(1); d, i = col.kd.query(q, distance_upper_bound=.05); ok = np.isfinite(d); i = np.where(ok, i, 0); n = col.N[i]; dd = ((q - col.P[i]) * n).sum(1); g = m[idx].mean(1) if np.ndim(m) else m; p = np.where(ok & (dd < g) & (dd > -.045), g - dd, 0)[:, None] * n; h = p.any(1)
             for k in range(idx.shape[1]): np.add.at(mv, idx[h, k], p[h]); np.add.at(c, idx[h, k], 1)
         if fix is not None: mv[fix] = 0
         if not c.any(): break

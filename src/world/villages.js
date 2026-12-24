@@ -3,14 +3,16 @@ import { K } from '../gfx/parts.js'; import { clamp, damp, smooth, pick } from '
 const R = Math.random, WARM = [1, 0.52, 0.2], FIRE = [1, 0.42, 0.12];
 /** Places where people live: lamps that are lit and blown out, chimneys, roofs that catch, and what is rebuilt. */
 export class Villages {
-  constructor(g) { this.g = g; g.villages = this; this.towns = {}; this.fires = []; g.fireOn = (e, p, k) => this.scorch(e, p, k); g.placeMood = () => { const t = this.inside(g.focus || g.dragon.pos, 1.15); return t ? (t.name === 'lowlantern' ? 'lowlantern' : t.name === 'ashgrave' ? null : 'village') : null; }; this.acc = 0; }
+  constructor(g) { this.g = g; g.villages = this; this.towns = {}; this.lone = {}; this.keep = {}; this.fires = []; this.up = new Set(); g.fireOn = (e, p, k) => this.scorch(e, p, k); g.placeMood = () => { const t = this.inside(g.focus || g.dragon.pos, 1.15); return t ? (t.name === 'lowlantern' ? 'lowlantern' : t.name === 'ashgrave' ? null : 'village') : null; }; this.acc = 0; }
   build(plans) {
     const g = this.g, P = g.places; for (const name in plans) {
-      const p = plans[name], t = (this.towns[name] = { name, title: p.title, plan: p, x: p.cx, z: p.cz, y: p.y ?? g.terr.heightAt(p.cx, p.cz), r: p.radius, items: [], houses: [], lamps: [], alarm: 0, hope: 0, dark: 0, landing: p.landing }); const N = (t.nodes = {}); for (const n of p.nodes) N[n.id] = { ...n, y: 0, to: [] }; for (const [a, b] of p.edges) if (N[a] && N[b]) { N[a].to.push(N[b]); N[b].to.push(N[a]); }
+      const p = plans[name], t = ((p.wild ? this.lone : this.towns)[name] = { name, title: p.title, plan: p, x: p.cx, z: p.cz, y: p.y ?? g.terr.heightAt(p.cx, p.cz), r: p.radius, items: [], houses: [], lamps: [], alarm: 0, hope: 0, dark: 0, landing: p.landing }); const N = (t.nodes = {}); for (const n of p.nodes) N[n.id] = { ...n, y: 0, to: [] }; for (const [a, b] of p.edges) if (N[a] && N[b]) { N[a].to.push(N[b]); N[b].to.push(N[a]); }
       for (const [n, x, z, yaw, o] of p.items) { const e = P.put(n, x, z, yaw, o); if (!e) continue; e.town = t; t.items.push(e); if (e.house || e.inn || e.forge) { t.houses.push(e); e.home = 1; e.seen = 0; } this.dress(t, e); }
-      for (const k in N) N[k].y = this.ground(N[k].x, N[k].z);
+      for (const k in N) N[k].y = this.ground(N[k].x, N[k].z, p.deck ? p.deck + 0.4 : undefined); if (this.keep[name]) { this.restore({ [name]: this.keep[name] }); delete this.keep[name]; } this.up.add(name); for (const f of this.ears ?? []) f(name, t);
     }
   }
+  /** call back for every town there is, and every one that arrives later */
+  onTown(f) { (this.ears ??= []).push(f); for (const n of this.up) f(n, this.towns[n] || this.lone[n]); }
   ground(x, z, y) { const h = this.g.terr.heightAt(x, z); return Math.max(h, this.g.places.floorAt(x, z, y ?? h + 1.6, 0.5)); }
   dress(t, e) {
     const g = this.g, P = g.places; for (const a of e.k.o.anchors) { const w = P.world(e, a.p, new T.Vector3());
@@ -40,6 +42,6 @@ export class Villages {
       if (!t.raid && t.dark > 0 && R() < 0.25) { const l = pick(t.lamps.filter((l) => l.snuffed && !l.e.gone)); if (l) this.relight(l); } }
   }
   // ------------------------------------------------------------ remembering
-  save() { const o = {}; for (const n in this.towns) { const t = this.towns[n]; o[n] = { h: +t.hope.toFixed(2), b: t.houses.map((e, i) => (e.gone ? [i, e.since] : 0)).filter(Boolean) }; } return o; }
-  restore(o) { for (const n in o || {}) { const t = this.towns[n]; if (!t) continue; t.hope = o[n].h || 0; for (const [i, d] of o[n].b || []) { const e = t.houses[i]; if (!e) continue; e.gone = e.name; this.g.places.become(e, e.name + '_burnt'); e.since = d; for (const l of e.lamps || []) l.on = false; if (e.plume) e.plume.on = false; } } }
+  save() { const o = { ...this.keep }; for (const n in this.towns) { const t = this.towns[n]; o[n] = { h: +t.hope.toFixed(2), b: t.houses.map((e, i) => (e.gone ? [i, e.since] : 0)).filter(Boolean) }; } return o; }
+  restore(o) { for (const n in o || {}) { const t = this.towns[n]; if (!t) { this.keep[n] = o[n]; continue; } t.hope = o[n].h || 0; for (const [i, d] of o[n].b || []) { const e = t.houses[i]; if (!e) continue; e.gone = e.name; this.g.places.become(e, e.name + '_burnt'); e.since = d; for (const l of e.lamps || []) l.on = false; if (e.plume) e.plume.on = false; } } }
 }

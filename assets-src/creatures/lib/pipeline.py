@@ -118,7 +118,7 @@ def lods(c):
         q = np.abs(p['v'])*[1, 0, 0]+p['v']*[0, 1, 1]
         if p['kind'] in (FUR, LID): p['ao'] = bake.ao_points(c.SC, q, p['n']*np.where(p['v'][:, :1] < 0, [-1, 1, 1], [1, 1, 1]), sc)
         elif p['kind'] == EYE: p['ao'] = np.clip(1.0-.55*np.clip(p['x'][:, 1]*1.0-.15, 0, 1)-.25*(np.hypot(p['x'][:, 0], p['x'][:, 1]) > .85), .3, 1)
-        elif p['kind'] == CARD: sg = np.where(p['v'][:, :1] < 0, [-1, 1, 1], [1, 1, 1]); a_ = lambda o_: bake.ao_points(c.SC, np.abs(p['root'])*[1, 0, 0]+p['root']*[0, 1, 1]+o_*sg*p['n'], sg*p['n'], sc); p['ao'] = np.clip(np.maximum(a_(.02), bake.ao_points(c.SC, q, sg*p['n'], sc))*(.66+.34*p['x'][:, 2]), .3, 1)
+        elif p['kind'] == CARD: sg = np.where(p['v'][:, :1] < 0, [-1, 1, 1], [1, 1, 1]); a_ = lambda o_: bake.ao_points(c.SC, np.abs(p['root'])*[1, 0, 0]+p['root']*[0, 1, 1]+o_*sg*p['n'], sg*p['n'], sc); p['ao'] = np.clip(np.maximum(a_(.02), bake.ao_points(c.SC, q, sg*p['n'], sc))*(.66+.34*p['x'][:, 2]), .40, 1)
         elif 'ao' not in p: p['ao'] = np.clip(np.r_[bake.ao_points(c.SC, q+p['n']*.004, p['n'], sc*.6)], .35, 1)
     out = []; T = m.TRIS; full = [mirror(p, sw) for p in c.parts]; ncard0 = sum(len(p['f']) for p in c.parts if p['kind'] == CARD)
     def merge(ps):

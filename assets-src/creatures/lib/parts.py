@@ -38,7 +38,8 @@ def cardat(c, P, D, S, L, W, tiles, bone, seg=2, droop=.4, N=(0, 1, 0)):
         q = np.array(P[i], float); d = geo.nz(np.array(D[i], float)); s = geo.nz(np.array(S[i], float)); l = L*r.uniform(.7, 1.25); w = W*r.uniform(.8, 1.2); tl = int(r.choice(tiles))
         for k in range(seg+1):
             t = k/seg; V += [q-s*w*.5, q+s*w*.5]; X += [(tl, 0, t, 0), (tl, 1, t, 0)]; NN += [n, n]; RI += [P[i]]*2; d = geo.nz(d+np.array([0, -1., 0])*droop/seg); q = q+d*l/seg
-        for k in range(seg): g = o+k*2; F += [(g, g+1, g+2), (g+1, g+3, g+2)]
+        sw = np.cross(V[o+1]-V[o], V[o+2]-V[o])@n < 0
+        for k in range(seg): g = o+k*2; tr = [(g, g+1, g+2), (g+1, g+3, g+2)]; F += [a[::-1] for a in tr] if sw else tr
         o += (seg+1)*2
     add(c, CARD, np.array(V), np.array(F), np.array(X, float), np.array(NN), one(c, len(V), bone) if isinstance(bone, str) else bone, mirror=False, lod=2); c.parts[-1]['seg'] = seg; c.parts[-1]['root'] = np.array(RI)
 def breath(p, w, a=.022):

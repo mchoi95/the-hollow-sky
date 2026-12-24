@@ -46,7 +46,7 @@ class Dress(Wardrobe):
         return ndi.gaussian_filter(ndi.maximum_filter(Z, (1, 2 * span + 1)), (sm * .6, sm)) * sg
 
     # ------------------------------------------------------------------ hanging cloth from a function
-    def surf(s, name, f, rows, cols, mat, weights, closed=False, charts=None, thick=.005, prio=1.0, wind=None, clear=.004, down=None, wr=.0012, wrf=16., holes=None, F=0., fixrows=0, trimk=.3):
+    def surf(s, name, f, rows, cols, mat, weights, closed=False, charts=None, thick=.005, prio=1.0, wind=None, clear=.004, down=None, wr=.0012, wrf=16., holes=None, F=0., fixrows=0, trimk=.3, ragged=None):
         """f(k, u) -> P with k = 0..1 down the cloth and u = 0..1 across it. Baked from a 4x finer version of itself."""
         R, C = rows, cols; i = np.arange(R * C).reshape(R, C); j = np.concatenate([i, i[:, :1]], 1) if closed else i; a, b, c, d = j[:-1, :-1].ravel(), j[:-1, 1:].ravel(), j[1:, :-1].ravel(), j[1:, 1:].ravel(); T = np.concatenate([np.stack([a, c, d], 1), np.stack([a, d, b], 1)]); nc = j.shape[1] - 1; cc = np.tile(np.arange(nc), R - 1); cc = np.r_[cc, cc]
         k = np.repeat(np.arange(R) / (R - 1), C); u = np.tile(np.arange(C) / (C if closed else C - 1), R); P0 = f(k, u)
@@ -56,9 +56,13 @@ class Dress(Wardrobe):
         if wr: Nh = vn(Ph, Th); Ph = Ph + Nh * ((noise(Ph * [1, .55, 1], wrf, s.seed + len(name), 3) * 1.0) * wr * smooth(0, .06, kh))[:, None]
         lo = lap(Ph, Th, 1, .4)[:len(P0)]; bd = np.unique(boundary(T)); lo[bd] = Ph[bd]
         if clear is not None:
-            col = s.col if F is None else s.col.sub(s.col.F <= F); fx = np.arange(fixrows * C) if fixrows else None; lo = settle(lo, T, col, clear, 5, fx)
+            col = s.col if F is None else s.col.sub(s.col.F <= F); fx = np.arange(fixrows * C) if fixrows else None; lo = settle(lo, T, col, clear(k) if callable(clear) else clear, 5, fx)
         ch = np.zeros(len(T), int) if charts is None else charts(cc, nc)
         if holes is not None: h = holes(P0[T].mean(1), k[T].mean(1), u[T].mean(1)); T = T[~h]; ch = ch[~h]; kph = loop_subdiv(P0, T, [], 2); Th = None or loop_subdiv(P0, T, [], 2)[1]; idx = cKDTree(Ph0).query(kph[0])[1]; Ph, Ph0 = Ph[idx], kph[0]
+        if holes is not None and ragged is not None:  # torn edges follow a ragged line instead of the grid
+            be = boundary(T); E = np.concatenate([be, be[:, ::-1]]); Q = lo.copy()
+            for _ in range(3): a_ = np.zeros_like(Q); c_ = np.zeros(len(Q)); np.add.at(a_, E[:, 0], Q[E[:, 1]]); np.add.at(c_, E[:, 0], 1); q_ = c_ > 0; w_ = (ragged(lo) * q_ * (k > .001) * (k < .999))[:, None] * .5; Q = Q * (1 - w_) + w_ * a_ / np.maximum(c_, 1)[:, None]
+            j_ = noise(lo * 1., 85., 77, 1); dl = Q - lo + (ragged(lo) * (np.bincount(be.ravel(), minlength=len(lo)) > 0) * (k > .001) * (k < .999) * j_ * .006)[:, None] * norm(Q - lo + 1e-9); dh = loop_subdiv(P0, T, [dl], 2)[2][0]; lo = lo + dl; Ph = Ph + dh
         ch = s.clean(ch, T) if len(T) else ch; W = weights(lo); s.col.add(Ph, Th, np.zeros(len(Ph))); p = Piece(name, lo, T, W, mat, ch, (Ph, Th, Ph0), None if wind is None else wind(k), thick, prio, P0, down=down); p.k, p.u = k, u; p.trimw = (k > trimk).astype(float); s.pieces.append(p); return p
 
     # ------------------------------------------------------------------ everyday clothes
@@ -217,6 +221,8 @@ class Dress(Wardrobe):
         def keep(P, I): t = np.where(I['al'] > .3, I['tl'], np.where(I['ar'] > .3, I['tr'], 0)); return (t < reach) & (P[:, 1] > line(P)) & (P[:, 1] < neck) & (I['ll'] < .5) & (I['lr'] < .5)
         def snap(P, I, b):
             P = P.copy(); bb = b[(P[b, 1] < neck - .10) & (np.maximum(I['al'], I['ar'])[b] < .35)]; P[bb, 1] = line(P[bb]) + .004
+            tb = b[(P[b, 1] >= neck - .10) & (np.maximum(I['al'], I['ar'])[b] < .35)]
+            if len(tb) > 8: c0 = P[tb].mean(0); th = np.arctan2(P[tb, 2] - c0[2], P[tb, 0] - c0[0]); o_ = np.argsort(th); q = tb[o_]; r_ = np.hypot(P[q, 2] - c0[2], P[q, 0] - c0[0]); r2 = ndi.gaussian_filter1d(r_, 1.6, mode='wrap'); y2 = ndi.gaussian_filter1d(P[q, 1], 2., mode='wrap'); P[q, 0] = c0[0] + (P[q, 0] - c0[0]) * r2 / r_; P[q, 2] = c0[2] + (P[q, 2] - c0[2]) * r2 / r_; P[q, 1] = y2
             if dag: P[bb, 1] -= dag * (np.sin(np.arctan2(P[bb, 2], P[bb, 0]) * 16) > 0)
             return P
         return s.fitted(name, keep, mat, off=off, ease=(ease, 1.03), sub=sub, sim=dict(g=3., steps=(24, 12, 8), bend=bend), pins=lambda P, d: P[:, 1] > neck - .03, prio=prio, snap=snap)
@@ -224,11 +230,23 @@ class Dress(Wardrobe):
     def cowl(s, mat, r0=.062, r1=.135, y1=None, bag=.05, rows=13, cols=34, name='cowl', folds=3.2, fat=.030, prio=1.1):
         """Hood pushed back / thick scarf: a slumped roll of cloth round the neck."""
         c = s.J['neck_01'] * [0, 1, 1] + [0, .015, .004]; y1 = c[1] - .055 if y1 is None else y1; ph = s.rng.uniform(0, 6.28, 3); sd = int(s.rng.integers(999))
+        # where the neck and the slope of the shoulders really are, all the way round
+        Q = s.col.P - c; m = (np.abs(Q[:, 1]) < .16) & (s.col.F <= .5); Q, Nq = Q[m], s.col.N[m]; qr, qa = np.hypot(Q[:, 0] / 1.02, Q[:, 2] / .98), np.arctan2(Q[:, 2], Q[:, 0]); A_ = np.arange(48) / 48 * 2 * PI; R_ = np.linspace(.05, .23, 19); rn = np.full(48, np.nan); H_ = np.full((48, 19), np.nan)
+        for i, a_ in enumerate(A_):
+            d_ = np.abs((qa - a_ + PI) % (2 * PI) - PI) < .10; g_ = d_ & (Q[:, 1] > .0) & (Q[:, 1] < .045) & (qr < .095) & (np.abs(Nq[:, 1]) < .5)
+            if g_.any(): rn[i] = np.percentile(qr[g_], 90)
+            for j, b_ in enumerate(R_):
+                g_ = d_ & (np.abs(qr - b_) < .013) & (Nq[:, 1] > .25) & (Q[:, 1] < .040)
+                if g_.any(): H_[i, j] = np.percentile(Q[g_, 1], 92)
+        def fill(Z): ix = ndi.distance_transform_edt(np.isnan(Z), return_distances=False, return_indices=True); return Z[tuple(ix)]
+        rn = ndi.gaussian_filter1d(fill(rn), 2., mode='wrap'); H_ = ndi.gaussian_filter(fill(H_), (1.5, 1.), mode=('wrap', 'nearest')); sh = np.maximum(rn + .004 - r0, 0)
         def f(k, u):
+            P = f0(k, u); th = 2 * PI * u; a_ = (th / (2 * PI) * 48) % 48; d_ = np.stack([np.cos(th), 0 * th, np.sin(th)], -1); P = P + d_ * np.interp(a_, np.arange(49), np.r_[sh, sh[:1]])[..., None]; q = P - c; r = np.hypot(q[..., 0] / 1.02, q[..., 2] / .98); h = ndi.map_coordinates(np.concatenate([H_, H_[:1]], 0), [a_, np.clip((r - .05) / .01, 0, 18)], order=1, mode='nearest'); up = smooth(.10, .26, k); lo_ = c[1] + h + .004 + .010 * up * smooth(1.0, .75, k); P[..., 1] = np.where(k > .10, np.maximum(P[..., 1], lo_ * up + P[..., 1] * (1 - up)), P[..., 1]); return P
+        def f0(k, u):
             th = 2 * PI * u; bk = smooth(-.2, -1., np.sin(th)); a = PI * (1.02 - 1.0 * k); rm = (r0 + r1) / 2 + .010 * bk; rr = (r1 - r0) / 2 + bag * .35 * bk; w = noise(np.stack([np.cos(th) * 1.3, k * 2.2, np.sin(th) * 1.3], -1), 1., sd, 2); fo = .010 * np.sin(folds * k * PI + 2.2 * w + ph[0] + th * .5) + .005 * np.sin(3 * th + ph[1] + 3 * k)
             r = rm + (rr + fo) * np.cos(a); r = r - .012 * smooth(.16, 0, k); y = -.045 * smooth(.16, 0, k) + c[1] + (fat + .35 * fo + .012 * bk) * np.sin(a) - (c[1] - y1) * k ** 1.3 - .018 * smooth(.2, 1, np.sin(th)) - bag * .9 * bk * k ** 1.5; return np.stack([r * 1.02 * np.cos(th), y, c[2] + r * .98 * np.sin(th) - .010 * bk * k], -1)
         def wt(P): W = np.zeros((len(P), NJ)); k = smooth(c[1] - .02, c[1] + .035, P[:, 1]); W[:, IDX['neck_01']] = .55 * k; W[:, IDX['spine_03']] = 1 - .55 * k; return W
-        return s.surf(name, f, rows, cols, mat, wt, True, lambda c_, n: (c_ * 2) // n, .004, prio, None, clear=.004, wr=.0025, wrf=22., F=.4)
+        return s.surf(name, f, rows, cols, mat, wt, True, lambda c_, n: (c_ * 2) // n, .004, prio, None, clear=lambda k: .003 + .005 * smooth(.16, .34, k) * smooth(1.02, .80, k), wr=.0025, wrf=22., F=.4)
 
     # ------------------------------------------------------------------ on the head
     def headfield(s, C, extra=None, n=(48, 96)):
@@ -269,9 +287,9 @@ class Dress(Wardrobe):
 
     def hood(s, mat, extra=None, off=.016, face=58., rows=11, cols=25, peak=.03, name='hood', prio=1.15, drop=.20, tatter=0., wide=1.):
         """Hood worn up. face = half-angle of the opening. Bottom edge disappears into the mantle or cowl."""
-        C = s.J['Head'] * [0, 1, 1] + [0, .075, .0]; G = s.headfield(C, extra); sd = int(s.rng.integers(999)); a0 = np.deg2rad(face); ph = s.rng.uniform(0, 6.28, 2); ybase = s.J['neck_01'][1] - .005
+        C = s.J['Head'] * [0, 1, 1] + [0, .075, .0]; G = s.headfield(C, extra); sd = int(s.rng.integers(999)); a0 = np.deg2rad(face); ph = s.rng.uniform(0, 6.28, 2); ybase = s.J['neck_01'][1] - .045
         def f(k, u):
-            v = u * 2 - 1; ph_ = PI / 2 + v * (2.55 + .59 * smooth(.0, .30, k)); al = a0 + (PI * .985 - a0) * k; D = np.stack([np.sin(al) * np.cos(ph_), np.sin(al) * np.sin(ph_), np.cos(al)], -1); r = s.headlook(G, D); dn = smooth(-.15, -.85, D[..., 1]); base_ = np.maximum(np.where(D[..., 1] < -.2, (C[1] - ybase) / np.maximum(-D[..., 1], .2), 0), 0); lim = np.where(D[..., 1] < -.2, base_, 9); r0 = np.minimum(np.maximum(r + off, .118 * wide), 9); r0 = r0 * (1 - dn) + np.maximum(np.minimum(lim, .26), .11) * dn; w = noise(D, 2.6, sd, 2)
+            v = u * 2 - 1; ph_ = PI / 2 + v * (2.55 + .59 * smooth(.0, .30, k)); al = a0 + (PI * .985 - a0) * k; D = np.stack([np.sin(al) * np.cos(ph_), np.sin(al) * np.sin(ph_), np.cos(al)], -1); r = s.headlook(G, D); dn = smooth(-.15, -.85, D[..., 1]); base_ = np.maximum(np.where(D[..., 1] < -.2, (C[1] - ybase) / np.maximum(-D[..., 1], .2), 0), 0); lim = np.where(D[..., 1] < -.2, base_, 9); r0 = np.minimum(np.maximum(r + off, .118 * wide), 9); r0 = r0 * (1 - dn) + np.maximum(np.minimum(lim, .184 + .050 * smooth(-.62, -.92, D[..., 1])), .11) * dn; w = noise(D, 2.6, sd, 2)
             pk = peak * np.exp(-((al - 2.15) / .5) ** 2) * smooth(.0, .8, D[..., 1]); fo = .006 * np.sin(k * 11 + 3.5 * w + ph[0]) * smooth(.5, -.4, D[..., 1]) + .005 * np.sin(k * 6 - 5 * np.abs(v) + ph[1]) + .012 * smooth(.10, .0, k) * smooth(-.4, .5, D[..., 1]); P = C + D * (r0 + pk + fo)[..., None]
             if tatter: P[..., 2] += smooth(.15, 0, k) * tatter * noise(np.stack([v * 6, 0 * v, 0 * v], -1), 1., sd + 2, 2)
             return P
@@ -287,16 +305,18 @@ class Dress(Wardrobe):
 
     def greathelm(s, mat, broken=True, name='helm', prio=1.5):
         """Bucket helm of the lord of Ashgrave; one side of it has been struck away so half a face shows."""
-        C = s.J['Head'] * [0, 1, 1] + [0, .085, .008]; G = s.headfield(C); yb, ye, yt = C[1] - .165, C[1] + .013, C[1] + .125; ys = np.r_[np.linspace(yb, ye - .007, 6), ye + .007, np.linspace(ye + .035, yt, 4), yt + .012, yt + .020, yt + .022]; rr = np.r_[np.linspace(1.10, 1.0, 6), 1., np.linspace(1.0, .93, 4), .72, .38, .01]; sd = int(s.rng.integers(999)); R_ = len(ys)
+        C = s.J['Head'] * [0, 1, 1] + [0, .085, .008]; G = s.headfield(C); ey = s.f.eyes['l'][1]; yb, ye, yt = ey - .150, ey + .003, C[1] + .125; ys = np.r_[np.linspace(yb, ye - .007, 6), ye + .007, np.linspace(ye + .035, yt, 4), yt + .012, yt + .020, yt + .022]; rr = np.r_[np.linspace(1.10, 1.0, 6), 1., np.linspace(1.0, .93, 4), .72, .38, .01]; sd = int(s.rng.integers(999)); R_ = len(ys)
         def f(k, u):
             i = k * (R_ - 1); y = np.interp(i, np.arange(R_), ys); q = np.interp(i, np.arange(R_), rr); th = 2 * PI * u; D = np.stack([np.cos(th), np.sin(th)], -1); keel = .010 * np.exp(-((th - PI / 2) / .22) ** 2); r = 1 / np.sqrt((D[..., 0] / .112) ** 2 + (D[..., 1] / .134) ** 2); r = r * q + keel * q + .0025 * (np.abs(i - 6.5) < .8); P = np.stack([r * D[..., 0], y, C[2] + r * D[..., 1]], -1); dent = noise(P, 17., sd, 2); P = P + np.stack([D[..., 0], 0 * y, D[..., 1]], -1) * (-.007 * smooth(.25, .7, dent))[..., None]
             if broken: e = np.exp(-((th - 2.15) / .75) ** 2) * smooth(yb - .02, yb + .04, y) * smooth(yt, yt - .03, y); j = noise(np.stack([th * 3, y * 26, 0 * y], -1), 1., sd + 4, 1); P[..., 1] += e * j * .012; P[..., :3:2] += (D * (e * .012 * (j + .5))[..., None])
             return P
         def holes(P, k, u):
-            th = 2 * PI * u; slit = (np.abs(P[:, 1] - ye) < .0072) & (np.abs(th - PI / 2) < .82) & (np.abs(th - PI / 2) > .10)
+            th = np.arctan2(P[:, 2] - C[2], P[:, 0]) % (2 * PI); slit = (np.abs(P[:, 1] - ye) < .0072) & (np.abs(th - PI / 2) < .82) & (np.abs(th - PI / 2) > .10)
             if not broken: return slit
-            j = noise(np.stack([th * 2.2, P[:, 1] * 22, 0 * th], -1), 1., sd + 9, 2); b = ((th - 2.20) / .66) ** 2 + ((P[:, 1] - (ye - .038)) / .092) ** 2 + .45 * j < 1.; return slit | (b & (th > PI / 2 + .12))
-        return s.surf(name, f, R_, 34, mat, lambda P: s.head_w(P, s.J['Head'][1] - .10), True, lambda c, n: (c * 2) // n, .005, prio, None, clear=None, wr=.0006, holes=holes, trimk=-1)
+            j = noise(np.stack([th * 2.2, P[:, 1] * 22, 0 * th], -1), 1., sd + 9, 2); b = ((th - 2.22) / .74) ** 2 + ((P[:, 1] - (ye - .022)) / .098) ** 2 + .45 * j < 1.; return slit | (b & (th > PI / 2 + .02))
+        p = s.surf(name, f, R_, 40, mat, lambda P: s.head_w(P, s.J['Head'][1] - .10), True, lambda c, n: (c * 2) // n, .005, prio, None, clear=None, wr=.0006, holes=holes, trimk=-1, ragged=(lambda P: smooth(PI / 2 + .02, PI / 2 + .20, np.arctan2(P[:, 2] - C[2], P[:, 0]) % (2 * PI))) if broken else None); th = np.arctan2(p.P[:, 2] - C[2], p.P[:, 0]) % (2 * PI)
+        if broken: p.trimw = p.trimw * (((th - 2.20) / 1.02) ** 2 + ((p.P[:, 1] - (ye - .022)) / .128) ** 2 > 1)
+        return p
 
     def sleeves(s, mat, t0=1.15, t1=1.93, off=.009, ease=1.03, name='sleeves', pin=9.):
         """Lower sleeves only (for layers whose body is hidden under something else)."""

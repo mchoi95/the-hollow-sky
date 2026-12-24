@@ -170,19 +170,25 @@ def cairn_row(k):
         x=r.uniform(-3.6,3.6); t=np.clip(r.normal(0,.42),-1,1); y=-.1+hh(x)*np.sqrt(max(0,1-(x/3.75)**4))*(1-abs(t)**1.6); s=r.uniform(.16,.42); k.block((x,y+s*.12,zc(x)+t*.72),(s,s*r.uniform(.35,.6),s*r.uniform(.6,.95)),'plaster' if r.uniform()<.09 else 'block',yaw=r.uniform(0,6.3),pitch=r.uniform(-.35,.35)+t*.5,roll=r.uniform(-.3,.3),ch=s*.12 if s>.27 else 0,jit=.025,g=.1,skip='b')
     k.single=False; k.cbox((0,.35,0),(7,.8,1.1)); k.anchor('lay_stone',(0,0,1.3),(0,0,-1))
 def shelter(k):
-    """hoarback shelter: stone back, forked posts, turf lean-to, hay crib; big enough for a horse-sized beast"""
-    W,D=8.0,4.4; fieldwall(k,(W/2,-D/2),(-W/2,-D/2),1.9,th=.95,cap=False); 
-    for s in (-1,1): a,b=(s*W/2,-D/2),(s*W/2,.2); a,b=(b,a) if s>0 else (a,b); fieldwall(k,a,b,1.5 if s>0 else 1.9,h1=1.9 if s>0 else 1.5,th=.8,course=.40,end=((1,0) if s>0 else (0,1)))
-    xs=np.linspace(-W/2+.3,W/2-.3,4); [(k.tube([(x,-.4,D/2-.2),(x+k.r.uniform(-.08,.08),1.4,D/2-.2),(x,2.75,D/2-.2)],[.15,.13,.12],'timber',7,minlod=.05),[k.tube([(x,2.2,D/2-.2),(x+s*.42,2.86,D/2-.2)],[.08,.05],'timber',5) for s in (-1,1)],k.ccyl((x,0,D/2-.2),.15,2.8)) for x in xs]
-    k.beam((-W/2-.2,2.85,D/2-.2),(W/2+.2,2.85,D/2-.2),.22,.24,'timber',minlod=.05); m=9 if not k.lod else 0; [k.beam((x,2.17,-D/2-.4),(x,3.19,D/2+.45),.13,.15,'timber') for x in np.linspace(-W/2,W/2,m)] if m else None
-    n=14 if not k.lod else 5; vs=np.linspace(0,1,6 if not k.lod else 3); X=np.linspace(-W/2-.45,W/2+.45,n); f=lambda x,v:V(x,2.10+1.12*v,-D/2-.75+(D+1.35)*v); P=np.array([[f(x,v)+V(0,.36,0) for x in X] for v in vs]); q=noise3(P.reshape(-1,3),.6,1).reshape(P.shape[:2]); P[...,1]+=q*.09*(k.lod==0); e=np.array([[0,-.10,0]]); P[:,0]-=[0,.12,0];P[:,-1]-=[0,.12,0]
-    G=np.clip(.10+noise3(P.reshape(-1,3),.3,2).reshape(P.shape[:2])*.5,0,1); k.grid('turf',P,np.stack([P[...,0]/2.2,P[...,2]/2.2],-1),flip=np.cross(P[0,1]-P[0,0],P[1,0]-P[0,0])[1]<0,g=G,aoff=.2); B=np.array([[f(x,v)+V(0,.10,0) for x in X] for v in vs]); k.quad('planks',[B[0,0],B[0,-1],B[-1,-1],B[-1,0]],n=(0,-1,.2),rotuv=False,g=.1)
-    for row,rb,nn in ((P[-1],B[-1],V(0,0,1)),(P[0],B[0],V(0,0,-1))): [k.quad('turf',[rb[i],rb[i+1],row[i+1],row[i]] if nn[2]>0 else [rb[i+1],rb[i],row[i],row[i+1]],n=nn,g=.3,aoff=.1) for i in range(n-1)]
-    for j,nn in ((0,V(-1,0,0)),(-1,V(1,0,0))): [k.quad('turf',[B[i,j],B[i+1,j],P[i+1,j],P[i,j]] if nn[0]<0 else [B[i+1,j],B[i,j],P[i,j],P[i+1,j]],n=nn,g=.3,aoff=.1) for i in range(len(vs)-1)]
-    [k.beam(P[-1,i]+V(0,.02,-.06),P[-1,min(n-1,i+4)]+V(0,.04,-.06),.10,.10,'timber') for i in range(0,n-1,4)]
-    # crib of hay, trough, rubbing post
-    k.push((-1.6,0,-D/2+1.1)); [k.beam((-1.2+i*.4,.35,-.35),(-1.2+i*.4,1.35,.25),.05,.05,'timber',minlod=.2) for i in range(7)]; [k.beam((-1.3,y,z),(1.3,y,z),.08,.08,'timber',minlod=.05) for y,z in ((.35,-.35),(1.35,.25))]; [k.beam((x,-.2,.2),(x,1.4,.2),.1,.1,'timber',minlod=.05) for x in (-1.25,1.25)]; k.grid('thatch',[[(x,.45+.75*v+.06*np.sin(x*5+v*3),-.42+.35*v+.10*np.sin(x*4)) for x in np.linspace(-1.15,1.15,7)] for v in (0,.5,1,1.25)],[[(x,v) for x in np.linspace(-1,1,7)] for v in (0,.5,1,1.25)],g=.1,two=True); k.pop()
-    k.push((2.3,0,-D/2+1.0)); k.block((0,.3,0),(1.9,.5,.6),'block',ch=.05,g=.3,skip='t'); k.quad('ice',[(-.8,.5,.2),(.8,.5,.2),(.8,.5,-.2),(-.8,.5,-.2)],n=(0,1,0),ao=.25); [k.block((x*s if x else 0,.52,z*s),(a,.12,b),'block',ch=.03,g=.3) for s in (-1,1) for x,z,a,b in ((0,.25,1.9,.12),(.88,0,.14,.4))]; k.pop(); k.cbox((0,.95,-D/2),(W,1.9,.95)); [k.cbox((s*W/2,.8,-D/4+.1),(.8,1.7,D/2+.2)) for s in (-1,1)]; k.anchor('beast',(0,0,.3),(0,0,1)); k.anchor('hay',(-1.6,1,-1.1),(0,0,1))
+    """hoarback shelter: the beasts stand 5 m tall, so this is the biggest roof in Skerrow. Stone back, whole trunks, turf lean-to, hay crib"""
+    W,D=13.0,8.6; HB,HF=4.3,6.5; zb,zf=-D/2,D/2; fieldwall(k,(W/2,zb),(-W/2,zb),2.7,th=1.2,cap=False,cell=1.3)
+    for s in (-1,1): a,b=(s*W/2,zb),(s*W/2,-.4); a,b=(b,a) if s>0 else (a,b); fieldwall(k,a,b,1.6 if s>0 else 2.7,h1=2.7 if s>0 else 1.6,th=1.0,end=((1,0) if s>0 else (0,1)),cell=1.3)
+    xs=np.linspace(-W/2+.4,W/2-.4,4); zp=zf-.6; yp=HB+(HF-HB)*(zp-zb)/D-.25
+    for x in xs:
+        k.tube([(x,-.6,zp),(x+k.r.uniform(-.12,.12),yp*.5,zp+k.r.uniform(-.08,.08)),(x,yp-.12,zp)],[.27,.23,.20],'timber',8,minlod=.05); [k.tube([(x,yp-1.5,zp),(x+s*1.0,yp-.05,zp)],[.13,.09],'timber',6,minlod=.05) for s in (-1,1)]; k.ccyl((x,0,zp),.28,yp)
+        k.tube([(x,2.4,zb+.1),(x,HB-.3,zb+.1)],.17,'timber',7,minlod=.05)
+    k.tube([(-W/2-.4,yp,zp),(0,yp+.04,zp),(W/2+.4,yp,zp)],[.20,.22,.18],'timber',8,minlod=.05); k.tube([(-W/2-.4,HB-.28,zb+.1),(W/2+.4,HB-.28,zb+.1)],.18,'timber',7,minlod=.05)
+    f=lambda x,v:V(x,HB-.18+(HF-HB+.36)*v,zb-.7+(D+1.4)*v); [k.tube([f(x,.0)-V(0,.02,0),f(x,1.0)-V(0,.02,0)],[.12,.10],'timber',6) for x in (np.linspace(-W/2,W/2,9) if not k.lod else ())]
+    n=17 if not k.lod else 5; vs=np.linspace(0,1,8 if not k.lod else 3); X=np.linspace(-W/2-.6,W/2+.6,n); dip=lambda x:-.22*np.sin(np.pi*(x+W/2+.6)/(W+1.2)); P=np.array([[f(x,v)+V(0,.52,0) for x in X] for v in vs]); q=noise3(P.reshape(-1,3),.45,1).reshape(P.shape[:2]); P[...,1]+=q*.13*(k.lod==0)+dip(X); P[:,[0,-1],1]-=.16
+    G=np.clip(.10+noise3(P.reshape(-1,3),.3,2).reshape(P.shape[:2])*.5,0,1); k.grid('turf',P,np.stack([P[...,0]/2.2,P[...,2]/2.2],-1),flip=np.cross(P[0,1]-P[0,0],P[1,0]-P[0,0])[1]<0,g=G,aoff=.2); B=np.array([[f(x,v)+V(0,.10+dip(x),0) for x in X] for v in vs]); k.grid('planks',B,np.stack([B[...,0]/1.6,B[...,2]/1.6],-1),flip=np.cross(B[0,1]-B[0,0],B[1,0]-B[0,0])[1]>0,g=.1)
+    for row,rb,nn in ((P[-1],B[-1],1),(P[0],B[0],-1)): [k.quad('turf',[rb[i],rb[i+1],row[i+1],row[i]] if nn>0 else [rb[i+1],rb[i],row[i],row[i+1]],n=(0,0,nn),g=.3,aoff=.1) for i in range(n-1)]
+    for j,nn in ((0,-1),(-1,1)): [k.quad('turf',[B[i,j],B[i+1,j],P[i+1,j],P[i,j]] if nn<0 else [B[i+1,j],B[i,j],P[i,j],P[i+1,j]],n=(nn,0,0),g=.3,aoff=.1) for i in range(len(vs)-1)]
+    for i in range(0,n-1,4): k.beam(P[-1,i]+V(0,.04,-.08),P[-1,min(n-1,i+4)]+V(0,.06,-.08),.15,.15,'timber')
+    # crib as tall as a man, stone trough, a post rubbed smooth
+    k.push((-2.6,0,zb+1.9)); [k.beam((-1.9+i*.42,.8,-.6),(-1.9+i*.42,2.4,.4),.07,.07,'timber',minlod=.2) for i in range(10)]; [k.beam((-2.05,y,z),(2.05,y,z),.13,.13,'timber',minlod=.05) for y,z in ((.8,-.6),(2.4,.4))]; [k.beam((x,-.3,.32),(x,2.5,.32),.17,.17,'timber',minlod=.05) for x in (-2.0,2.0)]; xs=np.linspace(-1.85,1.85,9 if not k.lod else 3); vv=(0,.4,.8,1.2); k.grid('thatch',[[(x,.95+1.3*v+.12*np.sin(x*3+v*3),-.72+.62*v+.14*np.sin(x*2.6)) for x in xs] for v in vv],[[(x,v*1.5) for x in xs] for v in vv],g=.08,two=True); k.pop()
+    k.push((3.4,0,zb+1.7)); k.block((0,.5,0),(3.2,.95,1.1),'block',ch=.07,g=.3,skip='t'); k.quad('ice',[(-1.4,.86,.4),(1.4,.86,.4),(1.4,.86,-.4),(-1.4,.86,-.4)],n=(0,1,0),ao=.25); [k.block((0,.93,s*.46),(3.2,.2,.2),'block',ch=.03,g=.3) for s in (-1,1)]; [k.block((s*1.5,.93,0),(.2,.2,.72),'block',ch=.03,g=.3) for s in (-1,1)]; k.pop()
+    k.tube([(5.0,-.4,1.6),(5.05,1.5,1.6),(4.95,3.1,1.6)],[.24,.19,.22],'timber',8,minlod=.05); k.ccyl((5.0,0,1.6),.25,3)
+    k.cbox((0,1.3,zb),(W,2.7,1.2)); [k.cbox((s*W/2,1.0,zb/2-.2),(1.0,2.3,D/2-.4)) for s in (-1,1)]; k.cbox((-2.6,1.2,zb+1.8),(4.2,2.4,1.1)); k.cbox((3.4,.5,zb+1.7),(3.2,1.0,1.1)); k.anchor('beast',(-2.6,0,1.0),(0,0,-1)); k.anchor('beast',(3.0,0,1.0),(0,0,-1)); k.anchor('hay',(-2.6,1.8,zb+2.4),(0,0,1))
 def tent(k):
     """felt tent of the summer pastures: round, laced, painted ring over the door"""
     R=2.3; n=26 if not k.lod else 10; vs=[(1.0,-.1),(1.02,.45),(1.0,1.05),(.93,1.5),(.72,1.95),(.44,2.35),(.17,2.68)]; vs=vs if not k.lod else [vs[0],vs[2],vs[4],vs[6]]; th=np.linspace(0,2*np.pi,n+1); gap=.24; P=[];U=[]
@@ -202,5 +208,5 @@ S_=dict(warp=0.,moss=.5,damp=.3)
 ALL=[('sker_house_a',house_a,dict(H,burnt=True,seed=3,note='long hall with byre; back eave comes down to the hill, sink the back 0.5 m into a slope if you can')),('sker_house_b',house_b,dict(H,burnt=True,seed=6,note='croft, boulder built into the right wall')),('sker_house_c',house_c,dict(H,burnt=True,seed=9,note='store house, gable front, turf to the ground both sides')),
 ('fold_wall',fold,dict(S_,seed=2,note='8 m along x, tiles; foot -0.4 m')),('fold_wall_gate',lambda k:fold(k,True),dict(S_,seed=5,note='8 m along x with a hurdle gate')),('fold_wall_corner',foldc,dict(S_,seed=7,note='quarter turn, radius 3 m, see join anchors')),
 ('regret_cairn_a',lambda k:cairn(k,1.9,1.0),dict(S_,seed=4)),('regret_cairn_b',lambda k:cairn(k,1.25,.8),dict(S_,seed=8)),('regret_cairn_c',lambda k:cairn(k,2.9,1.35,arm=True),dict(S_,seed=11)),('regret_row',cairn_row,dict(S_,seed=12,note='7 m long low bank of laid stones')),
-('hoarback_shelter',shelter,dict(H,warp=.04,seed=13,note='open to +z, room for two beasts')),('felt_tent',tent,dict(S_,seed=14,damp=.3))]
+('hoarback_shelter',shelter,dict(H,warp=.04,seed=13,note='open to +z, 5.9 m clear at the front, room for two hoarbacks')),('felt_tent',tent,dict(S_,seed=14,damp=.3))]
 if __name__=='__main__': emit('skerrow',ALL)

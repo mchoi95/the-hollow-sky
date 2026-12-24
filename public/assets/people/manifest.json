@@ -351,17 +351,17 @@
    "name": "Hesk, smith of Tolven",
    "role": "named",
    "file": "hesk.glb",
-   "bytes": 1143696,
+   "bytes": 1087860,
    "height": 1.8,
    "scale": 1.03,
-   "tris": 24225,
-   "trisLod1": 3104,
+   "tris": 23241,
+   "trisLod1": 2963,
    "parts": {
     "head": 6403,
     "eyes": 1008,
     "cornea": 432,
-    "facehair": 5598,
-    "hair": 1446,
+    "facehair": 4620,
+    "hair": 1440,
     "body": 1920,
     "cloth": 7418
    },
@@ -377,19 +377,19 @@
    "textures": [
     [
      "head_base",
-     130630,
+     129070,
      1024,
      1024
     ],
     [
      "head_orm",
-     20142,
+     19994,
      1024,
      1024
     ],
     [
      "head_normal",
-     66000,
+     66052,
      1024,
      1024
     ],
@@ -407,13 +407,13 @@
     ],
     [
      "body_base",
-     42336,
+     42316,
      1024,
      1024
     ],
     [
      "body_orm",
-     35174,
+     35470,
      1024,
      1024
     ],
@@ -425,7 +425,7 @@
     ],
     [
      "lod_base",
-     37754,
+     37576,
      768,
      512
     ]
@@ -538,7 +538,7 @@
    "role": "named",
    "file": "pim.glb",
    "bytes": 943860,
-   "height": 1.43,
+   "height": 1.42,
    "scale": 0.755,
    "tris": 21880,
    "trisLod1": 2911,
@@ -624,6 +624,346 @@
     "cheekUpL": 0.15
    },
    "voice": "boy"
+  },
+  "folk_1": {
+   "name": "Villager, a woman in middle age",
+   "role": "folk",
+   "file": "folk_1.glb",
+   "bytes": 870440,
+   "height": 1.66,
+   "scale": 0.94,
+   "tris": 17478,
+   "trisLod1": 2736,
+   "parts": {
+    "head": 6403,
+    "eyes": 1008,
+    "cornea": 432,
+    "facehair": 472,
+    "hair": 443,
+    "body": 1120,
+    "cloth": 4615,
+    "cloth_tint": 2985
+   },
+   "materials": [
+    "head",
+    "eyes",
+    "cornea",
+    "hair",
+    "body",
+    "cloth",
+    "cloth_tint",
+    "hair_lod1",
+    "cloth_tint_lod1"
+   ],
+   "textures": [
+    [
+     "head_base",
+     79432,
+     1024,
+     1024
+    ],
+    [
+     "head_orm",
+     16638,
+     1024,
+     1024
+    ],
+    [
+     "head_normal",
+     51034,
+     1024,
+     1024
+    ],
+    [
+     "eyes_base",
+     8846,
+     512,
+     256
+    ],
+    [
+     "hair_base",
+     61470,
+     512,
+     592
+    ],
+    [
+     "body_base",
+     51390,
+     1024,
+     1024
+    ],
+    [
+     "body_orm",
+     28584,
+     1024,
+     1024
+    ],
+    [
+     "body_normal",
+     72442,
+     1024,
+     1024
+    ],
+    [
+     "lod_base",
+     40488,
+     768,
+     512
+    ]
+   ],
+   "rest": {
+    "browInnerUp": 0.15,
+    "smileL": 0.06,
+    "smileR": 0.1
+   },
+   "voice": "woman",
+   "tint": {
+    "material": "cloth_tint",
+    "variants": {
+     "moss": [
+      0.3,
+      0.36,
+      0.22
+     ],
+     "madder": [
+      0.46,
+      0.2,
+      0.16
+     ],
+     "undyed": [
+      0.62,
+      0.56,
+      0.46
+     ]
+    }
+   }
+  },
+  "folk_2": {
+   "name": "Villager, a bearded man",
+   "role": "folk",
+   "file": "folk_2.glb",
+   "bytes": 1114500,
+   "height": 1.78,
+   "scale": 1.0,
+   "tris": 23664,
+   "trisLod1": 3096,
+   "parts": {
+    "head": 6403,
+    "eyes": 1008,
+    "cornea": 432,
+    "facehair": 4534,
+    "hair": 2568,
+    "body": 1120,
+    "cloth": 5210,
+    "cloth_tint": 2389
+   },
+   "materials": [
+    "head",
+    "eyes",
+    "cornea",
+    "hair",
+    "body",
+    "cloth",
+    "cloth_tint",
+    "hair_lod1",
+    "cloth_tint_lod1"
+   ],
+   "textures": [
+    [
+     "head_base",
+     125164,
+     1024,
+     1024
+    ],
+    [
+     "head_orm",
+     17538,
+     1024,
+     1024
+    ],
+    [
+     "head_normal",
+     54620,
+     1024,
+     1024
+    ],
+    [
+     "eyes_base",
+     7212,
+     512,
+     256
+    ],
+    [
+     "hair_base",
+     44480,
+     512,
+     592
+    ],
+    [
+     "body_base",
+     50720,
+     1024,
+     1024
+    ],
+    [
+     "body_orm",
+     32214,
+     1024,
+     1024
+    ],
+    [
+     "body_normal",
+     89834,
+     1024,
+     1024
+    ],
+    [
+     "lod_base",
+     35200,
+     768,
+     512
+    ]
+   ],
+   "rest": {
+    "browDownL": 0.08,
+    "browDownR": 0.08,
+    "squintL": 0.08,
+    "squintR": 0.08
+   },
+   "voice": "man",
+   "tint": {
+    "material": "cloth_tint",
+    "variants": {
+     "woad": [
+      0.22,
+      0.31,
+      0.42
+     ],
+     "bark": [
+      0.4,
+      0.29,
+      0.19
+     ],
+     "ochre": [
+      0.56,
+      0.41,
+      0.19
+     ]
+    }
+   }
+  },
+  "folk_4": {
+   "name": "Villager, a young woman",
+   "role": "folk",
+   "file": "folk_4.glb",
+   "bytes": 820844,
+   "height": 1.72,
+   "scale": 0.965,
+   "tris": 17727,
+   "trisLod1": 2854,
+   "parts": {
+    "head": 6403,
+    "eyes": 1008,
+    "cornea": 432,
+    "facehair": 496,
+    "hair": 1534,
+    "body": 1120,
+    "cloth": 3694,
+    "cloth_tint": 3040
+   },
+   "materials": [
+    "head",
+    "eyes",
+    "cornea",
+    "hair",
+    "body",
+    "cloth",
+    "cloth_tint",
+    "hair_lod1",
+    "cloth_tint_lod1"
+   ],
+   "textures": [
+    [
+     "head_base",
+     45688,
+     1024,
+     1024
+    ],
+    [
+     "head_orm",
+     16698,
+     1024,
+     1024
+    ],
+    [
+     "head_normal",
+     62810,
+     1024,
+     1024
+    ],
+    [
+     "eyes_base",
+     6616,
+     512,
+     256
+    ],
+    [
+     "hair_base",
+     39614,
+     512,
+     592
+    ],
+    [
+     "body_base",
+     52892,
+     1024,
+     1024
+    ],
+    [
+     "body_orm",
+     25896,
+     1024,
+     1024
+    ],
+    [
+     "body_normal",
+     67870,
+     1024,
+     1024
+    ],
+    [
+     "lod_base",
+     28846,
+     768,
+     512
+    ]
+   ],
+   "rest": {
+    "browInnerUp": 0.12,
+    "smileL": 0.1,
+    "smileR": 0.14
+   },
+   "voice": "girl",
+   "tint": {
+    "material": "cloth_tint",
+    "variants": {
+     "plum": [
+      0.38,
+      0.2,
+      0.3
+     ],
+     "teal": [
+      0.18,
+      0.36,
+      0.38
+     ],
+     "straw": [
+      0.64,
+      0.52,
+      0.3
+     ]
+    }
+   }
   }
  },
  "clips": {

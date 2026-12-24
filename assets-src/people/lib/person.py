@@ -79,6 +79,7 @@ def swatches(r, p, seed=1):
     C = base_ * (1 + .25 * nz)[..., None]; edge = smooth(.22, .0, np.abs(((xx[s] - 786) / 236. * 22) % 1 - .5) * -1 + .5); C = C * (1 - .55 * smooth(.45, 1., t))[..., None] * np.array([1, .96, .9]); C = C * (1 - .5 * edge)[..., None]; C = C * (.9 + .15 * smooth(.35, 0, t))[..., None]; gm = smooth(.60, .72, t + .06 * nz)[..., None]; C = C * (1 - gm) + np.array([.34, .085, .075]) * gm; shd = smooth(.83, .85, (xx[s] - 786) / 236.); A[s] = C * 1.05 * (1 - .80 * shd[..., None]); ro[s] = .36 + .5 * shd; ao_[s] = (.95 - .4 * smooth(.4, 1, t)) * (1 - .7 * shd)
     s = reg(784, 858, 1024, 900); A[s] = np.array([.36, .085, .075]) * (1 + .25 * noise(np.stack([xx[s] / 12., yy[s] / 9., 0 * xx[s]], -1), 1., 5, 3))[..., None]; ro[s] = .25; ao_[s] = .8
     s = reg(628, 896, 782, 1024); v = np.clip((yy[s] - 900) / 116., 0, 1); u = np.abs(xx[s] - 705) / 65.; nz = noise(np.stack([xx[s] / 3., yy[s] / 3., 0 * xx[s]], -1), 1., 6, 3); C = np.array([.44, .165, .135]) * (1 + .30 * nz)[..., None]; C = C * (1 - .35 * np.exp(-(u / .07) ** 2))[..., None]; C = C * (.08 + .95 * smooth(.15, .85, v) ** 1.4)[..., None]; A[s] = C; ro[s] = .82 + .1 * nz; n[s] = [0, 0, 1]; ao_[s] = .1 + .5 * v
+    if p.get('ash'): g = (A[ex] @ [.3, .55, .15])[:, None]; A[ex] = A[ex] * .25 + g * np.array([.80, .78, .80]) * .75
     r['extra'] = ex; return r
 
 

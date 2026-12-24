@@ -16,7 +16,7 @@ function material(a, n, o = {}) {
   m.onBeforeCompile = (s) => {
     s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', 'float vAo=vColor.r;float vKind=floor(vColor.g*16.+.5);')
       .replace('#include <alphatest_fragment>', '{vec2 tz=vec2(textureSize(map,0));vec2 a_=dFdx(vMapUv*tz),b_=dFdy(vMapUv*tz);diffuseColor.a*=1.+max(0.,.5*log2(max(dot(a_,a_),dot(b_,b_))+1e-6))*.22;}\n#include <alphatest_fragment>')
-      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=texture2D(normalMap,vNormalMapUv).b;').replace('#include <normal_fragment_begin>', 'float faceDirection=1.;vec3 normal=normalize(vNormal);\n#ifdef USE_NORMALMAP_TANGENTSPACE\nmat3 tbn=getTangentFrame(-vViewPosition,normal,vNormalMapUv);\n#endif\nvec3 nonPerturbedNormal=normal;')
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=texture2D(normalMap,vNormalMapUv).b;').replace('#include <normal_fragment_begin>', 'float faceDirection=1.;vec3 normal=normalize(vNormal);' + (window.FLIP ? 'if(!gl_FrontFacing)normal=-normal;' : '') + '\n#ifdef USE_NORMALMAP_TANGENTSPACE\nmat3 tbn=getTangentFrame(-vViewPosition,normal,vNormalMapUv);\n#endif\nvec3 nonPerturbedNormal=normal;')
       .replace('#include <normal_fragment_maps>', '{vec3 t=texture2D(normalMap,vNormalMapUv).xyz*2.-1.;t.z=sqrt(max(0.,1.-dot(t.xy,t.xy)));normal=normalize(tbn*t);}')
       .replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse*=vAo;reflectedLight.indirectSpecular*=vAo*vAo;reflectedLight.directDiffuse*=mix(1.,vAo,.35);reflectedLight.directSpecular*=vKind==2.?1.:vAo*.8;');
   }; return m;

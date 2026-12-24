@@ -115,6 +115,17 @@ def clips(rig, L):
         u = t/T; w = TAU*u; fx = cs(w-.35); y = keys(u, (0, .020), (.20, -.030), (.40, .028), (.47, .024), (.68, -.036), (.92, .032), (1., .020)); p = Pose(rig); p.move('hips', 0, float(y)-.030-.016*fx, .025*fx); p.rot('hips', x=-3-10*fx); p.rot('spine1', x=1+6*fx); p.rot('spine2', x=1+6*fx); p.world('chest', Rx((-2+6.5*sn(w-2.9))*D)); p.rot('neck1', x=8-7*sn(w-2.5)); p.rot('neck2', x=4-3*sn(w-2.9)); p.world('head', Rx((-9-5*sn(w-2.2))*D)); breath(p, w, .02); p.move('ribs', 0, -.020*float(keys((u+.90) % 1., (0, .020), (.20, -.030), (.40, .028), (.47, .024), (.68, -.036), (.92, .032), (1., .020)))/.03, 0); ears(p, (30, 10+16*sn(w)), (30, 10+16*sn(w)), 9); p.rot('tail1', x=16+16*sn(w+.6))
         return q.gait(p, t, T, v, (.215, .215), dict(hl=.0, hr=.085, fr=.47, fl=.58), (.16, .14), ((42, 92, -10), (46, 80, -8)), (112, 74), bias=(-.10, .05), side=.028)
     add_('run', .40, run, speed=5.6, fps=60)
+    def lying():
+        p = Pose(rig); p.move('hips', .05, -.575+.20, -.02); p.set('hips', z=82, y=5); p.rot('spine1', y=3, x=2); p.rot('spine2', y=3, x=2); p.rot('chest', y=2, x=2); p.rot('neck1', x=10, y=-23); p.rot('neck2', x=8, y=-20); p.rot('neck3', x=5, y=-9); p.rot('head', x=4, z=6, y=6); p.rot('jaw', x=7)
+        for s in 'lr':
+            up = s == 'l'; p.rot('fl_upper_'+s, x=14 if up else -6, z=-10 if up else 3); p.rot('fl_lower_'+s, x=-22 if up else -8); p.rot('fl_cannon_'+s, x=38 if up else 20); p.rot('fl_foot_'+s, x=24 if up else 14); p.rot('hl_thigh_'+s, x=4 if up else -8, z=-12 if up else 3); p.rot('hl_shank_'+s, x=14 if up else 4); p.rot('hl_cannon_'+s, x=-8 if up else 4); p.rot('hl_foot_'+s, x=26 if up else 16)
+        lids(p, ax, 62); ears(p, (10, 14), (10, 14), 9); return p
+    LY = lying()
+    def die(t):
+        a = keys(t, (0, 0), (.30, 1)); f = keys(t, (.05, 0), (.45, 1)); h = keys(t, (.20, 0), (.65, 1)); p = Pose(rig); p.move('hips', .02*h, -.02*a-.17*h, -.02*f); p.rot('hips', x=8*f-5*h, z=9*h); p.rot('spine2', x=3*f); p.rot('chest', x=7*f-3*h, z=4*h); p.rot('neck1', x=-10*a+26*h, z=5*h); p.rot('neck2', x=-6*a+12*h); p.rot('head', x=12*a-6*h); p.rot('jaw', x=6*a); ears(p, (18*a, 10*a), (18*a, 10*a), 9); lids(p, ax, 20*a)
+        for l in ('fl', 'fr', 'hl', 'hr'): fo = l[0] == 'f'; k = f if fo else h; q.leg(p, l, q.toe[l]+[.015*k*(1 if l[1] == 'l' else -1), 0, (-.09 if fo else .05)*k], (56 if fo else 20)*k, k, carp=88*k, hock=36*k)
+        k = keys(t, (.40, 0), (1.00, 1)); k = float(np.clip(k*k*(1.6-.6*k), 0, 1)); r = blend(p, LY, k); b = math.exp(-(t-1.0)*8)*sn((t-1.0)*20)*(t > 1.0); r.rot('hips', z=-3*b); r.rot('neck1', z=-6*b, x=-8*(1-ss(.9, 1.4, t))*k); r.rot('head', x=5*b); r.move('ribs', 0, .010*b, 0); br = keys(t, (1.2, 0), (1.6, 1), (2.2, 0)); r.S[rig.i['ribs']] = [1+.03*br]*3; return rig.ground(r, S_(.25, .75, t))
+    add_('die', 2.4, die, loop=False)
     return out, q
 if __name__ == '__main__':
     import time; from lib.clayview import quick; t = time.time(); S = sculpt(); v, f = mesh(S.coarse(), *BOX, H); print(len(v), len(f), time.time()-t); e = geo.eyeball(EYP, EYER, EAX); er = geo.ear(HEAD.p((.042, .012, -.006)), HEAD.p((.165, -.022, -.018)), HEAD.v((.10, -.35, .95)), .027, cup=.45, nt=5, nu=4, th=.003, curl=.08, root=.45)

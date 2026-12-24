@@ -6,7 +6,7 @@ import hashlib
 
 def person(p, seed=1, quick=False, log=print):
     t0 = time.time(); f = Face(p['macro'], p['shape'], p.get('head_scale', 1.0)); pm = PxMap(f); sp = dict(p['skin']); hc = p['haircol']; base_h = srgb2lin(np.array(hc['base'], float) / 255); g_ = hc.get('grey', 0); hmean = base_h * (1 - g_ * .7) + srgb2lin(np.array(hc.get('greycol', [196, 192, 186]), float) / 255) * g_ * .7
-    sp.setdefault('hairline', dict(dict(side=1. if p['macro'].get('gender', .5) < .5 or p['macro'].get('age', .5) < .4 else 0.), **(p.get('hairline') or {}))); sp.setdefault('scalp', p.get('scalp', .66)); r = sk_.make(sp, tuple(hmean), seed); br = dict(p.get('brow', {})); br.setdefault('col', [int(x * .72) for x in hc['base']]); br.setdefault('grey', g_ * .6); paint_brows(r, br, seed); swatches(r, dict(stain=p.get('teeth', {}).get('stain', .4)))
+    sp.setdefault('hairline', dict(dict(side=1. if p['macro'].get('gender', .5) < .5 or p['macro'].get('age', .5) < .4 else 0.), **(p.get('hairline') or {}))); sp.setdefault('scalp', p.get('scalp', .66)); r = sk_.make(sp, tuple(hmean), seed); br = dict(p.get('brow', {})); br.setdefault('col', [int(x * .72) for x in hc['base']]); br.setdefault('grey', g_ * .6); paint_brows(r, br, seed); swatches(r, dict(stain=p.get('teeth', {}).get('stain', .4), ash=sp.get('ash')))
     log('skin', round(time.time() - t0, 1))
     hp = f.head_part(); tp = f.teeth_part(dict(dict(crooked=.3, wear=.3, seed=seed), **p.get('teeth', {}))); tg = f.tongue_part()
     # clothes

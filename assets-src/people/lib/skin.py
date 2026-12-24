@@ -79,11 +79,16 @@ def lips_mask():
 HL = np.array([(0, 92), (55, 86), (110, 90), (165, 112), (205, 142), (238, 172), (268, 206), (296, 262), (318, 330), (345, 392), (400, 396), (470, 300)], float)
 def hairline(p=None, soft=1.):
     """Where scalp hair grows, 0..1 in atlas space. p: recede (whole line moves up), temples (corners cut in), bald (crown goes), widow (peak)."""
-    p = p or {}; d = fields(); dx = np.abs(XX - MX); y0 = np.interp(dx, HL[:, 0], HL[:, 1]); y0 = y0 - 60 * p.get('recede', 0) * smooth(260, 160, dx) - 95 * p.get('temples', 0) * np.exp(-((dx - 175) / 62) ** 2) + 26 * p.get('widow', 0) * np.exp(-(dx / 38) ** 2) - 85 * p.get('side', 0) * smooth(255, 305, dx); w = 13 * soft * (1 + 1.6 * p.get('side', 0) * smooth(250, 300, dx)); n = noise(d['P'].astype(float), 230., 17, 2) * 9
+    p = p or {}; d = fields(); dx = np.abs(XX - MX); y0 = np.interp(dx, HL[:, 0], HL[:, 1]); y0 = y0 - 60 * p.get('recede', 0) * smooth(260, 160, dx) - 95 * p.get('temples', 0) * np.exp(-((dx - 175) / 62) ** 2) + 26 * p.get('widow', 0) * np.exp(-(dx / 38) ** 2) - 85 * p.get('side', 0) * smooth(255, 305, dx); y0 = y0 - 95 * p.get('bald', 0) * np.exp(-((dx - 322) / 24) ** 2); w = 13 * soft * (1 + (1.2 + 1.6 * p.get('side', 0)) * smooth(250, 300, dx)); n = noise(d['P'].astype(float), 230., 17, 2) * 9
     m = smooth(y0 + w, y0 - w, YY + n) * smooth(18, 34, YY + 0 * dx + 40 * (dx > 0)); P = d['P']; sc = smooth(1.545, 1.572, P[..., 1] + .004 * n / 9 + .10 * smooth(.02, .06, P[..., 2]) ); m = np.where(d['tag'] == 1, sc, np.where(d['tag'] == 0, m, 0))
     if p.get('bald'):  # hair left only round the sides and back
         top = smooth(1.690, 1.715, P[..., 1] + .010 * n / 9 + .30 * np.clip(P[..., 2] - .0, 0, 1)); m = m * (1 - top * p['bald'])
     return m
+
+
+def earless():
+    """0 on the outer ear, 1 elsewhere (atlas space)."""
+    dx = np.abs(XX - MX); return smooth(.8, 1.15, np.hypot((dx - 452) / 46, (YY - 312) / 120)) if True else 1
 
 
 def lid_line():
@@ -195,7 +200,7 @@ def make(p, res_hair=(.12, .09, .07), seed=1):
     slit = smooth(3.0, 1.8, ll_) * (tag == 0); tint(slit * smooth(3., 2., np.abs(ll_ - 2.4)) * .5, [.62, .50, .50])
     if scarA.any(): tint(scarA, [1.16, 1.02, 1.0]); tint(np.clip(ndi.gaussian_filter(scarA, 4) - scarA * .7, 0, 1), [.98, .74, .72])
     # brow bed & scalp
-    hc = np.array(res_hair, float); A = A * (1 - (hairy * p.get('scalp', .66))[..., None]) + (hc * .62 + .10 * A) * (.8 + .4 * np.clip(L / Lr, 0, 1.2))[..., None] * (hairy * p.get('scalp', .66))[..., None]
+    hc = np.array(res_hair, float); A = A * (1 - (hairy * earless() * p.get('scalp', .66))[..., None]) + (hc * .62 + .10 * A) * (.8 + .4 * np.clip(L / Lr, 0, 1.2))[..., None] * (hairy * earless() * p.get('scalp', .66))[..., None]
     A = A * (1 - .0) 
     bald = p.get('bald')
     beard = beard_mask(); st = p.get('stubble', 0)

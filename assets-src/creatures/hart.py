@@ -58,7 +58,7 @@ from lib.bake import S_, rgb, fb, mix
 from lib.pipeline import *
 from lib.anim import *
 from lib.parts import *
-SIZE = 1024; BODY = 1880; TRIS = (7000, 2150, 470); CARDLOD = (.38, .07); LODTILE = .22; SEED = 4
+SIZE = 1024; BODY = 1880; TRIS = (7000, 2150, 462); CARDLOD = (.38, .07); LODTILE = .22; SEED = 4
 HC = HEAD.p((0, 0, .17)); WARP = [(HC, (.22, .22, .24), 1.5), ((.127, .06, .50), (.10, .12, .10), .8), ((.121, .06, -.53), (.10, .12, .10), .8)]
 def hl(P): L = HEAD.inv(P); L[:, 2] = np.where(L[:, 2] < .14, L[:, 2], .14+(L[:, 2]-.14)/SQ); return L
 def hp(x, y, z): return HEAD.p((x, y, z if z < .14 else .14+(z-.14)*SQ))
@@ -157,7 +157,7 @@ def clips(rig, L):
         return q.gait(p, t, T, v, (.205, .21), dict(hl=.0, hr=.095, fr=.47, fl=.60), (.34, .30), ((42, 95, -10), (46, 82, -8)), (118, 78), bias=(-.12, .06), side=.060)
     add_('run', .46, run, speed=10.0, fps=60)
     def lying(k=1.):
-        p = Pose(rig); p.move('hips', .10, -1.03+.185, -.05); p.set('hips', z=86, y=6); p.rot('spine1', y=3, x=2); p.rot('spine2', y=3, x=2); p.rot('chest', y=2, x=2); p.rot('neck1', x=12, z=-3, y=3); p.rot('neck2', x=10, z=-4, y=2); p.rot('neck3', x=8, z=-6, y=2); p.rot('head', x=14, z=-15, y=3)
+        p = Pose(rig); p.move('hips', .10, -1.03+.185, -.05); p.set('hips', z=86, y=6); p.rot('spine1', y=3, x=2); p.rot('spine2', y=3, x=2); p.rot('chest', y=2, x=2); p.rot('neck1', x=12, z=-3, y=-9); p.rot('neck2', x=10, z=-4, y=-8); p.rot('neck3', x=8, z=-6, y=-6); p.rot('head', x=14, z=-15, y=0)
         for s, d in (('l', 1), ('r', -1)):
             up = s == 'l'; p.rot('fl_upper_'+s, x=16 if up else -6, z=-20 if up else 3); p.rot('fl_lower_'+s, x=-26 if up else -8); p.rot('fl_cannon_'+s, x=42 if up else 22); p.rot('fl_foot_'+s, x=26 if up else 16); p.rot('hl_thigh_'+s, x=6 if up else -8, z=-22 if up else 3); p.rot('hl_shank_'+s, x=16 if up else 4); p.rot('hl_cannon_'+s, x=-8 if up else 4); p.rot('hl_foot_'+s, x=28 if up else 18)
         p.rot('tail1', x=-10, y=-6)

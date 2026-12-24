@@ -101,11 +101,11 @@ def parts(c):
     P = JAWF.p(np.stack([0*np.linspace(0, 1, 7), [.000, .004, .007, .008, .008, .006, .003], np.linspace(.020, .172, 7)], 1)); v, f, x, n = geo.tube(P, np.array([.012, .0135, .0135, .0130, .0125, .0115, .0070]), 6, .42, up=(1, 0, 0)); add(c, MOUTH, v, f, x, n, 'jaw', 1.1, mirror=False, lod=0)
     for x0, z0, b in ((.084, .398, 'fl_foot_l'), (.082, -.368, 'hl_foot_l')):
         for dx, dz in ((-.0128, .038), (.0128, .038), (-.0305, .008), (.0305, .008)): spike(W0, (x0+dx, .019, z0+dz-.004), (x0+dx*1.05, .002, z0+dz+.017), .0042, b, (0, .006, 0), 2, 4, HORN, 1.)
-    T = [tile(c, .10, .18, tuft('2b2b2d', '565350', 11, n=34, wid=.028)), tile(c, .10, .18, tuft('5e5a55', '9c958a', 12, n=36, wid=.026)), tile(c, .10, .18, tuft('8d867a', 'c3bbab', 13, clumps=6)), tile(c, .10, .18, tuft('4a4744', '7f7970', 14, n=34)), tile(c, .09, .13, tuft('6c665f', 'a59d90', 15, n=32, tip=(.4, 1.)))]
+    T = [tile(c, .10, .18, tuft('2b2b2d', '565350', 11, n=34, wid=.028)), tile(c, .10, .18, tuft('6a655f', '9c958a', 12, n=36, wid=.026, dark=.74)), tile(c, .10, .18, tuft('8d867a', 'bdb5a5', 13, clumps=6, dark=.72)), tile(c, .10, .18, tuft('4a4744', '7f7970', 14, n=34)), tile(c, .09, .13, tuft('6c665f', 'a59d90', 15, n=32, tip=(.4, 1.)))]
     rg = lambda P: region(P)[1]; hair = growhair(c, coat); HI = HEAD.inv
     hair(lambda P, N: rg(P)['ridge']*(P[:, 2] < .60), 96, .115, .055, [T[0], T[0], T[3]], lift=.62, fin=.75, droop=.10)
     hair(lambda P, N: rg(P)['chest']*(1-rg(P)['head'])*(P[:, 2] < .62)*S_(.0, .5, N[:, 2]+.2), 44, .095, .058, [T[2], T[1]], lift=.28, fin=.65, droop=.45)
-    hair(lambda P, N: rg(P)['neck']*(1-rg(P)['ridge'])*(P[:, 1] < .77), 34, .095, .055, [T[1], T[2]], lift=.28, fin=.6, droop=.40); hair(lambda P, N: rg(P)['neck']*(1-rg(P)['ridge'])*(P[:, 1] >= .77)*(P[:, 1] < .87), 28, .090, .055, [T[1], T[3]], lift=.24, fin=.55, droop=.35)
+    hair(lambda P, N: rg(P)['neck']*(1-rg(P)['ridge'])*(P[:, 1] < .77), 34, .095, .055, [T[1], T[2]], lift=.28, fin=.6, droop=.40); hair(lambda P, N: rg(P)['neck']*(1-rg(P)['ridge'])*(P[:, 1] >= .77)*(P[:, 1] < .87), 28, .090, .055, [T[1]], lift=.24, fin=.55, droop=.35)
     hair(lambda P, N: rg(P)['tail']*(P[:, 1] < .74), 62, .125, .055, [T[3], T[0], T[1]], lift=.26, fin=.8, droop=.25)
     hair(lambda P, N: S_(.60, .56, P[:, 1])*(np.abs(P[:, 2]) < .26)*np.exp(-(P[:, 0]/.04)**2), 24, .065, .055, [T[2], T[1]], lift=.30, fin=.6, droop=.3)
     hair(lambda P, N: (HI(P)[:, 2] < .045)*(HI(P)[:, 2] > -.03)*(HI(P)[:, 1] < .015)*(P[:, 0] > .035)*1., 34, .050, .048, [T[1], T[2]], lift=.14, fin=.35, droop=.45)
@@ -126,6 +126,11 @@ def clips(rig, L):
         u = t/T; w = TAU*u; p = Pose(rig); p.move('hips', .008*sn(w), -.115+.008*cs(2*w), 0); p.rot('hips', x=2+1*sn(2*w), y=4*cs(w+.3), z=2.4*sn(w+.3)); p.rot('spine1', y=-2*cs(w+.3), z=-1.2*sn(w+.3)); p.rot('spine2', x=1, y=-2.4*cs(w+.3), z=-1.2*sn(w+.3)); p.rot('chest', x=3, y=-2*cs(w+1.8), z=2.2*sn(w+1.8)); p.rot('neck1', x=22+1.5*sn(2*w+2)); p.rot('neck2', x=6); p.rot('neck3', x=-8); p.world('head', Rx((9+1.2*sn(2*w+1))*D)@Ry(1.5*sn(w)*D)); jaw(p, 2.); breath(p, w, .02); ears(p, (8, 10), (8, 10), 9); tail(p, -14, 6, 8, 3*sn(w), 4*sn(w-.8))
         return q.gait(p, t, T, v, (.70, .70), dict(hl=0., fl=.22, hr=.5, fr=.72), (.085, .070), ((24, 40, -8), (26, 30, -6)), (46, 24), bias=(.05, -.05), side=.030)
     add_('stalk', 1.5, stalk, speed=.62, fps=36)
+    def trot(t, T=.48, v=3.2):
+        """the travelling gait: level back, head carried low, feet falling almost in one line"""
+        u = t/T; w = TAU*u; b = cs(2*(w-TAU*.205)); p = Pose(rig); p.move('hips', 0, -.040-.016*b, .006*sn(2*w)); p.rot('hips', x=1.2*sn(2*w+.4), y=3.4*cs(w), z=1.6*sn(w)); p.rot('spine1', y=-1.9*cs(w)); p.rot('spine2', x=.8*sn(2*w), y=-2.2*cs(w)); p.rot('chest', x=1, y=-1.6*cs(w)); p.rot('neck1', x=13-1.8*b, y=.8*cs(w)); p.rot('neck2', x=3-1.2*b); p.rot('neck3', x=-5+1.2*b); p.world('head', Rx((5+1.6*b)*D)); jaw(p, 5+1.5*sn(2*w)); breath(p, w, .02); ears(p, (6+3*sn(2*w), 6), (6+3*sn(2*w), 6), 9); tail(p, -20+3*b, -4+4*sn(2*w-.8), 2+6*sn(2*w-1.6), 3*sn(w), 5*sn(w-.8))
+        return q.gait(p, t, T, v, (.41, .41), dict(fl=0., hr=.02, fr=.5, hl=.52), (.12, .10), ((36, 66, -8), (40, 58, -7)), (78, 50), bias=(-.03, .0), side=.045)
+    add_('trot', .48, trot, speed=3.2, fps=60)
     def run(t, T=.42, v=9.2):
         u = t/T; w = TAU*u; fx = cs(w-.30); y = keys(u, (0, .028), (.20, -.035), (.42, .030), (.68, -.045), (.92, .040), (1., .028)); p = Pose(rig); p.move('hips', 0, float(y)-.055-.035*fx, .06*fx); p.rot('hips', x=-3-17*fx); p.rot('spine1', x=2+12*fx); p.rot('spine2', x=2+11*fx); p.world('chest', Rx((-1+6.5*sn(w-2.9))*D)); p.rot('neck1', x=14-5*sn(w-2.5)); p.rot('neck2', x=4-3*sn(w-2.9)); p.rot('neck3', x=-5); p.world('head', Rx((3-3.5*sn(w-2.2))*D)); jaw(p, 13+3*sn(w)); breath(p, w, .04); ears(p, (30, 26), (30, 26), 9); tail(p, -42+10*sn(w+.5), -6+12*sn(w-.4), 6+14*sn(w-1.2))
         return q.gait(p, t, T, v, (.20, .20), dict(hl=.0, hr=.10, fr=.47, fl=.61), (.24, .20), ((44, 80, -12), (46, 66, -10)), (105, 74), bias=(-.12, .05), side=.035)
@@ -143,7 +148,7 @@ def clips(rig, L):
         a = keys(t, (0, 0), (1.1, 1), (4.0, 1), (5.0, 0)); o = keys(t, (.95, 0), (1.35, 1), (3.6, .85), (4.05, 0)); w = TAU*t; tr = .8*sn(w*5.2)*o; p = Pose(rig); p.move('hips', 0, -.03*a, -.015*a); p.rot('hips', x=-3*a); p.rot('spine2', x=-2*a); p.rot('chest', x=-7*a); p.rot('neck1', x=-26*a+.6*tr); p.rot('neck2', x=-16*a); p.rot('neck3', x=-8*a); p.rot('head', x=8*a+3*sn(w*.35)*a+tr, y=3*sn(w*.22)*a); jaw(p, 1.5+15*o+.6*tr); p.S[rig.i['ribs']] = [1+.06*keys(t, (.4, 0), (1.2, 1), (3.9, -.4), (4.6, 0))]*3; ears(p, (26*a, 34*a), (26*a, 34*a), 9); tail(p, -4*a, 2*a, 3*a, 2*sn(w*.3)*a); lids(p, ax, 48*o); return stand(p, ST)
     add_('howl', 5., howl, loop=False)
     def lying():
-        p = Pose(rig); p.move('hips', .06, -.745+.115, -.03); p.set('hips', z=84, y=5); p.rot('spine1', y=5, x=3); p.rot('spine2', y=5, x=4); p.rot('chest', y=3, x=3); p.rot('neck1', x=14, z=-2, y=-3); p.rot('neck2', x=8, y=-4); p.rot('neck3', x=4, y=-3); p.rot('head', x=8, z=4, y=-2); jaw(p, 7)
+        p = Pose(rig); p.move('hips', .06, -.745+.115, -.03); p.set('hips', z=84, y=5); p.rot('spine1', y=5, x=3); p.rot('spine2', y=5, x=4); p.rot('chest', y=3, x=3); p.rot('neck1', x=14, z=-2, y=-15); p.rot('neck2', x=8, y=-15); p.rot('neck3', x=4, y=-10); p.rot('head', x=8, z=4, y=2); jaw(p, 7)
         for s in 'lr':
             up = s == 'l'; p.rot('fl_upper_'+s, x=14 if up else -8, z=-18 if up else 4); p.rot('fl_lower_'+s, x=-22 if up else -4); p.rot('fl_cannon_'+s, x=30 if up else 18); p.rot('fl_foot_'+s, x=24 if up else 14); p.rot('hl_thigh_'+s, x=4 if up else -12, z=-19 if up else 3); p.rot('hl_shank_'+s, x=18 if up else 6); p.rot('hl_cannon_'+s, x=-8); p.rot('hl_foot_'+s, x=30 if up else 20)
         tail(p, 10, -8, -10, -8, -6); ears(p, (20, 14), (20, 14), 9); lids(p, ax, 52); return p
