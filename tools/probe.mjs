@@ -1,0 +1,2 @@
+import fs from 'fs'; import path from 'path'; globalThis.fetch = async (u) => new Response(fs.readFileSync(path.join('public', u)));
+const { Terrain } = await import('../src/gfx/terrain.js'); const t = new Terrain(new Proxy({}, { get: (o, k) => (o[k] ??= { value: null }), set: (o, k, v) => ((o[k] = v), true) }), { patch: 16, lodRange: 95 }); if (process.argv[3] === 'raw') t.trimFall = () => {}; await t.load('assets/world/'); new Function('t', process.argv[2])(t);

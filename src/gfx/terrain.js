@@ -14,8 +14,18 @@ export class Terrain {
       let q = 0; for (let x = 0; x < n; x++, i++) { const z = hb[i] | (hb[i + N] << 8); const s = (z >>> 1) ^ -(z & 1); if (x === 0) { if (y === 0) q0 = s; else q0 += s; q = q0; } else { d[x] = y ? d[x] + s : s; q += d[x]; } h[i] = q * step + lo; }
     }
     const m = (this.m = info.mask), M = m * m; const mk = (this.mask = new Uint8Array(M * 4)); for (let c = 0; c < 4; c++) for (let y = 0, i = c * M, o = c; y < m; y++) { let v = 0; for (let x = 0; x < m; x++, i++, o += 4) { v = (v + mb[i]) & 255; mk[o] = v; } }
-    this.buildLake(); this.buildTree();
+    this.trimFall(); this.buildLake(); this.buildTree();
     return this;
+  }
+  /** the last river must end at the cliff, not carry its own wall out over the cloud */
+  trimFall() {
+    const R = this.info.rivers.find((r) => r.name === 'long_water'), P = R.pts, n = this.n; let cut = P.length;
+    // the lip: the first place near the end where the land has dropped away on both sides
+    for (let i = Math.max(3, P.length - 40); i < P.length; i++) { const a = P[i - 2], b = P[i], l = Math.hypot(b[0] - a[0], b[2] - a[2]) || 1, nx = -(b[2] - a[2]) / l, nz = (b[0] - a[0]) / l; const s1 = this.heightAt(b[0] + nx * 25, b[2] + nz * 25), s2 = this.heightAt(b[0] - nx * 25, b[2] - nz * 25); if (Math.max(s1, s2) < b[1] - 60) { cut = i; break; } }
+    this.info.fallAt = cut; const e = P[cut - 1], f = P[Math.max(0, cut - 5)], dl = Math.hypot(e[0] - f[0], e[2] - f[2]) || 1, dx = (e[0] - f[0]) / dl, dz = (e[2] - f[2]) / dl; this.info.fallDir = [dx, dz];
+    // take the wall down beyond the lip: everything within reach of the old course, past the lip, becomes a steep face into the cloud
+    const done = new Set(); for (let i = cut; i < P.length + 30; i++) { const q = i < P.length ? P[i] : [P[P.length - 1][0] + dx * (i - P.length) * 6, 0, P[P.length - 1][2] + dz * (i - P.length) * 6]; for (let a = -12; a <= 12; a++) for (let b = -12; b <= 12; b++) { const ix = Math.round((q[0] + HALF) / this.dx + a), iz = Math.round((q[2] + HALF) / this.dx + b); if (ix < 0 || iz < 0 || ix >= n || iz >= n) continue; const o = iz * n + ix; if (done.has(o)) continue; done.add(o); const wx = (ix + 0.5) * this.dx - HALF, wz = (iz + 0.5) * this.dx - HALF, al = (wx - e[0]) * dx + (wz - e[2]) * dz; if (al < 2) continue; const t = Math.max(-158, e[1] - 2 - (al - 2) * 9 - Math.max(0, al - 8) * 6); if (this.h[o] > t) this.h[o] = t; } }
+    P.length = cut;
   }
   /** height of the ground at world x,z */
   heightAt(x, z) {
@@ -149,5 +159,7 @@ void main(){
   if(snowK>.4&&D<60.){float gl=step(.9965,h13(floor(vP*26.)))*pow(sat(dot(tn,normalize(normalize(uCam-vP)+uSunDir))),20.);c+=gl*uSunCol*sun*2.*smoothstep(60.,8.,D);}
   #endif
   if(uHark.w>0.){float hd=distance(vP,uHark.xyz);float ring=smoothstep(9.,0.,abs(hd-uHark.w))+.35*smoothstep(uHark.w-90.,uHark.w,hd)*step(hd,uHark.w);float iso=smoothstep(.06,.0,abs(fract(vP.y*.125)-.5)*fwidth(vP.y*.125)*0.+abs(fract(vP.y*.125)-.5)-.0);c+=vec3(.35,.75,1.)*ring*(.25+iso*1.6)*exp(-uHark.w*.0016);}
+  /* everything below the Low Quiet goes white */
+  {float dk=smoothstep(34.,-34.,vP.y+(vn(vP.xz*.02+uTime*.02)-.5)*26.);if(dk>0.){vec3 q=uSunCol*cloudShade(vP)*.16+uAmbUp*.42+uAmbHor*.30;c=mix(c,q,dk);}}
   gl_FragColor=vec4(applyAir(c,vP),1.);
 }`;

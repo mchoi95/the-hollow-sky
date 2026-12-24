@@ -23,19 +23,18 @@ export class Water {
       vertexShader: COMMON + `uniform sampler2D uSim;uniform vec2 uOrg;varying vec3 vP;void main(){vec3 p=position;p.xz+=floor(uCam.xz);p.y=${LAKE}.;vec2 s=(p.xz-uOrg)/${SZ}.+.5;if(s.x>0.&&s.y>0.&&s.x<1.&&s.y<1.)p.y+=clamp(texture(uSim,s).r,-1.2,1.2)*.8;float D=length(p.xz-uCam.xz);p.y+=(sin(p.x*.21+uTime*1.3)+sin(p.z*.17-uTime*1.1+p.x*.09))*.05*exp(-D*.01)*(1.+length(uWind)*.12);vP=p;gl_Position=projectionMatrix*viewMatrix*vec4(p+vec3(0.,min(D*.0022,1.6),0.),1.);}`,
       fragmentShader: COMMON + SHADOWS + LIGHT + WATER_FS });
     this.mesh = new T.Mesh(g, mat); this.mesh.frustumCulled = false; this.mesh.renderOrder = 60;
-    this.rivers = new T.Group(); this.riverMat = new T.ShaderMaterial({ uniforms: { ...G, uWave: { value: this.wave.texture } }, transparent: true, depthWrite: true, side: T.DoubleSide,
-      vertexShader: COMMON + 'attribute vec4 aF;varying vec3 vP;varying vec4 vF;void main(){vP=position;vF=aF;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}',
+    this.rivers = new T.Group(); this.riverMat = new T.ShaderMaterial({ uniforms: { ...G, uWave: { value: this.wave.texture } }, transparent: true, depthWrite: true, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8,
+      vertexShader: COMMON + 'attribute vec4 aF;attribute float aE;varying float vE;varying vec3 vP;varying vec4 vF;void main(){vP=position;vF=aF;vE=aE;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}',
       fragmentShader: COMMON + SHADOWS + LIGHT + RIVER_FS });
     for (const r of terr.info.rivers) this.rivers.add(this.ribbon(r));
   }
   ribbon(R) {
-    let P = R.pts.map((p) => new T.Vector3(p[0], p[1], p[2])); const pos = [], f = [], idx = []; let s = 0; const fall = R.name === 'long_water';
-    if (fall) { // the river leaves the edge of the world
-      let k = P.findIndex((p) => this.terr.heightAt(p.x, p.z) < 60); if (k < 0) k = P.length - 1; P = P.slice(0, k + 1); const e = P[P.length - 1].clone(), d = e.clone().sub(P[P.length - 3]).setY(0).normalize(); this.fall = { p: e.clone(), d: d.clone() }; for (let i = 1; i <= 26; i++) { const t = i / 26 * 5.2; P.push(new T.Vector3(e.x + d.x * t * 5.5, e.y - 4.9 * t * t * 0.95, e.z + d.z * t * 5.5)); }
-    } else { while (P.length > 4 && this.terr.lakeMask[((((P[P.length - 1].z + 3072) / 6) | 0) * 1024) + (((P[P.length - 1].x + 3072) / 6) | 0)] === 255 && P[P.length - 1].y <= LAKE) P.pop(); }
-    const w = R.width * 0.5 + 3.4; for (let i = 0; i < P.length; i++) { const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)]; let tx = b.x - a.x, tz = b.z - a.z; const drop = Math.max(0, a.y - b.y) / Math.max(1, a.distanceTo(b)); const l = Math.hypot(tx, tz) || 1; tx /= l; tz /= l; if (i) s += P[i].distanceTo(P[i - 1]); for (let j = 0; j <= 4; j++) { const o = (j / 4 - 0.5) * 2; pos.push(P[i].x - tz * o * w, P[i].y - (fall && drop > 0.6 ? Math.abs(o) * 1.5 : 0), P[i].z + tx * o * w); f.push(s, o, drop, w); } }
+    let P = R.pts.map((p) => new T.Vector3(p[0], p[1], p[2])); const pos = [], f = [], en = [], idx = []; let s = 0; const fall = R.name === 'long_water';
+    if (fall) this.fallI = 1e9;
+    else { while (P.length > 4 && this.terr.lakeMask[((((P[P.length - 1].z + 3072) / 6) | 0) * 1024) + (((P[P.length - 1].x + 3072) / 6) | 0)] === 255 && P[P.length - 1].y <= LAKE) P.pop(); }
+    const w = R.width * 0.5 + 3.4; for (let i = 0; i < P.length; i++) { const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)]; let tx = b.x - a.x, tz = b.z - a.z; const drop = Math.max(0, a.y - b.y) / Math.max(1, a.distanceTo(b)); const l = Math.hypot(tx, tz) || 1; tx /= l; tz /= l; if (i) s += P[i].distanceTo(P[i - 1]); for (let j = 0; j <= 4; j++) { const o = (j / 4 - 0.5) * 2; { const X = P[i].x - tz * o * w, Z = P[i].z + tx * o * w; const ff = fall && i >= this.fallI; const y = ff ? P[i].y - Math.abs(o) * 1.5 * Math.min(1, (i - this.fallI) / 6) : Math.max(P[i].y, Math.abs(o) < 0.8 ? this.terr.heightAt(X, Z) + 0.16 : 0); pos.push(X, y, Z); } f.push(s, o, drop, w); en.push(Math.min(1, i / 7) * (fall ? 1 : Math.min(1, (P.length - 1 - i) / 3))); } }
     for (let i = 0; i < P.length - 1; i++) for (let j = 0; j < 4; j++) { const a = i * 5 + j; idx.push(a, a + 1, a + 5, a + 1, a + 6, a + 5); }
-    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('aF', new T.Float32BufferAttribute(f, 4)); g.setIndex(idx); g.computeBoundingSphere(); const m = new T.Mesh(g, this.riverMat); m.renderOrder = 58; return m;
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('aF', new T.Float32BufferAttribute(f, 4)); g.setAttribute('aE', new T.Float32BufferAttribute(en, 1)); g.setIndex(idx); g.computeBoundingSphere(); const m = new T.Mesh(g, this.riverMat); m.renderOrder = 58; return m;
   }
   bake(r) {
     new Pass(/* glsl */`varying vec2 vUv;float w(vec2 p){float h=0.;float s=1.;for(int i=0;i<26;i++){float f=float(i);float a=f*2.399+.3*sin(f);vec2 k=floor(vec2(cos(a),sin(a))*(2.+f*.92)+.5);float ph=fract(sin(f*17.3)*913.7)*6.283;float q=sin(dot(k,p)*6.28318+ph);float am=1./(2.+length(k)*1.05);h+=am*(1.-pow(abs(q),.75)*2.)*.5+am*.25*sin(dot(k,p)*6.28318*2.+ph*2.);}return h;}
@@ -71,7 +70,7 @@ void main(){
   vec3 sky=skyAt(normalize(R+vec3(0.,.03,0.)),1.);vec4 rf=uReflOn>.5?texture(uRefl,clamp(ru,.002,.998)):vec4(0.);vec3 refl=sky*(1.-rf.a)+rf.rgb;
   float shw=sunShadow(vP,vec3(0,1,0));
   vec3 deep=vec3(.012,.030,.034),shal=vec3(.085,.115,.075);float ab=1.-exp(-dep*.30);vec3 body=mix(shal,deep,ab)*(uAmbUp*.75+uSunCol*sat(uSunDir.y)*shw*.28);
-  body+=vec3(.02,.10,.085)*uSunCol*shw*pow(sat(dot(v,-uSunDir)*.5+.5),3.)*sat(length(nn)*1.1)*.16;
+  body+=vec3(.012,.046,.050)*uSunCol*shw*pow(sat(dot(v,-uSunDir)*.5+.5),3.)*sat(length(nn)*1.1)*.16;
   float ro=.05+.10*gust+D*.00006;vec3 h=normalize(v+uSunDir);float nh=sat(dot(n,h));float al=max(ro*ro*2.,.004);float spec=D_G(nh,al)*.25*F_S(vec3(.02),sat(dot(v,h))).x/max(nv,.12);spec=min(spec,60.);
   vec3 c=mix(body,refl,F)+uSunCol*spec*shw*sat(uSunDir.y*8.);
   for(int i=0;i<4;i++){if(uPL[i].w<=0.)continue;vec3 L=uPL[i].xyz-vP;float d2=dot(L,L);L/=sqrt(d2);c+=uPLc[i]*(D_G(sat(dot(n,normalize(L+v))),.03)*.03+.02)/(1.+d2*.10)*sat(1.-sqrt(d2)/uPL[i].w);}
@@ -84,7 +83,7 @@ void main(){
   gl_FragColor=vec4(applyAir(c,vP),alpha);
 }`;
 const RIVER_FS = /* glsl */`
-varying vec3 vP;varying vec4 vF;uniform sampler2D uWave;uniform sampler2D uHeightLo;
+varying vec3 vP;varying vec4 vF;varying float vE;uniform sampler2D uWave;uniform sampler2D uHeightLo;
 void main(){
   float fall=smoothstep(.25,.9,vF.z);float sp=1.6+vF.z*14.;vec2 q=vec2(vF.x*.05-uTime*sp*.05,vF.y*vF.w*.07);float ph=fract(uTime*.25);
   vec2 a=texture(uWave,q).xy+texture(uWave,q*2.3+.3).xy-1.;float fo=texture(uWave,vec2(vF.x*.035-uTime*sp*.035,vF.y*.8)).b;float fb=texture(uWave,vec2(vF.x*.012-uTime*sp*.022,vF.y*2.3+.4)).b;
@@ -92,6 +91,6 @@ void main(){
   vec3 R=reflect(-v,n);R.y=abs(R.y)+.03;float shw=sunShadow(vP,vec3(0,1,0));vec3 body=vec3(.03,.055,.048)*(uAmbUp+uSunCol*sat(uSunDir.y)*shw*.3);vec3 c=mix(body,skyAt(normalize(R),2.)*.85,F);vec3 h=normalize(v+uSunDir);c+=uSunCol*shw*min(D_G(sat(dot(n,h)),.02)*.01,8.);
   float foam=smoothstep(.62-vF.z*1.3,.95-vF.z*.7,fo*.65+fb*.5);foam=max(foam,fall*(.45+.55*smoothstep(.2,.7,fb*.6+fo*.5)));foam=max(foam,smoothstep(.72,1.,abs(vF.y))*.35*fb*1.6);
   vec3 fc=(uAmbUp*.8+uAmbHor*.4+uSunCol*shw*.32)*.78;c=mix(c,fc,sat(foam));
-  float edge=smoothstep(1.,.86,abs(vF.y)+.12*(fb-.5)*(1.+fall*3.));float low=smoothstep(-15.,60.,vP.y);float al=edge*mix(.86,.95,sat(foam))*mix(1.,low*(.55+.6*fb),fall);
+  float bank=vn(vP.xz*.55)*.6+vn(vP.xz*1.9)*.4;float edge=smoothstep(1.,.74,abs(vF.y)+.42*(bank-.35))*smoothstep(0.,.7,vE+bank*.35-.2);float low=smoothstep(-15.,60.,vP.y);float al=edge*mix(.86,.95,sat(foam))*mix(1.,low*(.55+.6*fb),fall);
   gl_FragColor=vec4(applyAir(c,vP),al);
 }`;
