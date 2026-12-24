@@ -1,0 +1,757 @@
+{
+ "version": 1,
+ "note": "Metres, +Y up, facing +Z, feet at y = 0. One skeleton for everybody. See docs/PEOPLE.md.",
+ "morphs": [
+  "blinkL",
+  "blinkR",
+  "browUpL",
+  "browUpR",
+  "browDownL",
+  "browDownR",
+  "browInnerUp",
+  "squintL",
+  "squintR",
+  "cheekUpL",
+  "cheekUpR",
+  "noseWrinkle",
+  "smileL",
+  "smileR",
+  "frownL",
+  "frownR",
+  "jawOpen",
+  "mouthPress",
+  "mouthPucker",
+  "mouthWide",
+  "lipUpperUp",
+  "lipLowerDown",
+  "jawFwd",
+  "jawSide",
+  "aa",
+  "ee",
+  "oo",
+  "mm",
+  "ff"
+ ],
+ "expressions": {
+  "smile": {
+   "smileL": 0.8,
+   "smileR": 0.75,
+   "cheekUpL": 0.7,
+   "cheekUpR": 0.7,
+   "squintL": 0.3,
+   "squintR": 0.3
+  },
+  "fear": {
+   "browInnerUp": 0.75,
+   "browUpL": 0.65,
+   "browUpR": 0.6,
+   "mouthWide": 0.45,
+   "lipLowerDown": 0.3,
+   "jawOpen": 0.16,
+   "frownL": 0.2,
+   "frownR": 0.2
+  },
+  "grief": {
+   "browInnerUp": 1,
+   "frownL": 0.6,
+   "frownR": 0.6,
+   "squintL": 0.3,
+   "squintR": 0.3,
+   "mouthPress": 0.3
+  },
+  "anger": {
+   "browDownL": 1,
+   "browDownR": 1,
+   "noseWrinkle": 0.6,
+   "frownL": 0.5,
+   "frownR": 0.5,
+   "squintL": 0.4,
+   "squintR": 0.4,
+   "lipUpperUp": 0.3
+  }
+ },
+ "characters": {
+  "rider_a": {
+   "name": "The rider (a woman)",
+   "role": "player",
+   "file": "rider_a.glb",
+   "bytes": 870652,
+   "height": 1.74,
+   "scale": 0.985,
+   "tris": 19085,
+   "trisLod1": 3253,
+   "parts": {
+    "head": 6403,
+    "eyes": 1008,
+    "cornea": 432,
+    "facehair": 504,
+    "hair": 2018,
+    "body": 1120,
+    "cloth": 7600
+   },
+   "materials": [
+    "head",
+    "eyes",
+    "cornea",
+    "hair",
+    "body",
+    "cloth",
+    "hair_lod1"
+   ],
+   "textures": [
+    [
+     "head_base",
+     49240,
+     1024,
+     1024
+    ],
+    [
+     "head_orm",
+     15850,
+     1024,
+     1024
+    ],
+    [
+     "head_normal",
+     45080,
+     1024,
+     1024
+    ],
+    [
+     "eyes_base",
+     8416,
+     512,
+     256
+    ],
+    [
+     "hair_base",
+     41800,
+     512,
+     576
+    ],
+    [
+     "body_base",
+     52658,
+     1024,
+     1024
+    ],
+    [
+     "body_orm",
+     42824,
+     1024,
+     1024
+    ],
+    [
+     "body_normal",
+     88034,
+     1024,
+     1024
+    ],
+    [
+     "lod_base",
+     31204,
+     768,
+     512
+    ]
+   ],
+   "rest": {
+    "browInnerUp": 0.05,
+    "squintL": 0.12,
+    "squintR": 0.12,
+    "smileL": 0.08,
+    "mouthPress": 0.12
+   },
+   "voice": "woman"
+  },
+  "rider_b": {
+   "name": "The rider (a man)",
+   "role": "player",
+   "file": "rider_b.glb",
+   "bytes": 895428,
+   "height": 1.78,
+   "scale": 1.02,
+   "tris": 18369,
+   "trisLod1": 3051,
+   "parts": {
+    "head": 6403,
+    "eyes": 1008,
+    "cornea": 432,
+    "facehair": 528,
+    "hair": 1278,
+    "body": 1120,
+    "cloth": 7600
+   },
+   "materials": [
+    "head",
+    "eyes",
+    "cornea",
+    "hair",
+    "body",
+    "cloth",
+    "hair_lod1"
+   ],
+   "textures": [
+    [
+     "head_base",
+     73484,
+     1024,
+     1024
+    ],
+    [
+     "head_orm",
+     16090,
+     1024,
+     1024
+    ],
+    [
+     "head_normal",
+     47628,
+     1024,
+     1024
+    ],
+    [
+     "eyes_base",
+     8112,
+     512,
+     256
+    ],
+    [
+     "hair_base",
+     44502,
+     512,
+     576
+    ],
+    [
+     "body_base",
+     53302,
+     1024,
+     1024
+    ],
+    [
+     "body_orm",
+     42996,
+     1024,
+     1024
+    ],
+    [
+     "body_normal",
+     86926,
+     1024,
+     1024
+    ],
+    [
+     "lod_base",
+     34354,
+     768,
+     512
+    ]
+   ],
+   "rest": {
+    "browDownL": 0.12,
+    "browDownR": 0.05,
+    "squintL": 0.1,
+    "squintR": 0.14,
+    "mouthPress": 0.12
+   },
+   "voice": "man"
+  }
+ },
+ "clips": {
+  "idle": {
+   "duration": 2.5,
+   "loop": true,
+   "source": "UAL1 Idle_Loop"
+  },
+  "idle_talk": {
+   "duration": 2.933,
+   "loop": true,
+   "source": "UAL1 Idle_Talking_Loop"
+  },
+  "idle_arms_folded": {
+   "duration": 2.5,
+   "loop": true,
+   "source": "UAL2 Idle_FoldArms_Loop"
+  },
+  "idle_torch": {
+   "duration": 1.267,
+   "loop": true,
+   "source": "UAL1 Idle_Torch_Loop"
+  },
+  "idle_lantern": {
+   "duration": 2.5,
+   "loop": true,
+   "source": "UAL2 Idle_Lantern_Loop"
+  },
+  "idle_call": {
+   "duration": 2.5,
+   "loop": false,
+   "source": "UAL2 Idle_Rail_Call"
+  },
+  "walk": {
+   "duration": 1.333,
+   "loop": true,
+   "source": "UAL1 Walk_Loop",
+   "speed": 0.94
+  },
+  "walk_formal": {
+   "duration": 1.333,
+   "loop": true,
+   "source": "UAL1 Walk_Formal_Loop",
+   "speed": 0.93
+  },
+  "jog": {
+   "duration": 0.933,
+   "loop": true,
+   "source": "UAL1 Jog_Fwd_Loop",
+   "speed": 5.55
+  },
+  "sprint": {
+   "duration": 0.667,
+   "loop": true,
+   "source": "UAL1 Sprint_Loop",
+   "speed": 5.53
+  },
+  "crouch_idle": {
+   "duration": 2.933,
+   "loop": true,
+   "source": "UAL1 Crouch_Idle_Loop"
+  },
+  "crouch_walk": {
+   "duration": 2.0,
+   "loop": true,
+   "source": "UAL1 Crouch_Fwd_Loop",
+   "speed": 0.7
+  },
+  "sit_enter": {
+   "duration": 1.3,
+   "loop": false,
+   "source": "UAL1 Sitting_Enter"
+  },
+  "sit_idle": {
+   "duration": 1.667,
+   "loop": true,
+   "source": "UAL1 Sitting_Idle_Loop"
+  },
+  "sit_talk": {
+   "duration": 2.933,
+   "loop": true,
+   "source": "UAL1 Sitting_Talking_Loop"
+  },
+  "sit_exit": {
+   "duration": 1.033,
+   "loop": false,
+   "source": "UAL1 Sitting_Exit"
+  },
+  "sword_idle": {
+   "duration": 1.667,
+   "loop": true,
+   "source": "UAL1 Sword_Idle"
+  },
+  "sword_a": {
+   "duration": 0.433,
+   "loop": false,
+   "source": "UAL2 Sword_Regular_A",
+   "hits": [
+    0.23
+   ]
+  },
+  "sword_a_rec": {
+   "duration": 0.967,
+   "loop": false,
+   "source": "UAL2 Sword_Regular_A_Rec"
+  },
+  "sword_b": {
+   "duration": 0.533,
+   "loop": false,
+   "source": "UAL2 Sword_Regular_B",
+   "hits": [
+    0.27
+   ]
+  },
+  "sword_b_rec": {
+   "duration": 1.033,
+   "loop": false,
+   "source": "UAL2 Sword_Regular_B_Rec"
+  },
+  "sword_c": {
+   "duration": 2.0,
+   "loop": false,
+   "source": "UAL2 Sword_Regular_C",
+   "hits": [
+    0.63
+   ]
+  },
+  "sword_heavy": {
+   "duration": 4.333,
+   "loop": false,
+   "source": "UAL2 Sword_Heavy_Combo",
+   "hits": [
+    0.5,
+    1.17,
+    1.83,
+    2.6
+   ]
+  },
+  "sword_dash": {
+   "duration": 1.567,
+   "loop": false,
+   "source": "UAL2 Sword_Dash",
+   "hits": [
+    0.33
+   ]
+  },
+  "block": {
+   "duration": 1.233,
+   "loop": false,
+   "source": "UAL2 Sword_Block"
+  },
+  "block_idle": {
+   "duration": 2.5,
+   "loop": true,
+   "source": "UAL2 Idle_Shield_Loop"
+  },
+  "block_hit": {
+   "duration": 1.067,
+   "loop": false,
+   "source": "UAL2 Idle_Shield_Break"
+  },
+  "shield_bash": {
+   "duration": 0.833,
+   "loop": false,
+   "source": "UAL2 Shield_OneShot",
+   "hits": [
+    0.07
+   ]
+  },
+  "dodge": {
+   "duration": 1.467,
+   "loop": false,
+   "source": "UAL1 Roll"
+  },
+  "spell_enter": {
+   "duration": 0.533,
+   "loop": false,
+   "source": "UAL1 Spell_Simple_Enter"
+  },
+  "spell_idle": {
+   "duration": 2.1,
+   "loop": true,
+   "source": "UAL1 Spell_Simple_Idle_Loop"
+  },
+  "spell_shoot": {
+   "duration": 0.5,
+   "loop": false,
+   "source": "UAL1 Spell_Simple_Shoot",
+   "hits": [
+    0.07
+   ]
+  },
+  "spell_exit": {
+   "duration": 0.433,
+   "loop": false,
+   "source": "UAL1 Spell_Simple_Exit"
+  },
+  "hit_chest": {
+   "duration": 0.333,
+   "loop": false,
+   "source": "UAL1 Hit_Chest"
+  },
+  "hit_head": {
+   "duration": 0.433,
+   "loop": false,
+   "source": "UAL1 Hit_Head"
+  },
+  "hit_knockback": {
+   "duration": 0.833,
+   "loop": false,
+   "source": "UAL2 Hit_Knockback"
+  },
+  "death": {
+   "duration": 2.4,
+   "loop": false,
+   "source": "UAL1 Death01"
+  },
+  "get_up": {
+   "duration": 1.533,
+   "loop": false,
+   "source": "UAL2 LayToIdle"
+  },
+  "jump_start": {
+   "duration": 1.333,
+   "loop": false,
+   "source": "UAL1 Jump_Start"
+  },
+  "jump_loop": {
+   "duration": 2.5,
+   "loop": true,
+   "source": "UAL1 Jump_Loop"
+  },
+  "jump_land": {
+   "duration": 1.267,
+   "loop": false,
+   "source": "UAL1 Jump_Land"
+  },
+  "climb_up": {
+   "duration": 0.667,
+   "loop": false,
+   "source": "UAL2 ClimbUp_1m"
+  },
+  "kneel_fix": {
+   "duration": 5.2,
+   "loop": false,
+   "source": "UAL1 Fixing_Kneeling"
+  },
+  "interact": {
+   "duration": 2.0,
+   "loop": false,
+   "source": "UAL1 Interact"
+  },
+  "pickup": {
+   "duration": 0.833,
+   "loop": false,
+   "source": "UAL1 PickUp_Table"
+  },
+  "farm_harvest": {
+   "duration": 2.5,
+   "loop": false,
+   "source": "UAL2 Farm_Harvest"
+  },
+  "farm_plant": {
+   "duration": 2.767,
+   "loop": false,
+   "source": "UAL2 Farm_PlantSeed"
+  },
+  "farm_water": {
+   "duration": 3.8,
+   "loop": false,
+   "source": "UAL2 Farm_Watering"
+  },
+  "chop": {
+   "duration": 0.967,
+   "loop": true,
+   "source": "UAL2 TreeChopping_Loop",
+   "hits": [
+    0.13
+   ]
+  },
+  "carry_walk": {
+   "duration": 2.0,
+   "loop": true,
+   "source": "UAL2 Walk_Carry_Loop",
+   "speed": 0.63
+  },
+  "push": {
+   "duration": 2.667,
+   "loop": true,
+   "source": "UAL1 Push_Loop",
+   "speed": 0.27
+  },
+  "throw": {
+   "duration": 1.333,
+   "loop": false,
+   "source": "UAL2 OverhandThrow",
+   "hits": [
+    0.37
+   ]
+  },
+  "dance": {
+   "duration": 1.0,
+   "loop": true,
+   "source": "UAL1 Dance_Loop"
+  },
+  "consume": {
+   "duration": 1.333,
+   "loop": false,
+   "source": "UAL2 Consume"
+  },
+  "yes": {
+   "duration": 2.5,
+   "loop": false,
+   "source": "UAL2 Yes"
+  },
+  "no": {
+   "duration": 2.5,
+   "loop": true,
+   "source": "UAL2 Idle_No_Loop"
+  },
+  "swim_idle": {
+   "duration": 3.333,
+   "loop": true,
+   "source": "UAL1 Swim_Idle_Loop"
+  },
+  "swim": {
+   "duration": 1.333,
+   "loop": true,
+   "source": "UAL1 Swim_Fwd_Loop"
+  },
+  "unsaid_idle": {
+   "duration": 1.333,
+   "loop": true,
+   "source": "UAL2 Zombie_Idle_Loop"
+  },
+  "unsaid_walk": {
+   "duration": 1.333,
+   "loop": true,
+   "source": "UAL2 Zombie_Walk_Fwd_Loop",
+   "speed": 0.94
+  },
+  "unsaid_scratch": {
+   "duration": 1.8,
+   "loop": false,
+   "source": "UAL2 Zombie_Scratch",
+   "hits": [
+    0.6
+   ]
+  },
+  "ride_idle": {
+   "duration": 3.2,
+   "loop": true,
+   "source": "authored",
+   "note": "Astride the dragon saddle, both hands on its horns. Root = the SEAT point."
+  },
+  "ride_low": {
+   "duration": 0.8,
+   "loop": true,
+   "source": "authored",
+   "note": "Chest down along the neck for dives."
+  },
+  "ride_look_back": {
+   "duration": 3.0,
+   "loop": false,
+   "source": "authored",
+   "note": "One-shot: twists round over the right shoulder and back."
+  },
+  "ride_cast": {
+   "duration": 1.2,
+   "loop": false,
+   "source": "authored",
+   "hits": [
+    0.34
+   ],
+   "note": "Throw a spell from the saddle with the right hand."
+  },
+  "ride_sword": {
+   "duration": 1.3,
+   "loop": false,
+   "source": "authored",
+   "hits": [
+    0.45
+   ],
+   "note": "Sword blow from the saddle, down the right side."
+  },
+  "ride_left": {
+   "duration": 1.6,
+   "loop": true,
+   "source": "authored",
+   "note": "Weight thrown to the left; blend with roll."
+  },
+  "ride_right": {
+   "duration": 1.6,
+   "loop": true,
+   "source": "authored",
+   "note": "Weight thrown to the right; blend with roll."
+  },
+  "ride_back": {
+   "duration": 1.6,
+   "loop": true,
+   "source": "authored",
+   "note": "Sat back on straight arms; climbing, flaring, landing."
+  },
+  "ride_pat": {
+   "duration": 2.8,
+   "loop": false,
+   "source": "authored",
+   "note": "Leans down and strokes the side of the dragon's neck, right hand."
+  },
+  "mount": {
+   "duration": 1.7,
+   "loop": false,
+   "source": "authored",
+   "note": "Root = seat. Starts hanging from the saddle horns on the dragon's left (pelvis 0.80 m left, 0.42 m below the seat), ends in ride_idle."
+  },
+  "ride_leap": {
+   "duration": 0.933,
+   "loop": false,
+   "source": "authored",
+   "hits": [
+    0.4
+   ],
+   "note": "Stands up on the saddle and leaps off to the right. Root = seat. Feet leave at the hit time; ends in the shape of freefall with the pelvis 0.65 m right, 1.3 m above the seat."
+  },
+  "freefall_dive": {
+   "duration": 0.8,
+   "loop": true,
+   "source": "authored",
+   "note": "Head-down dive, arms swept back. Pelvis 0.95 m above root."
+  },
+  "talk_point": {
+   "duration": 3.0,
+   "loop": false,
+   "source": "authored",
+   "note": "Points at the horizon to the right, then looks back at you."
+  },
+  "talk_shrug": {
+   "duration": 2.2,
+   "loop": false,
+   "source": "authored",
+   "note": "Both palms up, head on one side."
+  },
+  "talk_heart": {
+   "duration": 3.0,
+   "loop": false,
+   "source": "authored",
+   "note": "Hand to the breast and a small bow of the head; thanks, grief or an oath."
+  },
+  "talk_open": {
+   "duration": 2.6,
+   "loop": false,
+   "source": "authored",
+   "note": "Explaining something with both hands."
+  },
+  "pet_dragon": {
+   "duration": 3.6,
+   "loop": true,
+   "source": "authored",
+   "note": "Stands stroking a muzzle about 1.4 m up and 0.6 m in front, right hand."
+  },
+  "kneel_bell_pull": {
+   "duration": 2.6,
+   "loop": true,
+   "source": "authored",
+   "hits": [
+    1.04
+   ],
+   "note": "On one knee, hauling a rope that hangs 0.30 m in front of the pelvis (x = pelvis x). Bell stroke at hit time."
+  },
+  "lantern_sign": {
+   "duration": 6.4,
+   "loop": true,
+   "source": "authored",
+   "note": "Slow lantern signals with the right hand (grip_r holds the lantern)."
+  },
+  "freefall": {
+   "duration": 1.6,
+   "loop": true,
+   "source": "authored",
+   "note": "Belly-down skydive, 1.6 s loop. Pelvis 0.95 m above root."
+  },
+  "reach_up": {
+   "duration": 2.0,
+   "loop": true,
+   "source": "authored",
+   "note": "Hanging by both hands from something 2.0 m above root (a claw)."
+  },
+  "wave": {
+   "duration": 2.6,
+   "loop": false,
+   "source": "authored",
+   "note": "Friendly wave, right hand."
+  }
+ },
+ "animFile": {
+  "file": "anims.glb",
+  "bytes": 2044548,
+  "fps": 30
+ },
+ "props": {}
+}

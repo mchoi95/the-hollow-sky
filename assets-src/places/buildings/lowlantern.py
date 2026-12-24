@@ -88,17 +88,18 @@ def eeltrap(k,c,yaw=0,L=1.15,roll=0):
     k.push(c,yaw,np.pi/2,roll); seg=9 if not k.lod else 5; pr=[(.17,0),(.13,L*.25),(.16,L*.5),(.11,L*.8),(.035,L)]; th=np.linspace(0,2*np.pi,seg+1); P=[(r*np.cos(a),y,r*np.sin(a)) for r,y in pr for a in th]; N=[(np.cos(a),.1,np.sin(a)) for _ in pr for a in th]; U=[(.76+.23*abs((q/seg*4)%2-1),.51+.23*i/4) for i in range(5) for q in range(seg+1)]; w=seg+1; F=np.array([f for i in range(4) for q in range(seg) for f in ((i*w+q,i*w+q+1,i*w+w+q+1),(i*w+q,i*w+w+q+1,i*w+w+q))]); k.fixwind(np.array(P),N,F); k.add('cloth',P,N,U,F)
     if not k.lod: [k.lathe([(r+.004,y-.015),(r+.018,y),(r+.004,y+.015)],seg,'thatch') for r,y in pr[:3]]; k.lathe([(.16,.03),(.05,.22)],seg,'burnt',flipn=True)
     k.pop()
-def rafters(k,E,R,keep=.55,ring=True):
-    """charred bones of a shell roof"""
-    n=len(E)-1; st=2
+def rafters(k,E,R,keep=.55,ring=True,f0=.25):
+    """charred bones of a shell roof, standing on the wall plate (f0 of the way up the slope)"""
+    n=len(E)-1; st=2; full=set()
     for i in range(0,n,st):
-        r=k.r.uniform(); a,b=E[i],R[i]
-        if r<keep: k.beam(a,b,.12,.14,'burnt',taper=.8,minlod=.1,bow=-.05)
+        r=k.r.uniform(); a,b=E[i]*(1-f0)+R[i]*f0-V(0,.12,0),R[i]
+        if r<keep: k.beam(a,b,.12,.14,'burnt',taper=.8,minlod=.1,bow=-.05); full.add(i)
         elif r<keep+.28: k.beam(a,a+(b-a)*k.r.uniform(.2,.6),.12,.14,'burnt',taper=.5,minlod=.1)
     if ring and not k.lod:
-        for f in (.33,.66): 
-            for i in range(0,n,st): 
-                if k.r.uniform()<.45: k.beam(E[i]*(1-f)+R[i]*f,E[(i+st)%n]*(1-f)+R[(i+st)%n]*f,.06,.07,'burnt')
+        for f in (.5,.72): 
+            for i in sorted(full): 
+                j=(i+st)%n
+                if j in full: k.beam(E[i]*(1-f)+R[i]*f,E[j]*(1-f)+R[j]*f,.06,.07,'burnt')
 def hiproof(k,a,b,c,ye,yr,rc=1.5,up=.25,th=.36,n=46,brow=(),g=.12,riders=True,sw=.12):
     n=n if not k.lod else 20; O,per=rrect(a,b,rc,n); E=np.stack([O[:,0],np.full(n+1,ye),O[:,1]],1); Rx=np.clip(O[:,0],-c,c); R=np.stack([Rx,yr+up*(Rx/max(c,.1))**2,0*Rx],1); lift=np.zeros(n+1)
     for x0,w,h,s in brow: lift+=h*np.exp(-((O[:,0]-x0)/w)**2)*(O[:,1]*s>b*.7)
@@ -176,7 +177,7 @@ def house_c(k):
             if not bz: k.door((0,0,-.02),1.04,1.95,frame=False) if i==0 else k.window((0,1.375,0),.84,.75,frame=.08) if hs else None
     def ring(re,ye,ri,yi,N=36): N=N if not k.lod else 12; t=np.linspace(0,2*np.pi,N+1); return np.stack([re*np.cos(t),0*t+ye,re*np.sin(t)],1),np.stack([ri*np.cos(t),0*t+yi,ri*np.sin(t)],1),2*np.pi*re
     E,Q,per=ring(R+1.15,Y+h-.50,1.55,Y+h+2.05); y2=Y+h+1.75; r2=1.62; h2=1.75
-    if bz: rafters(k,E+V(0,.1,0),Q); shellroof(k,E,Q,per,'burnt',.22,g=0,nv=5,soffit=.4,hole=lambda x,y,z:noise3(np.array([[x,y,z]]),.25,1)[0]>-.35,lump=.1)
+    if bz: rafters(k,E+V(0,.1,0),Q,f0=.42); shellroof(k,E,Q,per,'burnt',.22,g=0,nv=5,soffit=.4,hole=lambda x,y,z:noise3(np.array([[x,y,z]]),.25,1)[0]>-.35,lump=.1)
     else: shellroof(k,E,Q,per,'thatch',.36,g=.14,nv=5,sw=.10,soffit=1.7)
     # lamp room
     N8=8
@@ -190,7 +191,7 @@ def house_c(k):
             if not k.lod: k.beam((0,.55,.0),(0,h2-.1,.0),.05,.05,m,up=(0,0,1),ch=0,ends=False); [(k.push((s*w*.5,(.55+h2-.1)/2,.06),s*-.9 if s<0 else .9),k.beam((-s*.0,-(h2-.65)/2,.0+.17),(-s*.0,(h2-.65)/2,.17),.03,.32,'planks',up=(0,0,1),ch=0,jit=.004),k.pop()) for s in (1,)]
     k.anchor('light',(0,y2+1.0,0),(0,0,1)); k.anchor('signal',(0,y2+1.0,r2),(0,0,1))
     E2,Q2,per2=ring(r2+.85,y2+h2-.28,.10,y2+h2+2.35,28)
-    if bz: rafters(k,E2+V(0,.1,0),Q2,.35); debrisdeck(k,4.6,4.6); k.anchor('ember',(0,Y+.4,0),(0,1,0))
+    if bz: rafters(k,E2+V(0,.1,0),Q2,.6,f0=.33); debrisdeck(k,4.6,4.6); k.anchor('ember',(0,Y+.4,0),(0,1,0))
     else:
         shellroof(k,E2,Q2,per2,'thatch',.30,g=.10,nv=5,sw=.16,soffit=1.35,top=.97); yt=y2+h2+2.35; k.lathe([(.62,yt-.62),(.58,yt-.42),(.30,yt+.02),(.12,yt+.22),(0,yt+.24)],14,'thatch',g=.05,jag=lambda a,i:.05*np.sin(a*7)*(i==0)); [k.lathe([(r+.01,y-.02),(r+.035,y),(r+.01,y+.02)],12,'timber') for r,y in ((.52,yt-.30),(.40,yt-.12))] if not k.lod else None
         k.tube([(0,yt,0),(0,yt+1.35,0)],[.055,.03],'timber',6,minlod=.02); t=np.linspace(.35,2*np.pi-.35,14); k.tube(np.stack([.34*np.sin(t),yt+1.05+.34*np.cos(t)*-1+.0,0*t],1),.022,'bronze',5,minlod=.01)   # the broken ring

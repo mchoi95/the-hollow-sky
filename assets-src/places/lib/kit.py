@@ -373,7 +373,7 @@ class Kit:
 def visible(P,F,N,free,ground,n=72):
     t=P[F]; fn=np.cross(t[:,1]-t[:,0],t[:,2]-t[:,0]); fn=nz(fn); ri=RayMeshIntersector(trimesh.Trimesh(P,F,process=False)); g=np.arange(n)+.5;ph=g*2.39996;z=1-g/n*.97;r=np.sqrt(1-z*z);D=np.stack([r*np.cos(ph),r*np.sin(ph),z],1)
     a=np.where(np.abs(fn[:,1:2])>.9,[[1.,0,0]],[[0,1.,0]]);T=nz(np.cross(a,fn));B=np.cross(fn,T); vis=np.zeros(len(F),bool)
-    big=np.linalg.norm(np.cross(t[:,1]-t[:,0],t[:,2]-t[:,0]),axis=1)>.6; rb=np.random.default_rng(3).dirichlet((1,1,1),26)
+    big=np.linalg.norm(np.cross(t[:,1]-t[:,0],t[:,2]-t[:,0]),axis=1)>.25; rb=np.random.default_rng(3).dirichlet((1,1,1),26)
     for ib,bw in enumerate([(.34,.33,.33),(.86,.07,.07),(.07,.86,.07),(.07,.07,.86),(.47,.47,.06),(.06,.47,.47),(.47,.06,.47)]+list(rb)):
         c=np.einsum('nij,i->nj',t,bw)+fn*.004
         for d in D:

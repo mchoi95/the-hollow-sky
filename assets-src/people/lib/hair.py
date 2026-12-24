@@ -53,6 +53,12 @@ def tile(kind, w, h, rng, grey=0., ss=3):
         cl = np.sort(rng.uniform(0, 1, 26)); ct = rng.uniform(.62, 1.1, 26)
         for i in range(620):
             x = rng.uniform(0, 1); j = np.argmin(np.minimum(abs(cl - x), 1 - abs(cl - x))); c = x + ((cl[j] - x + .5) % 1 - .5); wrap(x * W, (x + (c - x) * rng.uniform(.1, .7)) * W, H * rng.beta(1., 5.) * .42, H * rng.uniform(.75, 1.6), .85 * ss * rng.uniform(.6, 1.1), rng.uniform(0, .006) * W, rng.uniform(.5, 1.5), ct[j] * rng.uniform(.6, 1.05))
+    elif kind == 'beardcap':  # the same for a beard: coarser, wavier, wrapping
+        def wrap(x0, x1, *a, **k): st_ = rng.bit_generator.state; [(setattr(rng.bit_generator, 'state', st_), strand(x0 + o, x1 + o, *a, **k)) for o in (-W, 0, W)]
+        for i in range(200): x = rng.uniform(0, 1) * W; wrap(x, x + rng.normal(0, .02) * W, H * (.05 + rng.uniform(0, .16)), H * 1.35, 1.7 * ss, .02 * W, 2.2, rng.uniform(.34, .48))
+        cl = np.sort(rng.uniform(0, 1, 17)); ct = rng.uniform(.78, 1.05, 17)
+        for i in range(520):
+            x = rng.uniform(0, 1); j = np.argmin(np.minimum(abs(cl - x), 1 - abs(cl - x))); c = x + ((cl[j] - x + .5) % 1 - .5); y0 = rng.beta(1., 1.6) * .85; ln = rng.uniform(.25, .55); wrap(x * W, (x + (c - x) * rng.uniform(.1, .6) + rng.normal(0, .02)) * W, H * y0, H * (y0 + ln), .80 * ss * rng.uniform(.6, 1.1), rng.uniform(.01, .035) * W, rng.uniform(1.2, 3.), ct[j] * rng.uniform(.62, 1.05), 0, 1., .012 * W * rng.uniform(.2, 1.), rng.uniform(2, 5))
     f = lambda a, wt=None: a.reshape(h, ss, w, ss).mean((1, 3)); A = f(al); d = np.maximum(A, 1e-3)
     return f(tone * al) / d, f(sid * al) / d, A, f(vv * al) / d, f(gr * al) / d
 

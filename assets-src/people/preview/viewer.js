@@ -48,7 +48,7 @@ function setup(g) {
 }
 
 export async function load(url) {
-  if (!cache[url]) { const g = await loader.loadAsync(url); setup(g); g.mixer = new THREE.AnimationMixer(g.scene); g.scene.traverse(o => { o.userData.rest = [o.position.clone(), o.quaternion.clone(), o.scale.clone()]; }); cache[url] = g; }
+  if (!cache[url]) { const g = await loader.loadAsync(url); setup(g); g.mixer = new THREE.AnimationMixer(g.scene); g.names = ''; g.scene.traverse(o => { g.names += ' ' + o.name; o.userData.rest = [o.position.clone(), o.quaternion.clone(), o.scale.clone()]; }); cache[url] = g; }
   return cache[url];
 }
 const anims = {};
@@ -61,7 +61,7 @@ export async function shot(s) {
     const g = await load(it.glb); const r = g.scene; r.position.set(...(it.at || [0, 0, 0])); r.rotation.set(0, it.yaw || 0, 0); scene.add(r); cur.push(r);
     r.traverse(o => {
       if (o.isMesh && o.morphTargetInfluences) { o.morphTargetInfluences.fill(0); for (const k in it.morphs || {}) { const i = o.morphTargetDictionary[k]; if (i !== undefined) o.morphTargetInfluences[i] = it.morphs[k]; } }
-      if (o.isMesh) { o.visible = !(it.hide || []).some(h => (o.name + o.material.name).includes(h)); if (it.only) o.visible = it.only.some(h => (o.name + o.material.name).includes(h));
+      if (o.isMesh) { o.visible = !(it.hide || []).some(h => (o.name + o.material.name).includes(h)); if (/_lod1/.test(o.name) !== !!it.lod && /_lod1/.test(g.names || '')) o.visible = false; if (it.only) o.visible = it.only.some(h => (o.name + o.material.name).includes(h));
         if (it.clay) { o.userData.m0 = o.userData.m0 || o.material; const c = new THREE.MeshStandardMaterial({ color: 0x9a948c, roughness: .6, side: 2, vertexColors: false }); if (it.clay === 2) { c.normalMap = o.userData.m0.normalMap; } if (it.clay === 3) { c.wireframe = true } o.material = c; } else if (o.userData.m0) o.material = o.userData.m0; }
       if (o !== r && o.userData.rest) { o.position.copy(o.userData.rest[0]); o.quaternion.copy(o.userData.rest[1]); o.scale.copy(o.userData.rest[2]); }
     });

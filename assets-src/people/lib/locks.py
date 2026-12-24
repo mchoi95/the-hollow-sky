@@ -2,7 +2,7 @@
 from person import *
 from scipy.spatial import cKDTree
 PI = np.pi
-TILES = [('d1', 'dense', 60, 300), ('d2', 'dense', 60, 300), ('m1', 'mid', 48, 300), ('m2', 'mid', 48, 300), ('w1', 'wisp', 28, 300), ('w2', 'wisp', 28, 300), ('cp', 'cap', 150, 300), ('cb', 'cap', 110, 190), ('sh', 'short', 64, 150), ('sh2', 'short', 64, 150), ('sx', 'short', 64, 72), ('sx2', 'short', 64, 72), ('bd', 'beard', 60, 130), ('bd2', 'beard', 60, 130), ('bl', 'mid', 48, 170), ('bl2', 'mid', 48, 170), ('tf', 'tuft', 44, 90), ('tf2', 'tuft', 44, 90), ('fu', 'pelt', 96, 100), ('b1', 'brow', 44, 44), ('b2', 'brow', 44, 44), ('b3', 'brow', 44, 44), ('lu', 'lashU', 256, 52), ('ll', 'lashL', 256, 36)]
+TILES = [('d1', 'dense', 60, 300), ('d2', 'dense', 60, 300), ('m1', 'mid', 48, 300), ('m2', 'mid', 48, 300), ('w1', 'wisp', 28, 300), ('w2', 'wisp', 28, 300), ('cp', 'cap', 150, 300), ('cb', 'beardcap', 128, 190), ('sh', 'short', 64, 150), ('sh2', 'short', 64, 150), ('sx', 'short', 64, 72), ('sx2', 'short', 64, 72), ('bd', 'beard', 60, 130), ('bd2', 'beard', 60, 130), ('bl', 'mid', 48, 170), ('bl2', 'mid', 48, 170), ('tf', 'tuft', 44, 90), ('tf2', 'tuft', 44, 90), ('fu', 'pelt', 96, 100), ('b1', 'brow', 44, 44), ('b2', 'brow', 44, 44), ('b3', 'brow', 44, 44), ('lu', 'lashU', 256, 52), ('ll', 'lashL', 256, 36)]
 A3 = lambda *a: np.array(a, float)
 
 
@@ -78,15 +78,21 @@ class Hair:
         return f
     def tied(s, B): B = A3(*B); return (lambda P, N: B - P), B
 
-    def short(s, L=.045, rad=.0135, field=None, off=.008, width=.019, grav=.35, lift=.40, wave=.10, top=None, tiles=('sh', 'sh2', 'tf'), sides=.6, back=.8, nseg=3, sel=None, mess=1., under=None):
+    def short(s, L=.045, rad=.0135, field=None, off=.008, width=.019, grav=.35, lift=.40, wave=.10, top=None, tiles=('bl', 'bl2', 'm1'), sides=.6, back=.8, nseg=3, sel=None, mess=1., under=None):
         field = field or s.whorl; s.strokes(field, min(L * .5, .02), 7000, fade=.85); q = min(L / .05, 1.)
         if L >= .035: s.cap(under or (.012, 1.765, -.05), off=off * .7, K=12, cols=2, rows=7, v1=.8); off = off * q
         LL = lambda P: L * (1 + (0 if top is None else top - 1) * smooth(1.70, 1.74, P[:, 1])) * (sides + (1 - sides) * smooth(1.66, 1.72, P[:, 1]))
-        kw = dict()
+        kw = dict(nmix=.86, tilt=.07, taper=(.9, .28), lim=.108)
         if L < .035: tiles = ('sx', 'sx2'); width = min(width, .013); rad = min(rad, .0095); lift *= .25; mess *= .5; kw = dict(nmix=.9, tilt=.05, taper=(1, .8), lim=.094)
         if L < .035: s.comb(rad, lambda P: LL(P) * .9, field, off * .5, width, tiles, 2, grav, sel, lift * .4, wave=wave * .5, jitter=.16 * mess, stiff=.8, ao0=.7, **kw)
-        s.comb(rad * 1.05, LL, field, off, width, tiles, nseg if L >= .035 else 2, grav, sel, lift, wave=wave, jitter=.28 * mess, stiff=.8, ao0=.6 if L >= .035 else .85, **kw)
-        if L >= .035: s.comb(rad * 1.7, lambda P: LL(P) * 1.12, field, off * 1.7, width * .8, tiles, nseg, grav, sel, lift * 1.2, wave=wave * 1.3, jitter=.42 * mess, stiff=.8, ao0=.7)
+        s.comb(rad * 1.05, LL, field, off, width, tiles, nseg if L >= .035 else 2, grav, sel, lift, wave=wave, jitter=.28 * mess, stiff=.8, ao0=.82 if L >= .035 else .85, **kw)
+        if L >= .035: s.comb(rad * 1.7, lambda P: LL(P) * 1.12, field, off * 1.7, width * .8, tiles, nseg, grav, sel, lift * 1.2, wave=wave * 1.3, jitter=.42 * mess, stiff=.8, ao0=.88, **kw)
+
+    def fringe(s, L=.03, B=(0, 1.655, -.105), puff=.004, dens=1.):
+        """What is left round a bald head: one soft mass combed back over the ears, with a little loose hair at its edges."""
+        fd = s.back(); s.strokes(fd, .018, 7000, fade=.9); s.cap(B, off=.0040, puff=puff, K=14, cols=3, rows=9, groove=.0030, bridge=False, cut=.40); f2 = lambda P, N: fd(P, N) * [1, 1, .55] + np.stack([0 * P[:, 0], -.6 * smooth(1.70, 1.62, P[:, 1]), 0 * P[:, 0]], 1); kw = dict(nmix=.92, tilt=.06, taper=(.85, .30), ao0=.95, lim=.0875)
+        s.comb(.0125, L * 1.25, f2, .0050 + puff, .011, ('m1', 'm2', 'bl'), 3, .30, lambda P: dens * (1 - .6 * s.edge()) * s.offear(), .10, s.hug(.004 + puff), .12, jitter=.12, stiff=.8, **kw)
+        s.comb(.0100, L * 1.1, f2, .0045, .012, ('bl', 'bl2'), 3, .55, lambda P: smooth(1.625, 1.60, P[:, 1]) * (P[:, 2] < 0) * dens, .06, None, .06, jitter=.12, stiff=.8, **kw)
 
     def tieback(s, B, rad=.0145, off=(.0035, .0075), width=.017, wisps=0, puff=0., wl=.09, nseg=4):
         B = s.on_skull(B, .0085 + puff); fd, B = s.tied(B); hg = s.hug(.0002 + puff); ln = lambda P: np.linalg.norm(P - B, axis=1) * 1.16 + .012

@@ -18,6 +18,8 @@ def person(p, seed=1, quick=False, log=print):
     bc = p.get('beardcol')
     if bc:
         for k in ('bd', 'bd2', 'bl', 'bl2', 'tf', 'tf2', 'cb'): cols[k] = dict(dict(hc), **bc)
+        b_ = dict(dict(hc), **bc); g = b_.get('grey', 0); gc = b_.get('greycol', [170, 166, 160]); mixc = lambda c: [int(x * (1 - .55 * g) + y * .55 * g) for x, y in zip(c, gc)]; soft = dict(b_, base=mixc(b_['base']), tip=mixc(b_.get('tip', b_['base'])), grey=g * .35, var=.45)
+        for k in ('cb', 'bd', 'bd2', 'bl', 'bl2'): cols[k] = soft
     if p.get('furcol'): cols['fu'] = p['furcol']
     at = hr.Atlas(TILES, 512, None, cols, seed + 7); H = Hair(f, pm, r, at, seed + 11, None); H.hc = hc; H.hb = dict(dict(hc), **(bc or {})); w.hair = H
     if 'under' in p: p['under'](w, H)

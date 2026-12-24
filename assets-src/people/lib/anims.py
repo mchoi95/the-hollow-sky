@@ -292,7 +292,7 @@ def measure(name, q, pel, loop, opt):
         for sd in 'lr':
             for j in ('ball', 'foot'):
                 p = P[:, IDX[f'{j}_{sd}']]; vz = -np.gradient(p[:, 2]) * FPS; lo = p[:, 1].min(); k = p[:, 1] < lo + .022; v.append(vz[k & (vz > 0)])
-        m['speed'] = round(float(np.median(np.concatenate(v))), 2)
+        v = np.concatenate(v); m['speed'] = round(float(np.median(v[v > .75 * np.percentile(v, 95)])), 2)
     if name.startswith('sword_') and name != 'sword_idle' and 'rec' not in name or name in ('chop', 'shield_bash', 'unsaid_scratch', 'spell_shoot', 'throw'):
         side = 'l' if name == 'shield_bash' else 'r'; gp, gq = grips(q, pel)['grip_' + side]; tip = gp + qrot(gq, np.tile([0, .85 if 'sword' in name or name == 'chop' else .05, 0], (F, 1))); sp = np.linalg.norm(np.gradient(tip, axis=0), axis=1) * FPS; from_ = np.array([sp[max(i - 1, 0):i + 2].mean() for i in range(F)]); pk = [i for i in range(1, F - 1) if from_[i] >= from_[i - 1] and from_[i] > from_[i + 1] and from_[i] > .62 * from_.max()]; o = []
         for i in pk:
@@ -349,4 +349,4 @@ if __name__ == '__main__':  # python anims.py [clip,...] : named clips only are 
     if only:
         write_anims(WORK + '/raw/anims_t.glb', C)
         if os.path.exists(pk): full = pickle.load(open(pk, 'rb')); full.update(C)
-    if not only or os.path.exists(pk): pickle.dump(full, open(pk, 'wb')); p = WORK + '/raw/anims.glb'; write_anims(p, full); json.dump({n: dict(duration=round((len(c['q']) - 1) / FPS, 3), loop=c['loop'], source=c['src'], **{k: c[k] for k in ('speed', 'hits', 'note') if k in c}) for n, c in full.items()}, open(p.replace('.glb', '.json'), 'w'), indent=1); print(os.path.getsize(p), round(time.time() - t0, 1))
+    if not only or os.path.exists(pk): pickle.dump(full, open(pk, 'wb')); p = WORK + '/raw/anims.glb'; write_anims(p, full); tr = lambda c: (lambda d: dict(travel=[round(float(d[-1][0]), 2), round(float(d[-1][2]), 2)]) if np.hypot(d[:, 0], d[:, 2]).max() > .35 else {})(c['pel'] - c['pel'][0]); json.dump({n: dict(duration=round((len(c['q']) - 1) / FPS, 3), loop=c['loop'], source=c['src'], **tr(c), **{k: c[k] for k in ('speed', 'hits', 'note') if k in c}) for n, c in full.items()}, open(p.replace('.glb', '.json'), 'w'), indent=1); print(os.path.getsize(p), round(time.time() - t0, 1))

@@ -87,10 +87,10 @@ def ao_points(S, P, N, scale=1., dirs=14):
         # the ground takes light too
         gy = np.clip((-dd[:, 1])*1.0, 0, 1); near = np.exp(-np.clip(P[:, 1], 0, None)/(.5*scale)); vis = vis*(1-.45*gy*near-.15*gy); acc += vis*w; wt += w
     return np.clip(acc/np.maximum(wt, 1e-6), 0, 1)
-def hair_tile(s, t, seed, n=30, tip=(.45, 1.0), spread=.42, wid=.030, lean=.10, base=.80, clumps=5, root=.30):
+def hair_tile(s, t, seed, n=30, tip=(.45, 1.0), spread=.42, wid=.030, lean=.10, base=.80, clumps=5, root=.30, wave=.022, crimp=(3, 7)):
     """one tuft of hair on a card: a few clumps of fine strands. s across 0..1, t root..tip 0..1 -> alpha, height, strand random"""
     r = np.random.default_rng(seed); al = np.zeros(len(s)); hh = np.zeros(len(s)); rr = np.zeros(len(s)); key = np.full(len(s), -1.); x = s-.5; bl = r.normal(0, lean); cx = np.linspace(-1, 1, clumps)*base*.5; cl = r.uniform(*tip, clumps); cl[r.integers(clumps)] = tip[1]; cd = cx*spread*1.5+r.normal(0, .06, clumps)+bl
     for i in range(n):
-        k0 = i % clumps; x0 = cx[k0]+r.normal(0, base*.5/clumps*.95); x0 = float(np.clip(x0, -.46, .46)); x1 = cd[k0]+r.normal(0, .028); ln = cl[k0]*r.uniform(.74, 1.0); w0 = wid*r.uniform(.6, 1.35); u = t/ln; wv = .022*np.sin(u*r.uniform(3, 7)+r.uniform(0, 6)); c = x0+(x1-x0)*np.clip(u, 0, 1.2)**1.35+wv*u; t0 = r.uniform(0, root)*(.35+.65*abs(x0)*2); w = w0*np.clip(1-u, 0, 1)**.45*(1+.7*np.clip(1-u*2.2, 0, 1))*np.clip((t-t0)/.10+.25, 0, 1); e = np.abs(x-c)/np.maximum(w, 1e-4); a = np.clip((1-e)/.30, 0, 1)*(u < 1)*np.clip((t-t0)/.03+1, 0, 1); k = r.random()
+        k0 = i % clumps; x0 = cx[k0]+r.normal(0, base*.5/clumps*.95); x0 = float(np.clip(x0, -.46, .46)); x1 = cd[k0]+r.normal(0, .028); ln = cl[k0]*r.uniform(.74, 1.0); w0 = wid*r.uniform(.6, 1.35); u = t/ln; wv = wave*np.sin(u*r.uniform(*crimp)+r.uniform(0, 6)); c = x0+(x1-x0)*np.clip(u, 0, 1.2)**1.35+wv*u; t0 = r.uniform(0, root)*(.35+.65*abs(x0)*2); w = w0*np.clip(1-u, 0, 1)**.45*(1+.7*np.clip(1-u*2.2, 0, 1))*np.clip((t-t0)/.10+.25, 0, 1); e = np.abs(x-c)/np.maximum(w, 1e-4); a = np.clip((1-e)/.30, 0, 1)*(u < 1)*np.clip((t-t0)/.03+1, 0, 1); k = r.random()
         m = (a > .5) & (k > key); key[m] = k; al = np.maximum(al, a); hh[m] = np.sqrt(np.clip(1-e*e, 0, 1))[m]*(.45+.55*k); rr[m] = k
     return al, hh, rr

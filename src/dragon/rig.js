@@ -9,9 +9,10 @@ export const gltf = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const D2R = Math.PI / 180, _e = new T.Euler(), _q = new T.Quaternion(), _q2 = new T.Quaternion(), _a = new T.Vector3(), _b = new T.Vector3(), _c = new T.Vector3(), _d = new T.Vector3(), _m = new T.Matrix4(), _m2 = new T.Matrix4();
 export const SEAT = new T.Vector3(0, 3.52, 1.98);
 /** packed files store positions as small integers with the scale hidden in the bind matrices; undo that so shaders can think in metres */
-export function dequant(scene) {
-  scene.updateMatrixWorld(true); scene.traverse((o) => { if (!o.isSkinnedMesh) return; const p = o.geometry.getAttribute('position'); if (p.array instanceof Float32Array) return; const sk = o.skeleton, D = new T.Matrix4().multiplyMatrices(sk.bones[0].matrixWorld, sk.boneInverses[0]); // at rest bone*inverse = the packing transform
-    const n = p.count, a = new Float32Array(n * 3), v = new T.Vector3(); for (let i = 0; i < n; i++) { v.fromBufferAttribute(p, i).applyMatrix4(D); a[i * 3] = v.x; a[i * 3 + 1] = v.y; a[i * 3 + 2] = v.z; } o.geometry.setAttribute('position', new T.BufferAttribute(a, 3)); const iv = D.clone().invert(); sk.boneInverses = sk.boneInverses.map((m) => m.clone().multiply(iv)); o.geometry.computeBoundingSphere(); });
+export function dequant(scene) { // several meshes may hang on one skeleton, and faces carry their expressions packed the same way
+  const done = new Map(), v = new T.Vector3(); scene.updateMatrixWorld(true); scene.traverse((o) => { if (!o.isSkinnedMesh) return; const p = o.geometry.getAttribute('position'); if (p.array instanceof Float32Array) return; const sk = o.skeleton; let D = done.get(sk); if (!D) { D = new T.Matrix4().multiplyMatrices(sk.bones[0].matrixWorld, sk.boneInverses[0]); /* at rest bone*inverse = the packing transform */ done.set(sk, D); const iv = D.clone().invert(); sk.boneInverses = sk.boneInverses.map((m) => m.clone().multiply(iv)); }
+    const un = (q, L) => { const n = q.count, a = new Float32Array(n * 3), e = D.elements; for (let i = 0; i < n; i++) { v.fromBufferAttribute(q, i); if (L) v.set(v.x * e[0] + v.y * e[4] + v.z * e[8], v.x * e[1] + v.y * e[5] + v.z * e[9], v.x * e[2] + v.y * e[6] + v.z * e[10]); else v.applyMatrix4(D); a[i * 3] = v.x; a[i * 3 + 1] = v.y; a[i * 3 + 2] = v.z; } return new T.BufferAttribute(a, 3); };
+    o.geometry.setAttribute('position', un(p)); const M = o.geometry.morphAttributes; if (M.position) M.position = M.position.map((q) => (q.array instanceof Float32Array ? q : un(q, 1))); o.geometry.computeBoundingSphere(); });
 }
 let SRC = null;
 export async function loadDragon(q) {

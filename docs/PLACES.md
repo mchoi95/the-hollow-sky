@@ -56,6 +56,19 @@ through the front door; the player stands at `ring_spot`. `bell_big` is the plai
 | `bell_big_clapper` | bells.glb | 0.5 x 0.5, 0.0 | 169 / 87 | - | - | hang at bell_big anchor clapper |
 | `bell_small` | bells.glb | 1.2 x 1.0, 0.2 | 1440 / 411 | - | - | 0.9 m bell on a short beam; origin on the beam |
 | `bell_rope` | bells.glb | 0.1 x 0.1, 0.0 | 219 | - | - | 17.2 m rope with woollen grip, origin at the top |
+| `low_house_a` | lowlantern.glb | 7.8 x 10.0, 7.9 | 9682 / 1743 | (-0.9, 1.4, 3.7) | join 1, window 3, smoke 1, signal 3, light 1, ladder 1 | y=0 water surface; deck +1.40; legs to -4 m; join anchor at the front edge |
+| `low_house_a_burnt` | lowlantern.glb | 7.5 x 9.9, 7.4 | 5870 / 1053 | - | join 1, ember 1 | y=0 water surface; deck +1.40; legs to -4 m; join anchor at the front edge |
+| `low_house_b` | lowlantern.glb | 13.2 x 9.5, 8.2 | 14770 / 2355 | (-2.9, 1.4, 3.2) (2.6, 1.4, 3.2) | join 3, window 7, signal 3, smoke 1, light 2, ladder 1 | y=0 water surface; deck +1.40; joins front and both sides |
+| `low_house_b_burnt` | lowlantern.glb | 13.0 x 9.3, 8.0 | 8106 / 1374 | - | join 3, ember 2 | y=0 water surface; deck +1.40; joins front and both sides |
+| `low_house_c` | lowlantern.glb | 9.2 x 9.7, 11.2 | 10690 / 2124 | (0, 1.4, 3.6) | join 4, window 4, light 2, signal 1, smoke 1, ladder 1 | the lamp house; y=0 water surface; deck +1.40; joins on all four sides |
+| `low_house_c_burnt` | lowlantern.glb | 9.2 x 9.3, 9.8 | 7738 / 1415 | - | join 4, light 1, signal 1, ember 1 | the lamp house; y=0 water surface; deck +1.40; joins on all four sides |
+| `walk_straight` | lowlantern.glb | 8.0 x 2.7, 2.5 | 1838 / 316 | - | join 2, mooring 2 | 8 m along x, 2.4 m wide, deck +1.40 |
+| `walk_corner` | lowlantern.glb | 4.0 x 4.1, 4.3 | 1901 / 395 | - | join 2, light 1 | 4 x 4 m landing, open to +x and +z |
+| `walk_t` | lowlantern.glb | 4.0 x 4.1, 4.3 | 1683 / 343 | - | join 3, light 1 | 4 x 4 m landing, open to -x, +x and +z |
+| `walk_landing` | lowlantern.glb | 4.2 x 7.2, 4.3 | 2974 / 601 | - | join 1, light 1, boat 1, mooring 2 | 4 x 4 m end piece, open to -x; stairs at +z down to a mooring stage at +0.38 |
+| `water_lantern` | lowlantern.glb | 1.1 x 0.3, 3.9 | 684 / 105 | - | light 1, mooring 1 | stands in water, legs to -4 m |
+| `fish_weir` | lowlantern.glb | 8.1 x 0.5, 0.9 | 982 / 232 | - | - | 8 m along x, stands in water, foot -3.4 m |
+| `talk_line` | lowlantern.glb | 8.2 x 0.2, 3.2 | 2204 / 672 | - | signal 8 | 8 m along x; y=0 is the deck |
 | `barrel` | props.glb | 0.7 x 0.7, 0.9 | 444 / 62 | - | - |  |
 | `barrel_open` | props.glb | 0.7 x 0.7, 0.7 | 444 / 86 | - | - |  |
 | `barrels_group` | props.glb | 1.4 x 1.4, 0.9 | 1332 / 186 | - | - |  |
@@ -92,6 +105,21 @@ through the front door; the player stands at `ring_spot`. `bell_big` is the plai
 | `rowboat_a` | props.glb | 1.5 x 5.5, 1.4 | 2218 / 251 | - | seat 1, mooring 1 | origin at keel; floats with waterline at y=0.22 |
 | `rowboat_b` | props.glb | 1.7 x 6.5, 1.4 | 2139 / 250 | - | seat 1, mooring 1 | origin at keel; waterline y=0.24 |
 | `cobble_apron` | props.glb | 8.0 x 8.0, 0.1 | 288 / 32 | - | - | 8 m paving patch |
+| `sker_house_a` | skerrow.glb | 14.6 x 8.6, 6.0 | 6357 / 932 | (-2.2, 0, 2.9) | window 2, byre_door 1, smoke 1, light 1 | long hall with byre; back eave comes down to the hill, sink the back 0.5 m into a slope if you can |
+| `sker_house_a_burnt` | skerrow.glb | 14.4 x 8.2, 5.3 | 5885 / 503 | - | ember 1 | long hall with byre; back eave comes down to the hill, sink the back 0.5 m into a slope if you can |
+| `sker_house_b` | skerrow.glb | 10.2 x 9.0, 6.0 | 7587 / 822 | (0.9, 0, 3) | window 1, smoke 1, light 1 | croft, boulder built into the right wall |
+| `sker_house_b_burnt` | skerrow.glb | 9.2 x 8.4, 5.2 | 4879 / 353 | - | ember 1 | croft, boulder built into the right wall |
+| `sker_house_c` | skerrow.glb | 9.1 x 8.5, 4.9 | 4488 / 639 | (0, 0, 3.5) | window 2, light 1 | store house, gable front, turf to the ground both sides |
+| `sker_house_c_burnt` | skerrow.glb | 6.5 x 7.2, 4.1 | 3771 / 329 | - | ember 1 | store house, gable front, turf to the ground both sides |
+| `fold_wall` | skerrow.glb | 8.0 x 1.1, 1.5 | 727 / 10 | - | - | 8 m along x, tiles; foot -0.4 m |
+| `fold_wall_gate` | skerrow.glb | 8.0 x 1.1, 1.8 | 885 / 68 | (0, 0, 0.6) | - | 8 m along x with a hurdle gate |
+| `fold_wall_corner` | skerrow.glb | 3.6 x 3.6, 1.5 | 296 / 40 | - | join 2 | quarter turn, radius 3 m, see join anchors |
+| `regret_cairn_a` | skerrow.glb | 3.0 x 2.9, 2.0 | 3734 / 40 | - | lay_stone 1 |  |
+| `regret_cairn_b` | skerrow.glb | 2.6 x 2.5, 1.4 | 2305 / 40 | - | lay_stone 1 |  |
+| `regret_cairn_c` | skerrow.glb | 3.7 x 4.0, 4.2 | 6911 / 52 | - | lay_stone 1 |  |
+| `regret_row` | skerrow.glb | 7.4 x 1.8, 0.8 | 2274 / 16 | - | lay_stone 1 | 7 m long low bank of laid stones |
+| `hoarback_shelter` | skerrow.glb | 8.9 x 5.8, 3.7 | 2867 / 373 | - | beast 1, hay 1 | open to +z, room for two beasts |
+| `felt_tent` | skerrow.glb | 5.3 x 5.0, 3.5 | 1376 / 262 | (0, 0, 2.9) | smoke 1 |  |
 | `tolven_house_a` | tolven_houses.glb | 7.6 x 10.4, 11.1 | 8143 / 1146 | (-1.4, 0, 4.7) | window 10, smoke 1, light 1 | two storeys and attic, gable to the street, jettied |
 | `tolven_house_a_burnt` | tolven_houses.glb | 7.0 x 11.0, 9.7 | 5206 / 1112 | - | ember 1, smoke 1 | two storeys and attic, gable to the street, jettied |
 | `tolven_house_b` | tolven_houses.glb | 6.4 x 10.2, 13.2 | 8263 / 1165 | (1.4, 0, 4.1) | window 8, smoke 1 | three narrow storeys, shop counter, hoist |

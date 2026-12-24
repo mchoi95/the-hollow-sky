@@ -1,9 +1,9 @@
 """Skerrow: turf-roofed steading of the hoarback herders, half sunk in the hill. y=0 is the ground outside the door."""
 import sys,os; sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'../lib'))
 from out import *; from shell import *; from tolven_houses import clad; from tolven_town import basket,barrel,bench; from props import lantern_glass
-def fieldwall(k,a,b,h,th=.9,course=.34,batter=.16,cap=True,h1=None,g=.18,both=True,end=(0,0),cell=.85):
+def fieldwall(k,a,b,h,th=.9,course=.34,batter=.16,cap=True,h1=None,g=.18,both=True,end=(0,0),cell=.85,hf=None):
     """drystone wall: leaning, bumpy faces with bigger stones standing proud and a rough cope. a,b=(x,z), front = +normal"""
-    a=np.asarray(a,float);b=np.asarray(b,float);L=np.linalg.norm(b-a);d=(b-a)/L; k.push((a[0],0,a[1]),np.arctan2(-d[1],d[0])); h1=h if h1 is None else h1; H=lambda x:h+(h1-h)*x/L; o=k.r.uniform(0,1,2); r=k.r
+    a=np.asarray(a,float);b=np.asarray(b,float);L=np.linalg.norm(b-a);d=(b-a)/L; k.push((a[0],0,a[1]),np.arctan2(-d[1],d[0])); h1=h if h1 is None else h1; H=hf if hf is not None else (lambda x:h+(h1-h)*x/L); o=k.r.uniform(0,1,2); r=k.r
     n=max(2,int(round(L/cell)))+1 if not k.lod else 2; X=np.linspace(0,L,n); vs=np.linspace(0,1,max(3,int((h+.4)/.7)+1) if not k.lod else 2)
     for s in ((1,-1) if both else (1,)):
         P=np.array([[(x,-.4+(H(x)+.4)*v,s*(th/2-batter*v)) for x in X] for v in vs]); 
@@ -28,14 +28,15 @@ def fieldwall(k,a,b,h,th=.9,course=.34,batter=.16,cap=True,h1=None,g=.18,both=Tr
             while y<H(x)-.05: hh=min(r.uniform(.26,.42),H(x)-y+.05); k.block((x-s*.16,y+hh/2,0),(r.uniform(.34,.5),hh-.012,th-2*batter*max(0,y/h)+.05),'block',ch=.05,jit=.03,g=g); y+=hh
         else: k.quad('stone',[(x,-.4,s*th/2),(x,-.4,-s*th/2),(x,H(x),-s*(th/2-batter)),(x,H(x),s*(th/2-batter))],n=(s,0,0),g=g)
     k.single=False; k.pop()
-def turfroof(k,a,b,c,ye,yr,rc=1.2,up=.0,n=46,brow=(),th=.42,g=.10,ground=(),sag=.0):
-    """turf shell. ground: list of (x,z,radius,drop): the eave sinks there until it meets the hill"""
+def sinkf(z,b): return np.clip((1.2-np.asarray(z,float))/(1.2+b),0,1)**1.15
+def turfroof(k,a,b,c,ye,yr,rc=1.2,up=.0,n=46,brow=(),th=.42,g=.10,sink=0.,sag=.0):
+    """turf shell. sink: how far the eave drops towards the back, where the roof runs into the hill"""
     n=n if not k.lod else 20; O,per=rrect(a,b,rc,n); E=np.stack([O[:,0],np.full(n+1,ye),O[:,1]],1); Rx=np.clip(O[:,0],-c,c); R=np.stack([Rx,yr+up*(Rx/max(c,.1))**2-sag*(1-(Rx/max(c,.1))**2),0*Rx],1); lift=np.zeros(n+1)
     for x0,w,h,s in brow: lift+=h*np.exp(-((O[:,0]-x0)/w)**4)*(O[:,1]*s>b*.7)
-    for x0,z0,w,h in ground: lift-=h*np.exp(-(((O[:,0]-x0)**2+(O[:,1]-z0)**2)/w**2)**1.5)
+    lift-=sink*sinkf(O[:,1],b)
     if k.burnt:
         from lowlantern import rafters
-        rafters(k,E+V(0,.05,0),R,.45); shellroof(k,E,R,per,'burnt',th*.6,g=0,nv=6,soffit=.3,hole=lambda x,y,z:noise3(np.array([[x,y*.6,z]]),.22,1)[0]>-.30,lump=.12); return
+        rafters(k,E+V(0,.05,0),R,.5,f0=.38); shellroof(k,E,R,per,'burnt',th*.6,g=0,nv=6,soffit=.3,hole=lambda x,y,z:noise3(np.array([[x,y*.6,z]]),.22,1)[0]>-.30,lump=.12); return
     shellroof(k,E,R,per,'turf',th,g=g,lift=lift,sw=.06,lump=.13,rag=.09,soffit=1.6,moss=.5,crest=True,top=.93)
 def deadlow(k,x,z,h=2.0,w=.2): k.beam((x,-.4,z),(x,h,z),w,w,TB(k),minlod=.05)
 def front(k,W,h,door,wins=(),seed=0,z=0,ms=.5):
@@ -64,15 +65,15 @@ def shell_cols(k,W,D,h,th,door,zf):
     else: k.cbox((0,h/2+.4,-(D/2-zf)/2),(W+2*th,h+.8,D/2+zf+th))
 def walls3(k,W,D,h,zf,th=1.0,cheek=1.2):
     """U of drystone round the house; front ends flank the timber front"""
-    X=W/2+th/2; bh=h if not k.burnt else h*.9
-    fieldwall(k,(X,zf+cheek),(X,-D/2-th*.5),bh,th=th,course=.40,both=True,cap=k.burnt,end=(1,0)); fieldwall(k,(-X,-D/2-th*.5),(-X,zf+cheek),bh,th=th,course=.40,both=True,cap=k.burnt,end=(0,1)); fieldwall(k,(X,-D/2-th/2),(-X,-D/2-th/2),bh,th=th,course=.42,both=True,cap=k.burnt)
+    X=W/2+th/2; b=D/2+1.6; zz=lambda z:h-1.12*sinkf(z,b); L=zf+cheek+D/2+th*.5
+    fieldwall(k,(X,zf+cheek),(X,-D/2-th*.5),h,th=th,cap=k.burnt,end=(1,0),hf=lambda x:zz(zf+cheek-x)); fieldwall(k,(-X,-D/2-th*.5),(-X,zf+cheek),h,th=th,cap=k.burnt,end=(0,1),hf=lambda x:zz(-D/2-th*.5+x)); fieldwall(k,(X,-D/2-th/2),(-X,-D/2-th/2),zz(-D/2-th/2),th=th,cap=k.burnt)
 def house_a(k):
     """the long hall: people at one end, beasts at the other, roof to the ground behind"""
     W,D,h,zf,ck=11.0,4.6,2.05,2.3,1.1; walls3(k,W,D,h,zf,cheek=ck)
     with face(k,(0,0,zf),0): front(k,W,h+.15,-2.2,[(.6,1.2,1.0,.6),(-4.4,1.2,.8,.55)]); 
     if not k.burnt: 
         with face(k,(3.7,0,zf+.03),0): k.door((0,0,0),1.5,1.7,anchor='byre_door',iron=True)
-    turfroof(k,W/2+1.55,D/2+1.6,4.4,2.06,5.25,rc=1.5,sag=.16,n=56,brow=((-2.2,1.5,.26,1),(3.7,1.4,.16,1)),ground=((-6.5,-4,2.6,1.45),(0,-4.1,7.5,1.35),(6.5,-4,2.6,1.45)))
+    turfroof(k,W/2+1.55,D/2+1.6,4.4,2.06,5.25,rc=1.5,sag=.16,n=56,brow=((-2.2,1.5,.26,1),(3.7,1.4,.16,1)),sink=1.35)
     shell_cols(k,W,D,h,1.0,(-2.2,1.08),zf); steps(k,-2.2,zf+.2)
     if k.burnt: mound(k,W-1.,D-1,.45); debris(k,W-2,D-1,14,h=.4); k.anchor('ember',(1,.5,0),(0,1,0)); return
     smokehood(k,(-1.2,5.35,0)); skull(k,(-3.3,1.62,zf+1.12),1.0); posts(k,[-5.3,-3.3,-1.1,1.7,5.3],zf+.98,1.93);
@@ -93,7 +94,7 @@ def house_b(k):
     """small round-shouldered croft with a stone porch, a boulder built into its wall"""
     W,D,h,zf,ck=6.4,4.8,1.95,2.4,1.15; walls3(k,W,D,h,zf,cheek=ck)
     with face(k,(0,0,zf),0): front(k,W,h+.15,.9,[(-1.5,1.2,1.0,.6)])
-    turfroof(k,W/2+1.5,D/2+1.6,1.7,2.02,5.15,rc=2.3,n=46,brow=((.9,1.4,.28,1),),ground=((0,-4.2,4.5,1.35),(-4.6,-2.5,2.4,1.2)))
+    turfroof(k,W/2+1.5,D/2+1.6,1.7,2.02,5.15,rc=2.3,n=46,brow=((.9,1.4,.28,1),),sink=1.35)
     if not k.burnt: k.push((W/2+1.75,0,-.6),np.pi/2); stack(k); k.push((1.35,0,.05)); stack(k); k.pop(); k.pop()
     shell_cols(k,W,D,h,1.0,(.9,1.08),zf); steps(k,.9,zf+.2)
     if k.burnt: mound(k,W-1.,D-1,.45); debris(k,W-1.5,D-1,10,h=.4); k.anchor('ember',(.5,.5,0),(0,1,0)); return
@@ -117,7 +118,7 @@ def house_c(k):
             if yaw==0: [k.beam((s*.67,-.2,.06),(s*.67,2.02,.06),.17,.18,TB(k),up=(0,0,1),minlod=.05) for s in (-1,1)]
             k.beam((-1.95,2.09,.07),(1.95,2.09,.07),.17,.18,TB(k),minlod=.05); k.beam((0,2.6,.06),(0,yr-.1,.06),.15,.15,TB(k),up=(0,0,1),minlod=.05)
             if yaw==0 and not k.burnt: 
-                k.door((0,0,.0),1.12,1.93,frame=False); k.window((-.72,2.62,.03),.5,.45,shutters=False,frame=.08); k.window((.72,2.62,.03),.5,.45,shutters=False,frame=.08)
+                k.door((0,0,.0),1.12,1.93,frame=False); [k.window((x,2.62,.05),.5,.45,shutters=False,frame=.08,depth=-.01) for x in (-.72,.72)]
                 if not k.lod: k.quad('carving',[(-1.6,2.005,.17),(1.6,2.005,.17),(1.6,2.175,.17),(-1.6,2.175,.17)],uv=[[0,.86],[1,.86],[1,.765],[0,.765]],g=0)
     if k.burnt: 
         k.push((0,0,0),np.pi/2); from_br(k,D-1,W+.6,h,np.arctan2(2.75,W/2+.55)); k.pop(); mound(k,W-.6,D-1.4,.4); debris(k,W-1,D-2,10,h=.4); k.anchor('ember',(0,.5,0),(0,1,0)); [k.cbox((s*X,h/2,0),(.95,h,D)) for s in (-1,1)]; k.cbox((0,h,-gz),(W,2*h,.3)); [k.cbox((s*1.4,h,gz),(1.5,2*h,.3)) for s in (-1,1)]; return
@@ -132,9 +133,9 @@ def house_c(k):
             q=[f(a),f(b),b,a]; k.quad('turf',q if sg>0 else q[::-1],n=(0,0,sg),g=.25,aoff=.1)
         for s in (-1,1):   # barge boards follow the curve
             xs=np.linspace(W/2+.75,.0,4); pts=[V(s*x,under(x)+.13,z+sg*.05) for x in xs]; [k.beam(p,q+(q-p)*.02,.06,.26,'planks',ch=.012,minlod=.05) for p,q in zip(pts[:-1],pts[1:])]
-            a,b=[(s*x,under(x)+.06) for x in (W/2+.4,0)]; zi=sg*(gz-.05); q=[(a[0],a[1],z),(a[0],a[1],zi),(b[0],b[1],zi),(b[0],b[1],z)]; k.quad('planks',q if s*sg>0 else q[::-1],n=(-s*.7,-.7,0),ao=.35)
+            a,b=[(s*x,under(x)+.06) for x in (W/2+.4,0)]; zi=sg*(gz-.05); q=[(a[0],a[1],z),(a[0],a[1],zi),(b[0],b[1],zi),(b[0],b[1],z)]; k.quad('planks',q,n=(-s*.7,-.7,0),ao=.35); k.quad('planks',q[::-1],n=(-s*.7,-.7,0),ao=.35)
     for s in (-1,1): k.beam((s*.40,yr-.55,zf+.10),(-s*.42,yr+.75,zf+.10+.05*s),.10,.13,'timber',taper=.6,minlod=.05)
-    skull(k,(0,yr-.75,zf+.16),.95); lamp(k,.98,1.62,gz+.42); steps(k,0,gz+.1); k.cbox((0,1.5,0),(W+2.0,3.0,2*gz)); k.push((-1.55,0,D/2+.55)); barrel(k,.29,.8); k.pop(); basket(k,(1.6,0,D/2+.6),.27,.28)
+    skull(k,(0,yr-.38,zf+.24),.95); lamp(k,.98,1.62,gz+.42); steps(k,0,gz+.1); k.cbox((0,1.5,0),(W+2.0,3.0,2*gz)); k.push((-1.55,0,D/2+.55)); barrel(k,.29,.8); k.pop(); basket(k,(1.6,0,D/2+.6),.27,.28)
 def from_br(k,L,S,y,p): from tolven_houses import burnt_roof; burnt_roof(k,L,S,y,p,keep=.5)
 def fold(k,gate=False):
     """8 m of drystone fold wall that tiles; both ends stop flush at x=+-4"""
@@ -173,7 +174,7 @@ def shelter(k):
     W,D=8.0,4.4; fieldwall(k,(W/2,-D/2),(-W/2,-D/2),1.9,th=.95,cap=False); 
     for s in (-1,1): a,b=(s*W/2,-D/2),(s*W/2,.2); a,b=(b,a) if s>0 else (a,b); fieldwall(k,a,b,1.5 if s>0 else 1.9,h1=1.9 if s>0 else 1.5,th=.8,course=.40,end=((1,0) if s>0 else (0,1)))
     xs=np.linspace(-W/2+.3,W/2-.3,4); [(k.tube([(x,-.4,D/2-.2),(x+k.r.uniform(-.08,.08),1.4,D/2-.2),(x,2.75,D/2-.2)],[.15,.13,.12],'timber',7,minlod=.05),[k.tube([(x,2.2,D/2-.2),(x+s*.42,2.86,D/2-.2)],[.08,.05],'timber',5) for s in (-1,1)],k.ccyl((x,0,D/2-.2),.15,2.8)) for x in xs]
-    k.beam((-W/2-.2,2.85,D/2-.2),(W/2+.2,2.85,D/2-.2),.22,.24,'timber',minlod=.05); m=9 if not k.lod else 0; [k.beam((x,1.95,-D/2-.4),(x,3.05,D/2+.45),.13,.15,'timber') for x in np.linspace(-W/2,W/2,m)] if m else None
+    k.beam((-W/2-.2,2.85,D/2-.2),(W/2+.2,2.85,D/2-.2),.22,.24,'timber',minlod=.05); m=9 if not k.lod else 0; [k.beam((x,2.17,-D/2-.4),(x,3.19,D/2+.45),.13,.15,'timber') for x in np.linspace(-W/2,W/2,m)] if m else None
     n=14 if not k.lod else 5; vs=np.linspace(0,1,6 if not k.lod else 3); X=np.linspace(-W/2-.45,W/2+.45,n); f=lambda x,v:V(x,2.10+1.12*v,-D/2-.75+(D+1.35)*v); P=np.array([[f(x,v)+V(0,.36,0) for x in X] for v in vs]); q=noise3(P.reshape(-1,3),.6,1).reshape(P.shape[:2]); P[...,1]+=q*.09*(k.lod==0); e=np.array([[0,-.10,0]]); P[:,0]-=[0,.12,0];P[:,-1]-=[0,.12,0]
     G=np.clip(.10+noise3(P.reshape(-1,3),.3,2).reshape(P.shape[:2])*.5,0,1); k.grid('turf',P,np.stack([P[...,0]/2.2,P[...,2]/2.2],-1),flip=np.cross(P[0,1]-P[0,0],P[1,0]-P[0,0])[1]<0,g=G,aoff=.2); B=np.array([[f(x,v)+V(0,.10,0) for x in X] for v in vs]); k.quad('planks',[B[0,0],B[0,-1],B[-1,-1],B[-1,0]],n=(0,-1,.2),rotuv=False,g=.1)
     for row,rb,nn in ((P[-1],B[-1],V(0,0,1)),(P[0],B[0],V(0,0,-1))): [k.quad('turf',[rb[i],rb[i+1],row[i+1],row[i]] if nn[2]>0 else [rb[i+1],rb[i],row[i],row[i+1]],n=nn,g=.3,aoff=.1) for i in range(n-1)]
@@ -196,8 +197,8 @@ def tent(k):
     k.tube([(R*.18*np.sin(a),2.70,R*.18*np.cos(a)) for a in np.linspace(0,2*np.pi,11)],.05,'timber',5,cap=False,minlod=.02); [k.tube([(R*.17*np.sin(a),2.62,R*.17*np.cos(a)),(-R*.10*np.sin(a),3.35+.1*np.sin(a*3),-R*.10*np.cos(a))],[.035,.022],'timber',5,minlod=.02) for a in np.arange(7)*2*np.pi/7]
     for i in range(10): a=i*2*np.pi/10+.3; (k.block((R*1.10*np.sin(a),.08,R*1.10*np.cos(a)),(.38,.2,.28),'block',yaw=a,ch=.05,jit=.05) if abs(((a+np.pi)%(2*np.pi))-np.pi)>.45 else None)
     k.anchor('smoke',(0,2.8,0),(0,1,0)); k.ccyl((0,0,0),R*1.02,2.6)
-H=dict(warp=.05,wf=.18,moss=.7,damp=.45)
-S_=dict(warp=0.,moss=.7,damp=.5)
+H=dict(warp=.05,wf=.18,moss=.6,damp=.4)
+S_=dict(warp=0.,moss=.5,damp=.3)
 ALL=[('sker_house_a',house_a,dict(H,burnt=True,seed=3,note='long hall with byre; back eave comes down to the hill, sink the back 0.5 m into a slope if you can')),('sker_house_b',house_b,dict(H,burnt=True,seed=6,note='croft, boulder built into the right wall')),('sker_house_c',house_c,dict(H,burnt=True,seed=9,note='store house, gable front, turf to the ground both sides')),
 ('fold_wall',fold,dict(S_,seed=2,note='8 m along x, tiles; foot -0.4 m')),('fold_wall_gate',lambda k:fold(k,True),dict(S_,seed=5,note='8 m along x with a hurdle gate')),('fold_wall_corner',foldc,dict(S_,seed=7,note='quarter turn, radius 3 m, see join anchors')),
 ('regret_cairn_a',lambda k:cairn(k,1.9,1.0),dict(S_,seed=4)),('regret_cairn_b',lambda k:cairn(k,1.25,.8),dict(S_,seed=8)),('regret_cairn_c',lambda k:cairn(k,2.9,1.35,arm=True),dict(S_,seed=11)),('regret_row',cairn_row,dict(S_,seed=12,note='7 m long low bank of laid stones')),
