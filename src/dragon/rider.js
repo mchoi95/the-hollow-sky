@@ -1,0 +1,13 @@
+import * as T from 'three';
+import { surface, register } from '../gfx/surface.js';
+/** A cloaked figure in the saddle until the real rider climbs up. */
+export function standIn(pipe) {
+  const g = new T.Group(), M = (c, r = 0.85, o = {}) => surface({ color: c, rough: r, snow: false, sheen: 1, ...o }); const wool = M([0.028, 0.032, 0.040]), hide = M([0.07, 0.042, 0.024], 0.6), steel = M([0.25, 0.26, 0.28], 0.38, { metal: 0.9 });
+  const add = (geo, mat, p, r = [0, 0, 0], s = [1, 1, 1]) => { const m = new T.Mesh(geo, mat); m.position.set(...p); m.rotation.set(...r); m.scale.set(...s); register(pipe, m); g.add(m); return m; }; const cap = (r, l) => new T.CapsuleGeometry(r, l, 6, 14);
+  add(cap(0.17, 0.34), wool, [0, 0.42, 0.02], [0.32, 0, 0], [1.12, 1, 0.86]); add(new T.SphereGeometry(0.155, 20, 16), wool, [0, 0.93, 0.20], [0.35, 0, 0], [0.98, 1.16, 1.12]); add(new T.SphereGeometry(0.16, 18, 12), wool, [0, 0.72, 0.13], [0, 0, 0], [1.5, 0.62, 1.0]);
+  for (const s of [1, -1]) { add(cap(0.068, 0.26), wool, [0.25 * s, 0.56, 0.24], [-1.0, 0, 0.28 * s]); add(cap(0.05, 0.24), hide, [0.22 * s, 0.38, 0.50], [-1.45, 0, -0.35 * s]); add(new T.SphereGeometry(0.055, 10, 8), hide, [0.15 * s, 0.38, 0.66]); add(cap(0.095, 0.32), hide, [0.33 * s, 0.05, 0.16], [-0.75, 0, 0.75 * s]); add(cap(0.075, 0.34), hide, [0.55 * s, -0.30, 0.16], [0.35, 0, 0.12 * s]); add(new T.SphereGeometry(0.09, 10, 8), hide, [0.58 * s, -0.55, 0.13], [0, 0, 0], [0.8, 0.7, 1.7]); }
+  add(new T.CylinderGeometry(0.018, 0.026, 0.95, 8), steel, [-0.05, 0.50, -0.23], [0.25, 0, 0.55]); add(new T.CylinderGeometry(0.02, 0.02, 0.24, 8), hide, [0.23, 0.95, -0.12], [0.25, 0, 0.55]);
+  // the cloak: a grid that remembers the wind
+  const W = 9, H = 14, geo = new T.PlaneGeometry(1, 1, W, H); const fl = { value: new T.Vector4(0, 0, 0, 0) }; const cl = surface({ color: [0.060, 0.012, 0.014], rough: 0.9, snow: false, side: T.DoubleSide, uniforms: { uCl: fl }, vertPars: 'uniform vec4 uCl;/* speed, time, roll, load */', vertMod: /* glsl */`{float x=position.x*2.,y=.5-position.y;float k=sat(uCl.x/26.);float w=mix(.24,.55,pow(y,.7));float L=1.55;float hang=mix(1.25,.10+.10*uCl.w,k);vec3 p=vec3(x*w,.80,-.10);float t=y*L;p.y-=t*sin(hang);p.z-=t*cos(hang)+.10*(1.-abs(x))*y;float a=y*y*(.10+.24*k);float ph=y*(6.+3.*k)-uCl.y*(5.+uCl.x*.30);p.y+=sin(ph+x*1.3)*a*.75;p.x+=sin(ph*.7+1.)*a*.55-uCl.z*y*y*.7;p.z+=cos(ph*.9+x)*a*.3;p.y-=abs(x)*abs(x)*.10*(1.-y);transformed=p;objectNormal=normalize(vec3(.35*x,cos(hang)+cos(ph+x*1.3)*a*3.,-sin(hang)));}` });
+  const cm = add(geo, cl, [0, 0, 0]); cm.frustumCulled = false; g.userData.cloak = fl; return g;
+}

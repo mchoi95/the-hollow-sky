@@ -1,0 +1,75 @@
+{
+ "atlas_px": 2048,
+ "cell_px": 256,
+ "views": 8,
+ "albedo": "impostors_a.webp",
+ "normal": "impostors_n.webp",
+ "layout": "row = tree, column = view v. The view is drawn from a camera standing at yaw v*45 deg, i.e. at direction (sin a, 0, cos a) from the trunk in the tree's own space. Quad is size_m x size_m, trunk centred, quad bottom at ground_offset_m.",
+ "normal_space": "billboard view space: x right, y up, z towards the viewer. Ambient occlusion is already folded into the albedo.",
+ "trees": [
+  {
+   "tree": "spruce_a",
+   "row": 0,
+   "size_m": 25.214,
+   "ground_offset_m": -0.303,
+   "height_m": 24.48,
+   "radius_m": 4.06
+  },
+  {
+   "tree": "spruce_b",
+   "row": 1,
+   "size_m": 31.518,
+   "ground_offset_m": -0.378,
+   "height_m": 30.6,
+   "radius_m": 4.55
+  },
+  {
+   "tree": "spruce_c",
+   "row": 2,
+   "size_m": 17.86,
+   "ground_offset_m": -0.214,
+   "height_m": 17.34,
+   "radius_m": 3.68
+  },
+  {
+   "tree": "pine_a",
+   "row": 3,
+   "size_m": 20.856,
+   "ground_offset_m": -0.25,
+   "height_m": 20.25,
+   "radius_m": 6.37
+  },
+  {
+   "tree": "pine_b",
+   "row": 4,
+   "size_m": 16.423,
+   "ground_offset_m": -0.197,
+   "height_m": 15.95,
+   "radius_m": 7.59
+  },
+  {
+   "tree": "birch_a",
+   "row": 5,
+   "size_m": 12.446,
+   "ground_offset_m": -0.149,
+   "height_m": 12.08,
+   "radius_m": 4.21
+  },
+  {
+   "tree": "dead_a",
+   "row": 6,
+   "size_m": 13.25,
+   "ground_offset_m": -0.159,
+   "height_m": 12.86,
+   "radius_m": 4.15
+  },
+  {
+   "tree": "burnt_a",
+   "row": 7,
+   "size_m": 14.221,
+   "ground_offset_m": -0.171,
+   "height_m": 13.81,
+   "radius_m": 3.06
+  }
+ ]
+}

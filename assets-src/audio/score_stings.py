@@ -1,0 +1,46 @@
+"""STINGERS. All in the D world, so they can land over any of the loops. bell_restored is voiced as D-F-G-A-C-E so it agrees with every one of the seven bells."""
+from engine import *; import voices
+CY = "vcsl/Idiophones/Struck Idiophones/Suspended Cymbal 1/"; BD = "vcsl/Membranophones/Struck Membranophones/Bass Drum 2/"; GM = "vsco/VSCO 1 Percussion/drums/other/ethnic/giant/mallet/*_[mf]*.wav"
+def cho(m, tp, chords, dyn, vw="a", lev=-24, n=(5, 4, 4, 5), t0=0., att=.2, rel=.5):
+    v = parts(chords, [(43, 57), (52, 64), (57, 70), (65, 79)], t0=t0)
+    for s, ns, k in zip("BTAS", v, n): voices.choir(m, s, ns, tp, [(0, vw)] if isinstance(vw, str) else vw, dyn, n=k, lev=lev, seed=5, att=att, rel=rel)
+def pad(m, tp, chords, dyn, lev=-25, t0=0., names=("vc", "va", "vn2", "vn1"), rng_=((48, 60), (55, 67), (62, 74), (69, 81))):
+    for nm, ns, i in zip(names, parts(chords, list(rng_), t0=t0), range(9)): play(m, nm, ns, tp, dyn, lev=lev - i * .7, seed=20 + i)
+def run(ps, t, step, v0, v1, d=3.): return [Note(t + i * step, d, p, v0 + (v1 - v0) * i / max(1, len(ps) - 1)) for i, p in enumerate(ps)]
+def discovery():
+    m = Mix(5, 5); tp = Tempo(76); sc = [q for q in range(57, 90) if q % 12 in (2, 5, 7, 9, 0, 4)]; play(m, "harp", run(sc, 0, .085, .3, .7), tp, .5, lev=-24, seed=1)
+    play(m, "hn", P("r:1.4 (A3:.6 C4:.5 D4:.75 E4:3)"), tp, [(1, .55), (3, .8), (6, .4)], lev=-20, seed=2); play(m, "vn1", P("r:1.4 (A4:.6 C5:.5 D5:.75 E5:3)"), tp, [(1, .5), (3, .8), (6, .35)], lev=-22, seed=3); c = [("Fmaj7", 1.85), ("C/E", 3)]; pad(m, tp, c, [(1.4, .4), (3.3, .75), (6, .3)], -26, 1.4); play(m, "cb", P("r:1.4 (F2:1.85 E2:3)"), tp, .6, lev=-26, seed=4)
+    cho(m, tp, c, [(1.4, .35), (3.3, .7), (6, .3)], lev=-27, t0=1.4); play(m, "chimes", [Note(3.25, 5, q, .5) for q in (76, 83, 88)], tp, .5, lev=-27, seed=5); drum(m, CY + "susCymb1_cresc_2s.wav", [(3.25 - 1.1 * 76 / 60, .6)], tp, lev=-25, maxs=5); return m.out("valley", -5), 9.0
+def bond():
+    m = Mix(5, 4); tp = Tempo(66); play(m, "sc", P("(F3:.75 G3:.5 A3:1 C4:.75 D4:2.6)"), tp, [(0, .5), (3, .85), (5.6, .35)], lev=-19, seed=1); c = [("Bbmaj9", 1.25), ("F/A", 1.75), ("Gm9", 2.6)]; pad(m, tp, c, [(0, .35), (3, .6), (5.6, .3)], -25); play(m, "cb", P("(Bb1:1.25 A1:1.75 G1:2.6)", tr=12), tp, .5, lev=-26, seed=2)
+    voices.choir(m, "B", P("(Bb2:1.25 A2:1.75 D3:2.6)"), tp, [(0, "m"), (3, "u")], [(0, .4), (3, .6), (5.6, .3)], n=4, lev=-26, seed=3); play(m, "fharp", run([58, 65, 69, 74], 0, .25, .5, .4) + run([57, 60, 65, 72], 1.25, .25, .5, .4) + run([55, 62, 65, 70, 74, 77, 81], 3.0, .25, .5, .35), tp, .5, lev=-23, seed=4, human=.015); return m.out("hall", -7), 7.5
+def name_learned():
+    m = Mix(4.5, 4.5); tp = Tempo(60); voices.choir(m, "B", P("(D3:1 F3:.75 G3:2.6)"), tp, [(0, "m"), (1.6, "o"), (3.2, "m")], [(0, .5), (1.8, .75), (4.4, .3)], n=3, lev=-20, seed=9, att=.12, rel=.5); voices.choir(m, "T", P("r:1.75 A3:2.6"), tp, [(0, "o"), (3.2, "m")], [(1.7, .3), (3, .55), (4.4, .25)], n=3, lev=-25, seed=9, att=.3, rel=.5)
+    play(m, "wine", [Note(.1, 4, 74, .5), Note(1.75, 3.5, 81, .45)], tp, .5, lev=-26, seed=1); play(m, "vibow", [Note(1.7, 3.4, 79, .5)], tp, .5, lev=-28, seed=2); play(m, "harp", [Note(0, 4, 50, .5), Note(1, 4, 53, .45), Note(1.75, 4, 55, .55), Note(1.85, 4, 62, .4), Note(1.95, 4, 69, .4), Note(2.05, 4, 76, .35)], tp, .5, lev=-23, seed=3); play(m, "cb", P("D2:4.3"), tp, [(0, .3), (2, .6), (4.3, .2)], lev=-25, seed=4); play(m, "chimes", [Note(1.75, 5, 86, .35)], tp, .4, lev=-30, seed=5); return m.out("valley", -5), 8.
+def bell_restored():
+    m = Mix(6, 5); tp = Tempo(60); n_ = lambda ps: [Note(1.4, 4.4, p, None) for p in ps]; d = [(0, .3), (1.4, .85), (2.2, 1.0), (5.8, .35)]; drum(m, CY + "susCymb1_cresc_2s.wav", [(1.4 - 1.1, .9)], tp, lev=-19, maxs=6); drum(m, CY + "susCymb1_hit_f1.wav", [(1.4, .9)], tp, lev=-19, maxs=8); drum(m, BD + "bassdrum_hit_f*.wav", [(1.4, 1.)], tp, lev=-12, seed=1); drum(m, GM, [(1.4, 1.), (.9, .5), (1.15, .6)], tp, lev=-14, seed=2, tune=-2)
+    play(m, "timp", [Note(.4 + i * .1, .1, 45, .3 + .05 * i) for i in range(10)] + [Note(1.4, 2, 50, 1.)], tp, .8, lev=-17, seed=3)
+    for nm, ps, lv in (("cb", [38], -21), ("tu", [38], -21), ("tb", [50, 57], -20), ("hn", [57, 60, 65], -18), ("hn2", [62], -22), ("vc", [50], -22), ("va", [64, 67], -23), ("vn2", [69, 72], -21), ("vn1", [76, 81], -19), ("tp", [69], -24)):
+        for i, p in enumerate(ps): play(m, nm, [Note(1.4 + .03 * i, 4.4, p, None)], tp, d, lev=lv - 2 * (len(ps) > 1), seed=30 + i)
+    for s, p, k, lv in (("B", 50, 6, -21), ("T", 60, 5, -22), ("A", 65, 5, -22), ("S", 76, 6, -21)): voices.choir(m, s, n_([p]), tp, [(0, "a"), (4.4, "o")], d, n=k, lev=lv, seed=6, att=.12, rel=.7)
+    play(m, "harp", run([q for q in range(50, 94) if q % 12 in (2, 5, 7, 9, 0, 4)], .15, .05, .3, .75), tp, .6, lev=-22, seed=4); play(m, "glock", [Note(1.4, 4, 88, .5), Note(1.9, 4, 93, .35)], tp, .5, lev=-30, seed=5); return m.out("valley", -5), 10.5
+def true_name():
+    m = Mix(7, 4); tp = Tempo(58); d = [(0, .45), (2.6, .72), (6.6, .3)]; play(m, "sv", P("(A4:1.5 C5:.5 | D5:1.5 C5:.5 A4:.75 | G4:.5 A4:2.1)"), tp, d, lev=-20, seed=1, human=.02); c = [("Fmaj7", 2), ("Bbmaj7", 1.75), ("Gm7", 1.), ("Dsus2", 2.2)]; pad(m, tp, c, [(0, .28), (2.6, .5), (6.9, .22)], -27, names=("vc", "va", "vn2"), rng_=((48, 58), (55, 65), (60, 70)))
+    play(m, "fharp", run([53, 60, 64, 69], 0, .3, .5, .35) + run([46, 58, 62, 69], 2, .3, .5, .35) + run([43, 55, 62, 65], 3.75, .22, .45, .35) + run([50, 57, 64, 69, 74, 81], 4.75, .3, .45, .3), tp, .45, lev=-22, seed=2, human=.02); play(m, "brec", P("r:4.75 (E4:.7 D4:1.5)"), tp, .45, lev=-27, seed=3); play(m, "chimes", [Note(4.8, 5, 86, .3)], tp, .3, lev=-30, seed=4); return m.out("hall", -7), 9.5
+def danger():
+    m = Mix(3.2, 3.8); tp = Tempo(60); d = [(0, .35), (1.05, .9), (1.2, 1.), (2.8, .3)]
+    for nm, p, lv in (("cb", 38, -20), ("tu", 39, -20), ("tb", 44, -19), ("tb", 50, -20), ("hn", 56, -20), ("hn2", 51, -21), ("vctr", 50, -21), ("vatr", 63, -23), ("vntr", 68, -23), ("vntr", 74, -25)): play(m, nm, [Note(0, 2.8, p, None)], tp, d, lev=lv, seed=p, swell=0)
+    voices.choir(m, "B", [Note(.1, 2.6, 44, None)], tp, [(0, "u"), (.9, "a")], d, n=5, lev=-23, seed=4, att=.3, rel=.3); voices.choir(m, "T", [Note(.1, 2.6, 51, None)], tp, [(0, "u"), (.9, "a")], d, n=4, lev=-24, seed=4, att=.3, rel=.3)
+    drum(m, GM, [(1.1, 1.), (1.6, .55), (1.85, .7)], tp, lev=-13, tune=-3, seed=1); drum(m, BD + "bassdrum_hit_f*.wav", [(1.1, 1.)], tp, lev=-13, seed=1); play(m, "timp", [Note(1.1, 2, 50, 1.), Note(1.85, 2, 44, .8)], tp, .9, lev=-18, seed=2); drum(m, CY + "susCymb1_bow_7.wav", [(0, .7)], tp, lev=-26, maxs=4, tune=-3); return m.out("crypt", -6), 5.5
+def death():
+    m = Mix(7, 4.5); tp = Tempo(54); d = [(0, .75), (3, .6), (6.2, .22)]; c = [("Dm", 1.5), ("Bbmaj7", 1.5), ("Gm6/D", 1.5), ("D5", 1.8)]; pad(m, tp, c, d, -23, rng_=((48, 58), (53, 65), (57, 70), (62, 77))); play(m, "vn1", P("(A5:1.5 F5:1.5 E5:.75 D5:.75 A4:1.8)", tr=-12), tp, d, lev=-20, seed=1); play(m, "sc", P("(A4:1.5 F4:1.5 E4:.75 D4:.75 A3:1.8)", tr=-12), tp, d, lev=-22, seed=2); play(m, "cb", P("(D2:1.5 Bb1:1.5 D2:3.3)"), tp, d, lev=-22, seed=3, tr=0)
+    cho(m, tp, c, [(0, .5), (3, .5), (6.2, .2)], "u", -26, att=.3); drum(m, BD + "bassdrum_hit_m*.wav", [(0, .8), (1.5, .55), (3., .4), (4.5, .3)], tp, lev=-15, seed=1, tune=-2); return m.out("valley", -6), 9.5
+def nightfall():
+    m = Mix(6.5, 4.5); tp = Tempo(54); d = [(0, .3), (3, .55), (6, .25)]; c = [("Dmadd9", 3), ("Abmaj7#11", 2.8)]; pad(m, tp, c, d, -26); play(m, "wine", [Note(0, 6, 76, .5), Note(3, 3.5, 82, .45)], tp, .5, lev=-24, seed=1); cho(m, tp, c, d, "u", -26, att=.6, rel=.7); play(m, "harp", run([69, 65, 62, 57, 53, 50], .2, .4, .45, .3) + run([79, 74, 70, 68], 3.1, .35, .4, .3), tp, .4, lev=-24, seed=2, human=.02); play(m, "cb", P("(D2:3 Ab1:2.8)", tr=0), tp, d, lev=-25, seed=3); return m.out("valley", -3), 9.
+def dawn():
+    m = Mix(7, 4.5); tp = Tempo(60); d = [(0, .25), (4.5, .75), (6.8, .35)]; c = [("Dsus2", 2), ("Fmaj7", 2), ("G", 2.8)]; pad(m, tp, c, d, -25, rng_=((50, 62), (57, 69), (62, 74), (69, 83))); play(m, "fl", P("r:1 (D5:1 E5:.5 G5:.5 A5:1.5 B5:2.1)"), tp, d, lev=-22, seed=1); play(m, "hn", P("r:2 (A3:1 C4:1 D4:2.8)"), tp, d, lev=-24, seed=2); play(m, "fharp", run([50, 57, 62, 64, 69, 74], .1, .3, .3, .45) + run([53, 60, 64, 69, 72, 77], 2, .3, .35, .5) + run([55, 62, 67, 71, 74, 79, 83, 86], 4, .25, .4, .5), tp, .5, lev=-23, seed=3, human=.015); play(m, "cb", P("(D2:2 F2:2 G2:2.8)"), tp, d, lev=-26, seed=4); play(m, "chimes", [Note(4, 5, 83, .4), Note(4.5, 5, 91, .3)], tp, .4, lev=-28, seed=5); return m.out("valley", -5), 10.
+ALL = dict(discovery=(discovery, -17), bond=(bond, -18), name_learned=(name_learned, -18.5), bell_restored=(bell_restored, -14.5), true_name=(true_name, -19), danger=(danger, -15.5), death=(death, -18), nightfall=(nightfall, -20), dawn=(dawn, -19))
+if __name__ == "__main__":
+    import qa
+    for k in sys.argv[1:] or ALL:
+        f, tgt = ALL[k]; x, d = f(); x = eq(hp(x, 28), ("peak", 3000, -3, .7), ("peak", 1000, -1.5, .6)); x = shape_tail(x, d - 2.5, 2.5, 2.2); x = limiter(x * db(tgt - lufs(x)), -1.5); save("sting_" + k + "_mx", x); qa.report(x, k); sys.stdout.flush()

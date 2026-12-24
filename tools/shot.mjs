@@ -1,0 +1,7 @@
+// node tools/shot.mjs out-dir '[{"name":"a","p":[..],"at":[..],"h":8}]' [WxH]
+import { createRequire } from 'module'; const require = createRequire('/usr/lib/node_modules/'); let pw; try { pw = require('playwright'); } catch { pw = createRequire(process.execPath)('playwright'); }
+import fs from 'fs'; const [, , out, js, wh = '1280x640', query = 'q=test&keep'] = process.argv; const [w, h] = wh.split('x').map(Number); fs.mkdirSync(out, { recursive: true });
+const b = await pw.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }); const p = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: +(process.env.DSF || 1) }); const logs = []; p.on('console', (m) => { if (['error', 'warning'].includes(m.type())) logs.push(m.text().slice(0, 1800)); }); p.on('pageerror', (e) => logs.push('PAGEERR ' + e.message));
+await p.goto('http://localhost:8123/?' + query); const t0 = Date.now(); try { await p.waitForFunction(() => window.game?.ready || window.game?.err, null, { timeout: 90000 }); } catch (e) { logs.push('timeout'); } console.log('ready', Date.now() - t0, await p.evaluate(() => window.game?.err || ''));
+for (const s of JSON.parse(js)) { const t = Date.now(); const i = await p.evaluate((s) => (s.js ? new Function('game', 's', s.js)(game, s) : game.shot(s)), s); await p.screenshot({ path: `${out}/${s.name}.png` }); console.log(s.name, i, Date.now() - t, 'ms'); }
+if (logs.length) console.log([...new Set(logs)].slice(0, 8).join('\n---\n')); await b.close();

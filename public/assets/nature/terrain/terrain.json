@@ -1,0 +1,137 @@
+{
+ "size": 1024,
+ "encoding": {
+  "albedo_height": "rgb = sRGB albedo, a = height 0..1 (linear). Load with premultiplyAlpha none.",
+  "normal_rough_ao": "rg = tangent normal xy (OpenGL, +Y up, x*2-1; z = sqrt(1-x2-y2)), b = roughness, a = ambient occlusion; all linear"
+ },
+ "layers": [
+  {
+   "index": 0,
+   "name": "meadow_grass",
+   "albedo_height": "0_meadow_grass_ah.webp",
+   "normal_rough_ao": "0_meadow_grass_nra.webp",
+   "tile_m": 3.0,
+   "mean_linear": [
+    0.0787,
+    0.0851,
+    0.0332
+   ],
+   "mean_srgb_hex": "#4f5233",
+   "mean_rough": 0.92,
+   "mean_height": 0.465,
+   "kb": 1225
+  },
+  {
+   "index": 1,
+   "name": "moor_grass",
+   "albedo_height": "1_moor_grass_ah.webp",
+   "normal_rough_ao": "1_moor_grass_nra.webp",
+   "tile_m": 3.2,
+   "mean_linear": [
+    0.1601,
+    0.1213,
+    0.0582
+   ],
+   "mean_srgb_hex": "#6f6244",
+   "mean_rough": 0.93,
+   "mean_height": 0.455,
+   "kb": 1249
+  },
+  {
+   "index": 2,
+   "name": "forest_floor",
+   "albedo_height": "2_forest_floor_ah.webp",
+   "normal_rough_ao": "2_forest_floor_nra.webp",
+   "tile_m": 3.0,
+   "mean_linear": [
+    0.075,
+    0.0554,
+    0.0339
+   ],
+   "mean_srgb_hex": "#4d4334",
+   "mean_rough": 0.9,
+   "mean_height": 0.187,
+   "kb": 947
+  },
+  {
+   "index": 3,
+   "name": "path_mud",
+   "albedo_height": "3_path_mud_ah.webp",
+   "normal_rough_ao": "3_path_mud_nra.webp",
+   "tile_m": 3.0,
+   "mean_linear": [
+    0.1049,
+    0.0818,
+    0.0577
+   ],
+   "mean_srgb_hex": "#5b5144",
+   "mean_rough": 0.74,
+   "mean_height": 0.508,
+   "kb": 511
+  },
+  {
+   "index": 4,
+   "name": "cliff_rock",
+   "albedo_height": "4_cliff_rock_ah.webp",
+   "normal_rough_ao": "4_cliff_rock_nra.webp",
+   "tile_m": 9.0,
+   "mean_linear": [
+    0.1503,
+    0.1502,
+    0.1472
+   ],
+   "mean_srgb_hex": "#6c6c6b",
+   "mean_rough": 0.86,
+   "mean_height": 0.44,
+   "kb": 351
+  },
+  {
+   "index": 5,
+   "name": "scree",
+   "albedo_height": "5_scree_ah.webp",
+   "normal_rough_ao": "5_scree_nra.webp",
+   "tile_m": 4.0,
+   "mean_linear": [
+    0.1587,
+    0.1549,
+    0.1451
+   ],
+   "mean_srgb_hex": "#6f6e6a",
+   "mean_rough": 0.88,
+   "mean_height": 0.463,
+   "kb": 630
+  },
+  {
+   "index": 6,
+   "name": "snow",
+   "albedo_height": "6_snow_ah.webp",
+   "normal_rough_ao": "6_snow_nra.webp",
+   "tile_m": 7.0,
+   "mean_linear": [
+    0.7968,
+    0.8326,
+    0.8889
+   ],
+   "mean_srgb_hex": "#e7ebf2",
+   "mean_rough": 0.625,
+   "mean_height": 0.526,
+   "kb": 323
+  },
+  {
+   "index": 7,
+   "name": "wet_pebbles",
+   "albedo_height": "7_wet_pebbles_ah.webp",
+   "normal_rough_ao": "7_wet_pebbles_nra.webp",
+   "tile_m": 3.5,
+   "mean_linear": [
+    0.103,
+    0.1057,
+    0.1038
+   ],
+   "mean_srgb_hex": "#5a5b5b",
+   "mean_rough": 0.34,
+   "mean_height": 0.387,
+   "kb": 528
+  }
+ ]
+}

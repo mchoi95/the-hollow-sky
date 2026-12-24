@@ -1,0 +1,144 @@
+"""Procedural hair: strand textures drawn per person, and cards grown over the scalp / jaw / brow as strands with collision."""
+import numpy as np, numba as nb
+from scipy.spatial import cKDTree
+from bake import *
+from xf import *
+
+
+# ------------------------------------------------------------ strand textures
+@nb.njit(cache=True)
+def _splat(tone, sid, gry, alpha, vv, X, Y, R, V, tn, si, g, op):
+    H, W = tone.shape
+    for i in range(len(X)):
+        r = R[i]; x0, x1 = int(X[i] - r - 1.5), int(X[i] + r + 2.5); y0, y1 = int(Y[i] - r - 1.5), int(Y[i] + r + 2.5)
+        for y in range(max(y0, 0), min(y1, H)):
+            for x in range(max(x0, 0), min(x1, W)):
+                d = np.sqrt((x + .5 - X[i]) ** 2 + (y + .5 - Y[i]) ** 2); c = min(max(r + .5 - d, 0.), 1.) * op
+                if c > 0:
+                    a = alpha[y, x]; k = d / max(r, .4); sh = tn * (1 - .35 * min(k, 1.) ** 2)
+                    na = a + c * (1 - a); f = c if a > .02 else 1.; tone[y, x] = tone[y, x] * (1 - f) + sh * f; sid[y, x] = sid[y, x] * (1 - f) + si * f; gry[y, x] = gry[y, x] * (1 - f) + g * f; vv[y, x] = V[i]; alpha[y, x] = na
+
+
+def tile(kind, w, h, rng, grey=0., ss=3):
+    """Returns tone, strand id, alpha, v (root 0 -> tip 1) at ss x resolution, then box filtered."""
+    W, H = w * ss, h * ss; tone, sid, al, vv, gr = [np.zeros((H, W)) for _ in range(5)]
+    def strand(x0, x1, y0, y1, rad, wave=0, freq=1., tn=1., bend=0, op=1., curl=0, cf=3):
+        n = max(int(abs(y1 - y0) * 1.6), 8); t = np.linspace(0, 1, n); ph, p2 = rng.uniform(0, 6.28, 2); x = x0 + (x1 - x0) * t ** 1.4 + wave * np.sin(ph + freq * 6.28 * t) * t + bend * t * t; y = y0 + (y1 - y0) * t
+        if curl: x = x + curl * np.cos(p2 + cf * 6.28 * t) * smooth(0, .25, t); y = y + curl * np.sin(p2 + cf * 6.28 * t) * smooth(0, .25, t)
+        r = rad * (1 - .75 * smooth(.45, 1, t)) * smooth(-.04, .12, t); _splat(tone, sid, gr, al, vv, x, y, r, t, tn, rng.uniform(), float(rng.uniform() < grey), op)
+    if kind in ('dense', 'mid', 'wisp', 'short'):
+        n, mg, rr = dict(dense=(150, .06, .95), mid=(48, .10, .85), wisp=(13, .22, .75), short=(105, .08, .9))[kind]; nc = dict(dense=9, mid=6, wisp=3, short=9)[kind]; cl = rng.uniform(mg, 1 - mg, nc)
+        if kind == 'dense':  # opaque underlay so the card reads as a mass, ragged at the sides and tip
+            for i in range(90): x = rng.uniform(.08, .92) * W; strand(x, x + rng.normal(0, .03) * W, H * rng.uniform(.03, .16), H * rng.uniform(.60, .86), rr * ss * 1.7, .015 * W, 1.2, rng.uniform(.30, .5))
+        for i in range(n):
+            x = rng.uniform(mg, 1 - mg); c = cl[np.argmin(abs(cl - x) + rng.uniform(0, .12, nc))]; pull = rng.uniform(.25, .8) * (1. if kind != 'short' else .5); L = 1 - rng.beta(1.2, 3.2) * (.42 if kind != 'short' else .6)
+            strand(x * W, (x + (c - x) * pull + rng.normal(0, .02)) * W, H * rng.uniform(0, .13), H * L * .995, rr * ss * rng.uniform(.6, 1.1), rng.uniform(0, .03) * W, rng.uniform(.6, 1.8), rng.uniform(.45, 1.05))
+    elif kind in ('beard', 'fur', 'tuft'):
+        n, cu, L0 = dict(beard=(75, .040, .35), fur=(120, .014, .4), tuft=(34, .035, .3))[kind]; cl = rng.uniform(.15, .85, 6)
+        for i in range(n):
+            x = rng.uniform(.06, .94); c = cl[np.argmin(abs(cl - x))]; L = 1 - rng.beta(1.3, 2.) * .7; k = i / n
+            strand(x * W, (x + (c - x) * rng.uniform(.3, .9)) * W, 0, H * L * .98, .95 * ss * rng.uniform(.6, 1.15), rng.uniform(0, .06) * W, rng.uniform(.8, 2.2), (.35 + .65 * k) * rng.uniform(.7, 1.1), rng.normal(0, .06) * W, 1., cu * W * rng.uniform(.2, 1.2), rng.uniform(1.5, 4))
+    elif kind == 'brow':
+        for i in range(9): x = rng.uniform(.12, .88); strand(x * W, (x + rng.normal(0, .12)) * W, H * rng.uniform(0, .15), H * rng.uniform(.6, 1), 1.15 * ss, .03 * W, .8, rng.uniform(.5, 1), rng.normal(0, .08) * W)
+    elif kind in ('lashU', 'lashL'):
+        m = 64 if kind == 'lashU' else 44
+        for i in range(m): x = (i + rng.uniform(.2, .8)) / m; f = np.sin(np.pi * np.clip(x * .9 + .05, 0, 1)) ** .5; c = np.round(x * 16) / 16; strand(x * W, (x + (c - x) * .7 + (x - .45) * .10) * W, 0, H * f * rng.uniform(.55, .98), .95 * ss, 0, 1, .5, (x - .4) * .05 * W)
+    elif kind == 'braid':
+        per = H / 4.0; yy, xx = np.mgrid[0:H, 0:W]; u = xx / W * 2 - 1
+        best = np.full((H, W), -9.)
+        for k in range(3):
+            ph = 2 * np.pi * k / 3; a = 2 * np.pi * yy / per + ph; cx = .46 * np.sin(a); dep = np.cos(2 * a) * .5; ww = .50; q = (u - cx) / ww; ins = np.abs(q) < 1; zz = dep + np.sqrt(np.clip(1 - q * q, 0, 1)) * .8; upd = ins & (zz > best); slope = np.cos(a) * .46 * 2 * np.pi / per * W / 2
+            st = np.stack([q * 9 + .8 * np.sin(yy / per * 9 + k), yy * .012, 0 * q + k * 7.], -1); f = noise(st, 1.6, 5 + k, 2); t = (.35 + .65 * np.sqrt(np.clip(1 - q * q, 0, 1))) * (.75 + .5 * f) * (.75 + .3 * dep); t = t ** 1.5 * 1.15; tone[upd] = t[upd]; sid[upd] = (.5 + .5 * f)[upd]; gr[upd] = smooth(np.quantile(f[upd], 1 - grey) - .12, np.quantile(f[upd], 1 - grey) + .12, f)[upd] if grey > 0 else 0; best[upd] = zz[upd]; al[upd] = smooth(1.0, .9, np.abs(q))[upd]
+        vv[:] = yy / H
+        for i in range(40): y = rng.uniform(0, .95) * H; x = rng.uniform(.1, .9) * W; strand(x, x + rng.normal(0, .12) * W, y, y + rng.uniform(.06, .16) * H, .7 * ss, .02 * W, 1, rng.uniform(.6, 1.1), rng.normal(0, .1) * W, .8)
+    f = lambda a, wt=None: a.reshape(h, ss, w, ss).mean((1, 3)); A = f(al); d = np.maximum(A, 1e-3)
+    return f(tone * al) / d, f(sid * al) / d, A, f(vv * al) / d, f(gr * al) / d
+
+
+class Atlas:
+    """tiles: list of (name, kind, w, h). Packed left to right in shelves on a (W,H) sheet."""
+    def __init__(s, tiles, W, H, col, seed=1):
+        rng = np.random.default_rng(seed); s.W = W; s.box = {}; sky = np.zeros(W, int); pos = {}
+        for nm, kind, w, h in sorted(tiles, key=lambda t: -t[3]):
+            xs = np.arange(0, W - w + 1, 2); mx = np.array([sky[x:x + w].max() for x in xs]); k = np.lexsort((xs, mx))[0]; pos[nm] = (xs[k], mx[k]); sky[xs[k]:xs[k] + w] = mx[k] + h
+        H = s.H = int(np.ceil(sky.max() / 16) * 16) if H is None else H; img = np.zeros((H, W, 3)); al = np.zeros((H, W))
+        for nm, kind, w, h in tiles:
+            x, y = pos[nm]; cc = {**col['*'], **col.get(nm, {})}; t, i, a, v, g = tile(kind, w, h, rng, cc.get('grey', 0)); C = s.colour(t, i, v, g, cc); m = a > .02; C = fill(C, m) if m.any() else C; img[y:y + h, x:x + w] = C; al[y:y + h, x:x + w] = a; s.box[nm] = ((x + 1) / W, (y + .5) / H, (x + w - 1) / W, (y + h - .5) / H)
+        s.img, s.al = img, al
+    @staticmethod
+    def colour(t, i, v, gr, c):
+        """c: base, tip (sRGB), grey fraction, greycol, rootdark"""
+        a, b = srgb2lin(np.array(c['base'], float) / 255), srgb2lin(np.array(c.get('tip', c['base']), float) / 255); g = srgb2lin(np.array(c.get('greycol', [196, 192, 186]), float) / 255); k = smooth(.25, 1., v)[..., None]; C = a * (1 - k) + b * k
+        C = C * np.exp((i - .5) * c.get('var', .7))[..., None]; m = gr[..., None]; C = C * (1 - m) + g * m
+        return np.clip(C * (.30 + .95 * t)[..., None] * (1 - c.get('rootdark', .3) * smooth(.3, 0, v))[..., None], 0, 1)
+    def webp(s, q=74): return webp(lin2srgb(s.img), q, s.al)
+
+
+# ------------------------------------------------------------ surfaces
+class Surf:
+    """Closest-point surface with interpolated normals; approximates signed distance for collisions."""
+    def __init__(s, P, T, N, dens=.0035, extra=None):
+        A = np.linalg.norm(np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]]), axis=1) / 2; rng = np.random.default_rng(0); n = np.maximum((A / dens ** 2 * 1.2).astype(int), 1); t = np.repeat(np.arange(len(T)), n); r = rng.random((len(t), 2)); f = r.sum(1) > 1; r[f] = 1 - r[f]; b = np.column_stack([1 - r.sum(1), r])
+        s.P = np.einsum('ij,ijk->ik', b, P[T[t]]); s.N = norm(np.einsum('ij,ijk->ik', b, N[T[t]])); s.t, s.b, s.T = t, b, T; s.kd = cKDTree(s.P)
+    def query(s, X): d, i = s.kd.query(X); return s.P[i], s.N[i], i
+    def push(s, X, off):
+        q, n, _ = s.query(X); d = ((X - q) * n).sum(-1); far = np.linalg.norm(X - q, axis=-1) > .08; m = np.where(far & (d > 0), 0, np.maximum(off - d, 0)); return X + n * m[..., None], n, d
+
+
+def poisson(P, w, r, rng):
+    """Greedy dart throwing among candidates P with acceptance weight w and radius r (array or scalar)."""
+    o = rng.permutation(len(P)); r = np.broadcast_to(r, len(P)); kept = []; cell = {}; g = float(np.max(r))
+    for i in o:
+        if rng.random() > w[i]: continue
+        c = tuple(np.floor(P[i] / g).astype(int)); ok = True
+        for a in (-1, 0, 1):
+            for b in (-1, 0, 1):
+                for d in (-1, 0, 1):
+                    for j in cell.get((c[0] + a, c[1] + b, c[2] + d), ()):
+                        if np.sum((P[i] - P[j]) ** 2) < (min(r[i], r[j])) ** 2: ok = False; break
+                    if not ok: break
+                if not ok: break
+            if not ok: break
+        if ok: kept.append(i); cell.setdefault(c, []).append(i)
+    return np.array(kept, int)
+
+
+def grow(root, d0, length, nseg, surf, off, grav=.25, steer=None, wave=0., rng=None, stiff=.6, sub=3, fix=None):
+    """Grow strands: (K,3) roots and directions. Returns (K, nseg+1, 3) centre lines and surface normals."""
+    K = len(root); L = np.broadcast_to(length, K).astype(float); st = (L / (nseg * sub))[:, None]; p = root.copy(); d = norm(d0); out = [p.copy()]; ns = [surf.query(p)[1]]; off = np.broadcast_to(off, K).astype(float); wd = rng.normal(0, 1, (K, 3)) if rng is not None else np.zeros((K, 3)); ph = rng.uniform(0, 6.28, K) if rng is not None else np.zeros(K)
+    for i in range(nseg * sub):
+        t = (i + 1) / (nseg * sub); tgt = np.array([0, -1., 0])
+        d = norm(d + grav * tgt * st / .02); 
+        if steer is not None: d = norm(d + steer(p, t, d) * st / .02)
+        if wave: d = norm(d + wd * (wave * np.cos(ph + t * 9))[:, None])
+        q = p + d * st; q2, n, dist = surf.push(q, off * min(1, .35 + 3 * t)); q2 = q2 if fix is None else fix(q2, t); d2 = norm(q2 - p); d = norm(d * stiff * .3 + d2); p = p + d2 * st
+        if (i + 1) % sub == 0: out.append(p.copy()); ns.append(n)
+    return np.stack(out, 1), np.stack(ns, 1)
+
+
+def cards(C, Nn, width, box, taper=(1., .55), across=2, curve=.0, tilt=None, lift=0., flip=None, vr=(0, 1)):
+    """Ribbon mesh along centre lines C (K,S,3) facing Nn. box = (u0,v0,u1,v1). Returns P,N,UV,T,card index,t."""
+    K, S = C.shape[:2]; T_ = np.gradient(C, axis=1); T_ = norm(T_); B = norm(np.cross(T_, Nn)); N_ = np.cross(B, T_)
+    if tilt is not None: a = tilt[:, None, None]; B, N_ = B * np.cos(a) + N_ * np.sin(a), N_ * np.cos(a) - B * np.sin(a)
+    w = np.broadcast_to(width, K)[:, None] * np.interp(np.linspace(0, 1, S), [0, .3, 1], [taper[0], 1, taper[1]])[None]; s = np.linspace(-1, 1, across); boxes = np.asarray(box, float); boxes = np.broadcast_to(boxes, (K, 4)) if boxes.ndim == 1 else boxes
+    P = C[:, :, None] + B[:, :, None] * (w[..., None] * s)[..., None] * .5 - N_[:, :, None] * ((s ** 2) * curve)[None, None, :, None] * w[..., None, None]
+    N = norm(N_[:, :, None] + B[:, :, None] * (s * .55)[None, None, :, None]); u = (s + 1) / 2; u = np.broadcast_to(u, (K, across)).copy()
+    if flip is not None: u[flip] = 1 - u[flip]
+    v = vr[0] + (vr[1] - vr[0]) * np.linspace(0, 1, S); U = boxes[:, None, None, 0] + (boxes[:, 2] - boxes[:, 0])[:, None, None] * u[:, None, :]; Vv = boxes[:, None, None, 1] + (boxes[:, 3] - boxes[:, 1])[:, None, None] * v[None, :, None]; UV = np.stack(np.broadcast_arrays(U, Vv), -1)
+    i = np.arange(K * S * across).reshape(K, S, across); a, b, c, d = i[:, :-1, :-1].ravel(), i[:, :-1, 1:].ravel(), i[:, 1:, :-1].ravel(), i[:, 1:, 1:].ravel(); T = np.concatenate([np.stack([a, c, b], 1), np.stack([b, c, d], 1)])
+    # face outwards
+    fn = np.cross(P.reshape(-1, 3)[T[:, 1]] - P.reshape(-1, 3)[T[:, 0]], P.reshape(-1, 3)[T[:, 2]] - P.reshape(-1, 3)[T[:, 0]]); fl = (fn * N.reshape(-1, 3)[T[:, 0]]).sum(1) < 0; T[fl] = T[fl][:, ::-1]
+    return dict(P=P.reshape(-1, 3), N=N.reshape(-1, 3), UV=UV.reshape(-1, 2), T=T, k=np.repeat(np.arange(K), S * across), t=np.tile(np.repeat(np.linspace(0, 1, S), across), K))
+
+
+def tube(C, rad, sides, box, up=np.array([0, 0, 1.]), vrep=1., vr=(0, 1), bump=None):
+    S = len(C); T_ = norm(np.gradient(C, axis=0)); B = norm(np.cross(T_, up)); N_ = np.cross(B, T_); r = np.broadcast_to(rad, S); th = np.arange(sides + 1) / sides * 2 * np.pi; P = C[:, None] + (B[:, None] * np.cos(th)[None, :, None] * 1.12 + N_[:, None] * np.sin(th)[None, :, None] * .85) * r[:, None, None]; N = norm(B[:, None] * np.cos(th)[None, :, None] + N_[:, None] * np.sin(th)[None, :, None])
+    u = np.abs(((th / (2 * np.pi)) * 2 + .5) % 2 - 1); v = vr[0] + (vr[1] - vr[0]) * np.linspace(0, 1, S); UV = np.stack(np.broadcast_arrays(box[0] + (box[2] - box[0]) * u[None, :], box[1] + (box[3] - box[1]) * v[:, None]), -1); i = np.arange(S * (sides + 1)).reshape(S, sides + 1); a, b, c, d = i[:-1, :-1].ravel(), i[:-1, 1:].ravel(), i[1:, :-1].ravel(), i[1:, 1:].ravel(); T = np.concatenate([np.stack([a, c, b], 1), np.stack([b, c, d], 1)]); P, N = P.reshape(-1, 3), N.reshape(-1, 3); fn = np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]]); fl = (fn * N[T[:, 0]]).sum(1) < 0; T[fl] = T[fl][:, ::-1]
+    return dict(P=P, N=N, UV=UV.reshape(-1, 2), T=T, k=np.zeros(len(P), int), t=np.repeat(np.linspace(0, 1, S), sides + 1))
+
+
+def merge(L):
+    off = np.cumsum([0] + [len(p['P']) for p in L]); ko = np.cumsum([0] + [p['k'].max() + 1 for p in L]); r = {k: np.concatenate([p[k] for p in L]) for k in ('P', 'N', 'UV', 't')}; r['T'] = np.concatenate([p['T'] + o for p, o in zip(L, off)]); r['k'] = np.concatenate([p['k'] + o for p, o in zip(L, ko)]); 
+    for x in ('W', 'ref', 'ao'):
+        if all(x in p for p in L): r[x] = np.concatenate([p[x] for p in L])
+    return r
