@@ -100,6 +100,9 @@ def skin_shade(mt, R, old):
     return np.clip(A, .002, .95), h, np.clip(ro, .2, .9), 0 * ro
 
 
+def FLOOR(pc): return dict(trousers=.52, hose=.52, wraps=.3, boots=.25, cowl=.42, mantle=.25).get(pc.name.split(':')[0], .12)  # legs come out from under a coat when they ride or run, so they must not be baked black
+
+
 def finish(wd, size=1024, pad=4, seed=1, extra_occ=None, q=(82, 84, 72)):
     """Bake every piece of a Wardrobe. Returns dict(P,N,UV,T,W,ao,uvm,det,wind) and webp textures."""
     S = size; charts = []
@@ -124,6 +127,7 @@ def finish(wd, size=1024, pad=4, seed=1, extra_occ=None, q=(82, 84, 72)):
             oh, mh, _ = raster(uh[tq], np.concatenate([Nh, aoh[:, None], cv[:, None]], 1)[idx][tq], w, h_); mh2 = mh; Nhi = norm(fill(oh[..., :3], mh2)); aot = fill(oh[..., 3], mh2); cav = fill(oh[..., 4], mh2)
         else:
             Nhi = Nt; a = ao(P, N, OP, OT, 40, .12, .004); oa, ma, _ = raster(lp[T], a[T][..., None], w, h_); aot = fill(oa[..., 0], ma); cav = 0 * aot
+        aot = FLOOR(pc) + (1 - FLOOR(pc)) * aot
         nt = np.stack([(Nhi * Tt).sum(-1), (Nhi * Bt).sum(-1), np.maximum((Nhi * Nt).sum(-1), .15)], -1); nt = norm(nt)
         yy, xx = np.mgrid[0:h_, 0:w]; pxy = np.stack([xx + .5, yy + .5], -1)
         # distances to hem (real cloth edge) and seams (chart border inside the garment)
@@ -146,7 +150,7 @@ def finish(wd, size=1024, pad=4, seed=1, extra_occ=None, q=(82, 84, 72)):
         nf = norm(np.stack([nt[..., 0] + nh[..., 0], nt[..., 1] + nh[..., 1], nt[..., 2] * nh[..., 2]], -1)); s = np.s_[y0:y1, x0:x1]; m2 = ndi.binary_dilation(m, iterations=pad - 1) & ~M[s]
         alb[s][m2] = A[m2]; nrm[s][m2] = nf[m2]; orm[s][m2] = np.stack([np.clip(.25 + .75 * aot, 0, 1) * (1 - .4 * np.clip(R['cav'], 0, 1)), ro, me], -1)[m2]; M[s] |= m2
         # lo mesh, with a folded-in rim where cloth ends
-        det = np.tile([DETAIL[FAB[mt.get('fab', 'wool')][3]], 0], (len(P), 1)); al = np.clip(ao(P, N, OP, OT, 40, .30, .008), 0, 1); V = dict(P=P, N=N, UV=px / S, W=pc.W[c['u']], ao=al, uvm=c['uv'], det=det[:, 0], wind=pc.wind[c['u']], tintv=np.full(len(P), float(pc.name.split(':')[0] in getattr(wd, 'tint', ())))); T3 = T
+        det = np.tile([DETAIL[FAB[mt.get('fab', 'wool')][3]], 0], (len(P), 1)); al = np.clip(ao(P, N, OP, OT, 40, .30, .008), 0, 1); al = FLOOR(pc) + (1 - FLOOR(pc)) * al; V = dict(P=P, N=N, UV=px / S, W=pc.W[c['u']], ao=al, uvm=c['uv'], det=det[:, 0], wind=pc.wind[c['u']], tintv=np.full(len(P), float(pc.name.split(':')[0] in getattr(wd, 'tint', ())))); T3 = T
         if pc.edges and pc.thick > 0 and ish.any():
             e = be[ish]; ue, ie = np.unique(e, return_inverse=True); ie = ie.reshape(-1, 2); n0 = len(P); ctr = np.zeros((len(P), 2)); cn = np.zeros(len(P)); 
             for j in range(3): np.add.at(ctr, T[:, j], px[T].mean(1)); np.add.at(cn, T[:, j], 1)

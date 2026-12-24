@@ -22,11 +22,25 @@ def lerp(o, a, *kv):
 def growhair(c, coat):
     """returns hair(density, count, length, width, tiles, ...) that plants cards on both sides of the body"""
     lv, lf, _, _ = c.body; fl = lambda P, N: coat(P, N)['flow']
-    def hair(dens, n, L, W, tiles, **k):
+    def hair(dens, n, L, W, tiles, sway=None, **k):
+        """sway = (bone stem, amount): the tips of the cards follow bone_l / bone_r (or a middle bone of that exact name)"""
         q = geo.cards(c.rng, lv, lf, dens, c.SC, fl, n, L, W, tiles, **k)
         if q is None: print('   no room for a hair group'); return
-        v, f, nn, x, ri = q; add(c, CARD, v, f, np.hstack([x, np.zeros((len(x), 1))]), nn, nearW(c, ri), mirror=False, lod=2); c.parts[-1]['seg'] = k.get('seg', 2); c.parts[-1]['root'] = ri
+        v, f, nn, x, ri = q; Wt = nearW(c, ri)
+        if sway:
+            b, am = sway; w = (am*x[:, 2]**.8)[:, None]; one_ = b in c.JN; j = np.array([c.JN[b] if one_ else c.JN[b+('_l' if s >= 0 else '_r')] for s in ri[:, 0]]); Wt = Wt*(1-w); Wt[np.arange(len(j)), j] += w[:, 0]
+        add(c, CARD, v, f, np.hstack([x, np.zeros((len(x), 1))]), nn, Wt, mirror=False, lod=2); c.parts[-1]['seg'] = k.get('seg', 2); c.parts[-1]['root'] = ri
     return hair
+def cardat(c, P, D, S, L, W, tiles, bone, seg=2, droop=.4, N=(0, 1, 0)):
+    """single cards placed by hand: roots P, directions D, width directions S"""
+    V = []; F = []; NN = []; X = []; RI = []; o = 0; r = c.rng; n = geo.nz(np.array(N, float))
+    for i in range(len(P)):
+        q = np.array(P[i], float); d = geo.nz(np.array(D[i], float)); s = geo.nz(np.array(S[i], float)); l = L*r.uniform(.7, 1.25); w = W*r.uniform(.8, 1.2); tl = int(r.choice(tiles))
+        for k in range(seg+1):
+            t = k/seg; V += [q-s*w*.5, q+s*w*.5]; X += [(tl, 0, t, 0), (tl, 1, t, 0)]; NN += [n, n]; RI += [P[i]]*2; d = geo.nz(d+np.array([0, -1., 0])*droop/seg); q = q+d*l/seg
+        for k in range(seg): g = o+k*2; F += [(g, g+1, g+2), (g+1, g+3, g+2)]
+        o += (seg+1)*2
+    add(c, CARD, np.array(V), np.array(F), np.array(X, float), np.array(NN), one(c, len(V), bone) if isinstance(bone, str) else bone, mirror=False, lod=2); c.parts[-1]['seg'] = seg; c.parts[-1]['root'] = np.array(RI)
 def breath(p, w, a=.022):
     sn = math.sin; s = 1+a*(.5+.5*sn(w)); p.S[p.r.i['ribs']] = [s+a*.4*sn(w), s, 1+a*.2*sn(w)]; return p
 def ears(p, l, r, t, fl=()):

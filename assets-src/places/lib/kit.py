@@ -111,7 +111,7 @@ class Kit:
                         p0,p1=co[i],co[j];e=(p1-p0)/(np.linalg.norm(p1-p0)+1e-9);A=p0+e*ch;B=p1-e*ch;b2=len(P);n3=x*nn[0]+y*nn[1]
                         for pp,off,n_ in ((A,-sg*chz,n3),(B,-sg*chz,n3),(ins[j],0,z*sg),(ins[i],0,z*sg)): P.append(c+x*pp[0]+y*pp[1]+z*off);N.append(n_);U.append(pp/t+o)
                         F+=[[b2,b2+2,b2+1],[b2,b2+3,b2+2]] if sg>0 else [[b2,b2+1,b2+2],[b2,b2+2,b2+3]]
-        P=np.array(P);F=np.array(F); s.fixwind(P,N,F); tt=(P-a)@z; mg=min(.45,.28*L); s.add(mat,P,N,U,F,g,b_,aoff=.02,aoP=(P+z*(np.clip(tt,mg,L-mg)-tt)[:,None]) if L>3*max(w,h) else None)
+        P=np.array(P);F=np.array(F); s.fixwind(P,N,F); tt=(P-a)@z; mg=min(.45,.28*L); s.add(mat,P,N,U,F,g,b_,aoff=.02,aoP=(P+z*(np.where(np.abs(np.asarray(N)@z)>.5,0,np.clip(tt,mg,L-mg)-tt))[:,None]) if L>3*max(w,h) else None)
     def fixwind(s,P,N,F):
         N=np.asarray(N,float); fn=np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]]); m=(fn*(N[F[:,0]]+N[F[:,1]]+N[F[:,2]])).sum(1)<0; F[m]=F[m][:,::-1]
     def block(s,c,size,mat='block',yaw=0,ch=None,jit=None,skip='',g=None,pitch=0,roll=0,minlod=0.,**k):
@@ -126,17 +126,17 @@ class Kit:
         if s.single and mat=='block': q=s.FACES[s.r.integers(5)]; U=(U-o)*t*min(1/t,.082/(r*.72))+[(q[0]+q[2])/2,(q[1]+q[3])/2]; sv,s.single=s.single,False; s.add(mat,Pq+np.asarray(c,float),Nq,U,np.arange(len(Pq)).reshape(-1,3),g); s.single=sv; return
         s.add(mat,Pq+np.asarray(c,float),Nq,U,np.arange(len(Pq)).reshape(-1,3),g)
     # ---- walls
-    def wall(s,p0,p1,y0,y1,mat='stone',th=.5,holes=(),cell=1.3,bump=.03,top=False,ends=False,back=False,g=None,gable=None,toprag=0.,uvo=None,yt=None):
+    def wall(s,p0,p1,y0,y1,mat='stone',th=.5,holes=(),cell=1.3,bump=.03,top=False,ends=False,back=False,g=None,gable=None,toprag=0.,uvo=None,yt=None,cellv=None,uadd=()):
         """vertical wall face from p0 to p1 (x,z); outside is to the RIGHT of travel p0->p1 seen from above (cross(up,dir) flipped -> see n).
         holes: (u0,v0,u1,v1) metres along / above y0, with reveals th deep. gable: function u->height (overrides y1). toprag: ruined top edge."""
         p0=np.asarray(p0,float);p1=np.asarray(p1,float);d=p1-p0;L=np.linalg.norm(d);d/=L; D=V(d[0],0,d[1]);n=V(-d[1],0,d[0]); t=TILE[mat]; H=y1-y0; O=V(p0[0],y0,p0[1])
-        cell=cell*(3.2 if s.lod else 1); us={0.,L};vs={0.,H}
+        cell=cell*(3.2 if s.lod else 1); cellv=cell if cellv is None else cellv*(2 if s.lod else 1); us={0.,L}|{float(u) for u in uadd if 0<u<L};vs={0.,H}
         for h in holes: us|={h[0],h[2]};vs|={h[1],h[3]}
         def fill(a,c):
             a=sorted(a);o=[a[0]]
             for q in a[1:]: m=max(1,int(np.ceil((q-o[-1])/c-.25)));st=o[-1];o+=[st+(q-st)*k/m for k in range(1,m+1)]
             return np.array(o)
-        us=fill(us,cell);vs=fill(vs,cell); nu,nv=len(us),len(vs); uo=s.r.uniform(0,1,2) if uvo is None else np.asarray(uvo)
+        us=fill(us,cell);vs=fill(vs,cellv); nu,nv=len(us),len(vs); uo=s.r.uniform(0,1,2) if uvo is None else np.asarray(uvo)
         hh=np.full(nu,H) if gable is None else np.array([gable(u) for u in us]); 
         if toprag: rr=s.r.uniform(-1,.25,nu)*toprag; rr[0]=rr[-1]=0 if toprag<.3 else rr[0]*.3; hh=hh+rr
         Pg=np.zeros((nv,nu,3))

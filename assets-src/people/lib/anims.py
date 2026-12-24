@@ -84,7 +84,7 @@ def twist_forearm(q, k=.55):
 
 
 # ------------------------------------------------------------ cloak
-def cloak(q, pel, loop, wind=(0, 0, 0), turb=.0, seed=1, warm=1.2):
+def cloak(q, pel, loop, wind=(0, 0, 0), turb=.0, seed=1, warm=1.2, floor=.015):
     """Verlet chains for the three cloak strands. wind = air velocity relative to the wearer (m/s)."""
     F = len(q); G, P = fk(q, pel); s3 = IDX['spine_03']; rest = np.array([[RP[i] for i in c] + [RP[c[-1]] + [0, -.22, -.01]] for c in CL]); off = qrot(qinv(RQ[s3]), rest - RP[s3]); caps = [('pelvis', 'spine_02', .15), ('spine_02', 'spine_03', .15), ('spine_03', 'neck_01', .10)] + [(f'{a}_{s}', f'{b}_{s}', r) for s in 'lr' for a, b, r in (('thigh', 'calf', .10), ('calf', 'foot', .075), ('upperarm', 'lowerarm', .065), ('lowerarm', 'hand', .05))]; ci = [(IDX[a], IDX[b], r) for a, b, r in caps]
     def dist(x, a, b): d = b - a; t = np.clip(((x - a) @ d) / (d @ d), 0, 1); v = x - a - t[..., None] * d; return np.linalg.norm(v, axis=-1), v
@@ -102,6 +102,7 @@ def cloak(q, pel, loop, wind=(0, 0, 0), turb=.0, seed=1, warm=1.2):
                 for j in range(1, 5): d = x[1:, j] - x[:-1, j]; l = np.linalg.norm(d, axis=1, keepdims=True); lo = Lx[:, j:j + 1]; e = d * (1 - np.clip(l, lo * .75, lo * 1.12) / l) * .5; x[:-1, j] += e; x[1:, j] -= e
                 for (a, b, r_), m in zip(ci, mg):
                     d, vv = dist(x, P[f, a], P[f, b]); h = np.maximum(m - d, 0); h[:, 0] = 0; x += vv / np.maximum(d, 1e-6)[..., None] * h[..., None]
+                x[..., 1] = np.maximum(x[..., 1], floor)
         Bp = B; out[f] = x
     if loop: out[-1] = out[0]; e = 0
     dR = qmul(G[:, s3], qinv(RQ[s3])[None])
@@ -184,7 +185,7 @@ def authored(U1, U2):
     # leaning, for blending with the dragon's own roll and pitch
     def tilt(sx, back=0.):
         def f(t):
-            T = 1.6; k = dict(SIT, lean=24 - 26 * back, seat=(.172, -.055 - .03 * back)); p0 = ride(t, T, **k, look=2 - 6 * back, sway=.7, headyaw=14 * sx, pole=(.85, -.6, -.35 + .2 * back))
+            T = 1.6; k = dict(SIT, lean=24 - 11 * back, seat=(.172, -.055 - .03 * back)); p0 = ride(t, T, **k, look=2 - 6 * back, sway=.7, headyaw=14 * sx, pole=(.85, -.6, -.35 + .2 * back))
             if not sx: return p0
             q = p0; q.turn('pelvis', (0, 0, 1), -5 * sx); q.spread((0, 0, 1), -19 * sx); G, P = fk(q.q, q.pel)
             for sd, sg in (('l', 1), ('r', -1)): q.reach(sd, 'leg', (SIT['foot'][0] * sg, SIT['foot'][1], SIT['foot'][2]), (.75 * sg, .75, .9)); q.foot(sd, 24 * sg, 6, -16 * sg); fw, pl = FW * [sg, 1, 1], PL * [sg, 1, 1]; tg = wrist(q, sd, HANDLE * [sg, 1, 1], fw, pl); q.reach(sd, 'arm', tg, (.85 * sg, -.55, -.35)); q.hand(sd, fw, pl)
@@ -201,7 +202,7 @@ def authored(U1, U2):
     def lerp(a, b, k): return A3(*a) * (1 - k) + A3(*b) * k
     def mount(t):
         """starts hanging off the horns on the dragon's left side, one foot braced; swings the right leg over and settles"""
-        up = smooth(.0, .55, t); ov = smooth(.40, 1.05, t); st_ = smooth(.95, 1.5, t); pel = A3(*key(t, [(0, (.80, -.42, -.02)), (.45, (.60, .16, .02)), (.85, (.22, .50, .0)), (1.15, (.03, .36, -.05)), (1.5, (0, SIT['seat'][0], SIT['seat'][1])), (1.7, (0, SIT['seat'][0], SIT['seat'][1]))])); p = Pose(base_, pel); p.turn('pelvis', (0, 0, 1), 26 * (1 - ov) - 10 * np.sin(PI * ov)); p.turn('pelvis', (1, 0, 0), 8 + 26 * np.sin(PI * ov) + SIT['lean'] * .42 * st_); p.spread((1, 0, 0), 26 * (1 - st_) + SIT['lean'] * .58 * st_); p.spread((0, 0, 1), 10 * (1 - ov))
+        up = smooth(.0, .55, t); ov = smooth(.40, 1.05, t); st_ = smooth(.95, 1.5, t); pel = A3(*key(t, [(0, (.80, -.42, -.02)), (.45, (.50, .20, .10)), (.85, (.20, .48, .06)), (1.15, (.03, .36, -.05)), (1.5, (0, SIT['seat'][0], SIT['seat'][1])), (1.7, (0, SIT['seat'][0], SIT['seat'][1]))])); p = Pose(base_, pel); p.turn('pelvis', (0, 0, 1), 26 * (1 - ov) - 10 * np.sin(PI * ov)); p.turn('pelvis', (1, 0, 0), 8 + 26 * np.sin(PI * ov) + SIT['lean'] * .42 * st_); p.spread((1, 0, 0), 26 * (1 - st_) + SIT['lean'] * .58 * st_); p.spread((0, 0, 1), 10 * (1 - ov))
         fl = lerp((.70, -.62, .06), (SIT['foot'][0], SIT['foot'][1], SIT['foot'][2]), smooth(.55, 1.4, t)); fr = A3(*key(t, [(0, (.66, -1.02, -.16)), (.35, (.74, -.72, -.32)), (.68, (.50, .18, -.58)), (.95, (-.22, .52, -.52)), (1.25, (-.62, .02, -.12)), (1.5, (-SIT['foot'][0], SIT['foot'][1], SIT['foot'][2])), (1.7, (-SIT['foot'][0], SIT['foot'][1], SIT['foot'][2]))])); p.reach('l', 'leg', fl, lerp((.6, .5, 1.), SIT['knee'], ov)); p.reach('r', 'leg', fr, lerp((.5, .2, 1.), (-SIT['knee'][0], SIT['knee'][1], SIT['knee'][2]), ov)); p.foot('l', 24, 6, -16 * ov); p.foot('r', -24 * ov, 30 * np.sin(PI * smooth(.2, 1.3, t)), 16 * ov)
         for sd, sg in (('l', 1), ('r', -1)): fw, pl = FW * [sg, 1, 1], PL * [sg, 1, 1]; tg = wrist(p, sd, HANDLE * [sg, 1, 1], fw, pl); p.reach(sd, 'arm', tg, (.85 * sg, -.6, -.35)); p.hand(sd, fw, pl)
         p.fingers(grip); G, _ = fk(p.q, p.pel); fc = qrot(qmul(G[IDX['neck_01']], qinv(RQ[IDX['neck_01']])), A3(0, 0, 1)); pit = np.degrees(np.arcsin(np.clip(fc[1], -1, 1))); p.turn('neck_01', (1, 0, 0), (pit + 6) * .5); p.turn('Head', (1, 0, 0), (pit + 6) * .5); return p
@@ -306,10 +307,10 @@ def build_all(only=None, log=print):
     U1, U2 = Src(UAL1), Src(UAL2); out = {}; WIND = dict(walk=1.3, walk_formal=1.2, jog=3.4, sprint=6.2, dodge=4., sword_dash=5., unsaid_walk=.6, crouch_walk=.8, carry_walk=.8, jump_loop=0, swim=1.)
     for n, (lib, src, loop) in MAP.items():
         if only and n not in only: continue
-        q, pel = retarget(U1 if lib == 1 else U2, src, bool(loop)); q = twist_forearm(q); up = 7. if n == 'jump_loop' else .0; q = cloak(q, pel, bool(loop), (0, up, -WIND.get(n, .15)), .12 if n in WIND else .25); m = measure(n, q, pel, loop, {}); out[n] = dict(q=q, pel=pel, loop=bool(loop), src=f'UAL{lib} {src}', **m); log(n, len(q), m)
+        q, pel = retarget(U1 if lib == 1 else U2, src, bool(loop)); q = twist_forearm(q); up = 7. if n == 'jump_loop' else .0; q = cloak(q, pel, bool(loop), (0, up, -WIND.get(n, .15)), .12 if n in WIND else .25, floor=-99 if n.startswith(('swim', 'jump')) else .015); m = measure(n, q, pel, loop, {}); out[n] = dict(q=q, pel=pel, loop=bool(loop), src=f'UAL{lib} {src}', **m); log(n, len(q), m)
     for n, (q, pel, loop, opt, note) in authored(U1, U2).items():
         if only and n not in only: continue
-        q = twist_forearm(q); q = cloak(q, pel, loop, opt.get('wind', (0, 0, -.15)), opt.get('turb', .25)); out[n] = dict(q=q, pel=pel, loop=loop, src='authored', note=note); log(n, len(q))
+        q = twist_forearm(q); q = cloak(q, pel, loop, opt.get('wind', (0, 0, -.15)), opt.get('turb', .25), floor=-99 if n.startswith(('ride', 'free', 'mount', 'reach')) else .015); out[n] = dict(q=q, pel=pel, loop=loop, src='authored', note=note); log(n, len(q))
         if 'hit' in opt: out[n]['hits'] = [opt['hit']]
     return out
 

@@ -50,6 +50,24 @@ through the front door; the player stands at `ring_spot`. `bell_big` is the plai
 <!-- table:start -->
 | Object | File | Footprint x*z, height (m) | LOD0 / LOD1 tris | Doors at (x,y,z) | Other points | Note |
 |---|---|---|---|---|---|---|
+| `ash_wall` | ashgrave.glb | 9.6 x 2.4, 7.4 | 854 / 72 | - | - | 9.6 m along x, outside +z, wall walk at 5.6 m; foot -2.5 m |
+| `ash_wall_stair` | ashgrave.glb | 9.6 x 4.2, 7.6 | 1650 / 144 | - | stair_foot 1, stair_head 1 | as ash_wall, with a stair on the inner side (-z) |
+| `ash_wall_broken` | ashgrave.glb | 9.8 x 4.8, 5.8 | 1899 / 174 | - | low_top 1 | 9.6 m, no walk |
+| `ash_wall_breach` | ashgrave.glb | 9.6 x 11.0, 4.7 | 2225 / 192 | - | breach 1 | 9.6 m, gap 4.6 m wide you can walk through over rubble |
+| `ash_tower_tall` | ashgrave.glb | 11.4 x 12.0, 27.9 | 3339 / 636 | - | perch 1, smoke 1 | blocked door at +z |
+| `ash_tower_broken` | ashgrave.glb | 10.9 x 11.6, 14.2 | 2202 / 305 | - | perch 1 | blocked door at +z |
+| `ash_tower_fallen` | ashgrave.glb | 21.4 x 20.3, 10.3 | 3319 / 499 | - | perch 1 | wreckage lies towards +x +z |
+| `ash_gate` | ashgrave.glb | 16.9 x 13.6, 12.6 | 8528 / 1375 | (0, 0, 5.3) | portcullis 1, perch 1 | gatehouse 16.4 m wide; portcullis half down, 1.95 m clear under it |
+| `ash_hall` | ashgrave.glb | 28.1 x 14.4, 15.1 | 9097 / 2211 | - | hall_door 1, perch 1 | 27 x 12.5 m, walk-in, door in the +z wall |
+| `ash_hall_inside` | ashgrave.glb | 24.8 x 10.4, 9.0 | 3710 / 627 | - | ember 2, seat 1, light 1 | arches, fallen timbers, high table; same transform as ash_hall |
+| `ash_bell_platform` | ashgrave.glb | 11.4 x 13.7, 7.3 | 2631 / 444 | - | bell_pivot 1, ring_spot 1, light 1, relief 2 | terrace +2.2 m, stair at +z; hang bell_big at bell_pivot |
+| `ash_garrison` | ashgrave.glb | 11.1 x 5.2, 2.9 | 2819 / 820 | - | garrison 1 | planted spears and shields, no collision |
+| `ash_stable` | ashgrave.glb | 12.5 x 6.4, 4.0 | 1852 / 495 | - | ember 2 | back (-z) goes against a wall |
+| `ash_banner` | ashgrave.glb | 1.2 x 1.3, 6.4 | 225 / 38 | - | - |  |
+| `ash_paving` | ashgrave.glb | 19.0 x 19.0, 0.1 | 648 / 128 | - | - | 17 m patch, sinks at the edge |
+| `ash_rubble_a` | ashgrave.glb | 7.6 x 5.7, 1.3 | 1054 / 92 | - | - |  |
+| `ash_rubble_b` | ashgrave.glb | 4.2 x 3.5, 1.3 | 774 / 80 | - | - |  |
+| `ash_heap` | ashgrave.glb | 5.9 x 5.3, 0.7 | 574 / 56 | - | ember 1 |  |
 | `bell_grandmother` | bells.glb | 5.4 x 3.6, 1.8 | 3309 / 676 | - | clapper 1 | 3 m bell with headstock, straps and rope wheel; origin on the axle, swing about x |
 | `bell_grandmother_clapper` | bells.glb | 0.6 x 0.6, 0.0 | 169 / 87 | - | - | hang at bell_grandmother anchor clapper |
 | `bell_big` | bells.glb | 2.8 x 2.7, -0.4 | 2026 / 510 | - | clapper 1 | plain great bell for the other six; origin at the hanging point |

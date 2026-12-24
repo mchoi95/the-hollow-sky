@@ -71,6 +71,98 @@
   }
  },
  "characters": {
+  "oda": {
+   "name": "Oda, bell-wright of Tolven",
+   "role": "named",
+   "file": "oda.glb",
+   "bytes": 914936,
+   "height": 1.66,
+   "scale": 0.93,
+   "tris": 18304,
+   "trisLod1": 2911,
+   "parts": {
+    "head": 6378,
+    "eyes": 1008,
+    "cornea": 432,
+    "facehair": 464,
+    "hair": 972,
+    "body": 1600,
+    "cloth": 7450
+   },
+   "materials": [
+    "head",
+    "eyes",
+    "cornea",
+    "hair",
+    "body",
+    "cloth",
+    "hair_lod1"
+   ],
+   "textures": [
+    [
+     "head_base",
+     98102,
+     1024,
+     1024
+    ],
+    [
+     "head_orm",
+     21542,
+     1024,
+     1024
+    ],
+    [
+     "head_normal",
+     74200,
+     1024,
+     1024
+    ],
+    [
+     "eyes_base",
+     8000,
+     512,
+     256
+    ],
+    [
+     "hair_base",
+     55318,
+     512,
+     592
+    ],
+    [
+     "body_base",
+     48756,
+     1024,
+     1024
+    ],
+    [
+     "body_orm",
+     34384,
+     1024,
+     1024
+    ],
+    [
+     "body_normal",
+     64308,
+     1024,
+     1024
+    ],
+    [
+     "lod_base",
+     37664,
+     768,
+     512
+    ]
+   ],
+   "rest": {
+    "browInnerUp": 0.12,
+    "smileR": 0.1,
+    "squintR": 0.12,
+    "squintL": 0.05,
+    "mouthPress": 0.1
+   },
+   "voice": "oldwoman"
+  },
   "rider_a": {
    "name": "The rider (a woman)",
    "role": "player",
@@ -254,6 +346,284 @@
     "mouthPress": 0.12
    },
    "voice": "man"
+  },
+  "hesk": {
+   "name": "Hesk, smith of Tolven",
+   "role": "named",
+   "file": "hesk.glb",
+   "bytes": 1143696,
+   "height": 1.8,
+   "scale": 1.03,
+   "tris": 24225,
+   "trisLod1": 3104,
+   "parts": {
+    "head": 6403,
+    "eyes": 1008,
+    "cornea": 432,
+    "facehair": 5598,
+    "hair": 1446,
+    "body": 1920,
+    "cloth": 7418
+   },
+   "materials": [
+    "head",
+    "eyes",
+    "cornea",
+    "hair",
+    "body",
+    "cloth",
+    "hair_lod1"
+   ],
+   "textures": [
+    [
+     "head_base",
+     130630,
+     1024,
+     1024
+    ],
+    [
+     "head_orm",
+     20142,
+     1024,
+     1024
+    ],
+    [
+     "head_normal",
+     66000,
+     1024,
+     1024
+    ],
+    [
+     "eyes_base",
+     7946,
+     512,
+     256
+    ],
+    [
+     "hair_base",
+     58148,
+     512,
+     592
+    ],
+    [
+     "body_base",
+     42336,
+     1024,
+     1024
+    ],
+    [
+     "body_orm",
+     35174,
+     1024,
+     1024
+    ],
+    [
+     "body_normal",
+     66982,
+     1024,
+     1024
+    ],
+    [
+     "lod_base",
+     37754,
+     768,
+     512
+    ]
+   ],
+   "rest": {
+    "browDownL": 0.18,
+    "browDownR": 0.1,
+    "squintL": 0.15,
+    "squintR": 0.1,
+    "mouthPress": 0.08,
+    "frownL": 0.08
+   },
+   "voice": "smith"
+  },
+  "marrin": {
+   "name": "Marrin, captain of the watch",
+   "role": "named",
+   "file": "marrin.glb",
+   "bytes": 1009896,
+   "height": 1.78,
+   "scale": 1.01,
+   "tris": 18602,
+   "trisLod1": 2888,
+   "parts": {
+    "head": 6403,
+    "eyes": 1008,
+    "cornea": 432,
+    "facehair": 520,
+    "hair": 1520,
+    "body": 1120,
+    "cloth": 7599
+   },
+   "materials": [
+    "head",
+    "eyes",
+    "cornea",
+    "hair",
+    "body",
+    "cloth",
+    "hair_lod1"
+   ],
+   "textures": [
+    [
+     "head_base",
+     52910,
+     1024,
+     1024
+    ],
+    [
+     "head_orm",
+     17760,
+     1024,
+     1024
+    ],
+    [
+     "head_normal",
+     66068,
+     1024,
+     1024
+    ],
+    [
+     "eyes_base",
+     6584,
+     512,
+     256
+    ],
+    [
+     "hair_base",
+     41466,
+     512,
+     592
+    ],
+    [
+     "body_base",
+     133396,
+     1024,
+     1024
+    ],
+    [
+     "body_orm",
+     72434,
+     1024,
+     1024
+    ],
+    [
+     "body_normal",
+     91236,
+     1024,
+     1024
+    ],
+    [
+     "lod_base",
+     40312,
+     768,
+     512
+    ]
+   ],
+   "rest": {
+    "browDownL": 0.1,
+    "browDownR": 0.1,
+    "squintL": 0.08,
+    "squintR": 0.08,
+    "mouthPress": 0.22,
+    "browUpR": 0.12
+   },
+   "voice": "woman"
+  },
+  "pim": {
+   "name": "Pim, about nine",
+   "role": "named",
+   "file": "pim.glb",
+   "bytes": 943860,
+   "height": 1.43,
+   "scale": 0.755,
+   "tris": 21880,
+   "trisLod1": 2911,
+   "parts": {
+    "head": 6377,
+    "eyes": 1008,
+    "cornea": 432,
+    "facehair": 432,
+    "hair": 4552,
+    "body": 1480,
+    "cloth": 7599
+   },
+   "materials": [
+    "head",
+    "eyes",
+    "cornea",
+    "hair",
+    "body",
+    "cloth",
+    "hair_lod1"
+   ],
+   "textures": [
+    [
+     "head_base",
+     78514,
+     1024,
+     1024
+    ],
+    [
+     "head_orm",
+     14368,
+     1024,
+     1024
+    ],
+    [
+     "head_normal",
+     23448,
+     1024,
+     1024
+    ],
+    [
+     "eyes_base",
+     8848,
+     512,
+     256
+    ],
+    [
+     "hair_base",
+     49504,
+     512,
+     592
+    ],
+    [
+     "body_base",
+     44190,
+     1024,
+     1024
+    ],
+    [
+     "body_orm",
+     30504,
+     1024,
+     1024
+    ],
+    [
+     "body_normal",
+     87574,
+     1024,
+     1024
+    ],
+    [
+     "lod_base",
+     35750,
+     768,
+     512
+    ]
+   ],
+   "rest": {
+    "browUpR": 0.35,
+    "browInnerUp": 0.1,
+    "smileL": 0.35,
+    "smileR": 0.12,
+    "cheekUpL": 0.15
+   },
+   "voice": "boy"
   }
  },
  "clips": {
@@ -309,7 +679,7 @@
    "duration": 0.667,
    "loop": true,
    "source": "UAL1 Sprint_Loop",
-   "speed": 5.53
+   "speed": 8.56
   },
   "crouch_idle": {
    "duration": 2.933,
@@ -385,6 +755,10 @@
    "duration": 4.333,
    "loop": false,
    "source": "UAL2 Sword_Heavy_Combo",
+   "travel": [
+    0.0,
+    0.0
+   ],
    "hits": [
     0.5,
     1.17,
@@ -469,7 +843,11 @@
   "death": {
    "duration": 2.4,
    "loop": false,
-   "source": "UAL1 Death01"
+   "source": "UAL1 Death01",
+   "travel": [
+    0.01,
+    -0.45
+   ]
   },
   "get_up": {
    "duration": 1.533,
@@ -544,7 +922,7 @@
    "duration": 2.667,
    "loop": true,
    "source": "UAL1 Push_Loop",
-   "speed": 0.27
+   "speed": 0.57
   },
   "throw": {
    "duration": 1.333,
@@ -667,12 +1045,20 @@
    "duration": 1.7,
    "loop": false,
    "source": "authored",
+   "travel": [
+    -0.8,
+    -0.04
+   ],
    "note": "Root = seat. Starts hanging from the saddle horns on the dragon's left (pelvis 0.80 m left, 0.42 m below the seat), ends in ride_idle."
   },
   "ride_leap": {
    "duration": 0.933,
    "loop": false,
    "source": "authored",
+   "travel": [
+    -0.65,
+    0.08
+   ],
    "hits": [
     0.4
    ],

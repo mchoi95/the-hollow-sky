@@ -17,11 +17,12 @@ const views=[],blobs=[];let off=0;let fb=0;const id={};const add=(name,buf,count
 const bits=(a,step)=>{let m=0;for(const x of a)m=Math.max(m,Math.abs(x));return Math.min(20,Math.ceil(Math.log2(m/step))+1)};
 {const P=cat(S.POSITION.l,Float32Array),n=P.length/3;const f=E.encodeFilterExp(P,n,12,bits(P,.003),'SharedComponent');add('POSITION',E.encodeVertexBuffer(f,n,12),n,12,'ATTRIBUTES','EXPONENTIAL',34962)}
 {const N=cat(S.NORMAL.l,Float32Array),n=N.length/4;const f=E.encodeFilterOct(N,n,4,7);add('NORMAL',E.encodeVertexBuffer(f,n,4),n,4,'ATTRIBUTES','OCTAHEDRAL',34962)}
-{const U=cat(S.TEXCOORD_0.l,Float32Array),n=U.length/2;const f=E.encodeFilterExp(U,n,8,bits(U,1/900),'SharedComponent');add('TEXCOORD_0',E.encodeVertexBuffer(f,n,8),n,8,'ATTRIBUTES','EXPONENTIAL',34962)}
-{const C=cat(S.COLOR_0.l,Uint8Array),n=C.length/4;for(let i=0;i<C.length;i++)C[i]=C[i]==255?255:C[i]&0xFC;add('COLOR_0',E.encodeVertexBuffer(C,n,4),n,4,'ATTRIBUTES',null,34962)}
+{const U=cat(S.TEXCOORD_0.l,Float32Array),n=U.length/2;const f=E.encodeFilterExp(U,n,8,bits(U,1/640),'SharedComponent');add('TEXCOORD_0',E.encodeVertexBuffer(f,n,8),n,8,'ATTRIBUTES','EXPONENTIAL',34962)}
+{const C=cat(S.COLOR_0.l,Uint8Array),n=C.length/4;for(let i=0;i<C.length;i++)C[i]=C[i]==255?255:C[i]&0xF8;add('COLOR_0',E.encodeVertexBuffer(C,n,4),n,4,'ATTRIBUTES',null,34962)}
 if(I16.length){const x=cat(I16,Uint16Array);add('I16',E.encodeIndexBuffer(new Uint8Array(x.buffer),x.length,2),x.length,2,'TRIANGLES',null,34963)}
 if(I32.length){const x=cat(I32,Uint32Array);add('I32',E.encodeIndexBuffer(new Uint8Array(x.buffer),x.length,4),x.length,4,'TRIANGLES',null,34963)}
 for(const a of A)a.bufferView=id[a.bufferView];while(off%4){blobs.push(Buffer.from([0]));off++}
+for(const a of A)if(a.min){a.min=a.min.map(v=>Math.floor(v*100)/100);a.max=a.max.map(v=>Math.ceil(v*100)/100)}
 j.accessors=A;j.bufferViews=views;j.buffers=[{byteLength:off},{byteLength:fb,extensions:{EXT_meshopt_compression:{fallback:true}}}];j.extensionsUsed=['EXT_meshopt_compression','KHR_mesh_quantization'];j.extensionsRequired=[...j.extensionsUsed];
 let js=Buffer.from(JSON.stringify(j));while(js.length%4)js=Buffer.concat([js,Buffer.from(' ')]);const h=Buffer.alloc(20);h.write('glTF',0);h.writeUInt32LE(2,4);h.writeUInt32LE(28+js.length+off,8);h.writeUInt32LE(js.length,12);h.write('JSON',16);const h2=Buffer.alloc(8);h2.writeUInt32LE(off,0);h2.write('BIN\0',4);
 fs.writeFileSync(out,Buffer.concat([h,js,h2,...blobs]));console.log(out.split('/').pop(),'json',js.length,'total',Math.round((28+js.length+off)/1024)+' KB');

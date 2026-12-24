@@ -6,7 +6,7 @@ def main():
     if 'body' in what:
         t = lambda **k: dict(glb=n, clip=idle, t=.4, target=c, dist=d, size=sz, **k); jobs.append(dict(out=f'{H}/sheets/{n}_body.jpg', w=960, h=720, cols=2, tiles=[t(az=math.pi/2, el=.05), t(az=.72, el=.12), t(az=math.pi+.65, el=.16), t(az=.02, el=.06)]))
     if 'head' in what:
-        hc, hd = V['head'], V['hdist']; t = lambda **k: dict(glb=n, clip=idle, t=.4, target=hc, dist=hd, size=sz, **k); jobs.append(dict(out=f'{H}/sheets/{n}_head.jpg', w=960, h=760, cols=2, tiles=[t(az=1.15, el=.05), t(az=.35, el=.08), dict(t(az=math.pi/2, el=.02), dist=hd*.42, target=V['eye']), t(az=2.2, el=.25)]))
+        hc, hd = V['head'], V['hdist']; t = lambda **k: dict(glb=n, clip=idle, t=.4, target=hc, dist=hd, size=sz, **k); jobs.append(dict(out=f'{H}/sheets/{n}_head.jpg', w=960, h=760, cols=2, tiles=[t(az=1.15, el=.05), t(az=.35, el=.08), dict(t(az=V.get('eaz', math.pi/2), el=V.get('eel', .02)), dist=V.get('edist', hd*.42), target=V['eye']), t(az=2.2, el=.25)]))
     if 'strips' in what:
         for k, q in I['clips'].items():
             if [w for w in what if w.startswith('=')] and '='+k not in what: continue
