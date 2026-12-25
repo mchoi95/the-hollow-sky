@@ -12,7 +12,7 @@ const S = {
 };
 export class Beasts {
   constructor(g) { this.g = g; g.creatures = this; this.tpl = {}; this.herds = []; this.all = []; this.man = {}; }
-  async boot() { const m = await fetch(A + 'creatures.json').then((r) => (r.ok ? r.json() : null)).catch(() => null); this.man = m?.creatures || m || {}; }
+  async boot() { const m = await fetch(A + 'manifest.json').then((r) => (r.ok ? r.json() : null)).catch(() => null); this.man = m?.kinds || {}; }
   async load(k) { if (this.tpl[k]) return this.tpl[k]; return (this.tpl[k] = this.fetch(k)); }
   async fetch(k) {
     const g = this.g, n = this.man[k], base = A + k; const [s, map, nrm] = await Promise.all([gltf.loadAsync(A + (n?.files?.model || k + '.glb')).catch(() => null), TL.loadAsync(base + '_a.webp').catch(() => null), TL.loadAsync(base + '_n.webp').catch(() => null)]); if (!s) return null; dequant(s.scene); for (const t of [map, nrm]) if (t) { t.flipY = false; t.wrapS = t.wrapT = T.RepeatWrapping; t.colorSpace = T.NoColorSpace; t.anisotropy = 4; t.needsUpdate = true; }
