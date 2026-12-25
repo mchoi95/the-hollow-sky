@@ -45,6 +45,10 @@ Checked by running it in a software-rendered browser and looking at pictures.
   each gives its name. The Castellan of Ashgrave. Wild dragons by day, a hushwyrm by night. Being knocked down and waking.
 - **Fighting on foot** has been played through with simulated taps at phone size, and with mouse and keys at laptop size (one night raid each: won by touch; the laptop run was cut off with one enemy left and no wounds).
 - **Photo mode** (`photo.js`): "Stop and look" in the book, or P. The world freezes; drag, pinch, change the hour, keep the picture.
+- **Fish** (`fish.js`): silverbacks leap where the lake is deep; a low pass and the dragon has one (heals it, and the bond grows).
+- **Rest** (`rest.js`): "Sleep till light" / "Rest till evening" in the book. The night happens without you, raids included.
+- **Background sound** (`src/audio/scape.js`). Until 25 December about fifteen ambience sounds existed and were never played.
+- **Grass** (`veg.js`) bends in an arc, with gusts; over half of it stays within a few metres of the camera.
 - **The eye**: exposure narrows when dragon fire lights the night; moonlight drains colour, lamplight keeps it.
 - **Trailer** (97 s, 22 shots), at `/trailer/` on the live site; its files are in `site/trailer/`, copied in by `publish.sh`.
 
@@ -52,9 +56,8 @@ The steering hint used to say "push up to go down", which was wrong: up climbs. 
 
 ## Not finished
 
-- Fish. Feeding and resting. Choosing a rider in the book. Background ambience in the wild.
-- First download is about 30 MB; the target was 25.
-- Looks: rock is brick-like close up, grass smears at speed, Corvane's moustache, some hairlines,
+- Swimming, and any weapon but the sword.
+- Looks: cliffs are a little flat close up, grass texture stretches on steep slopes, Corvane's moustache, some hairlines,
   the ends of Hesk's apron straps. Not every face has had its final close-up review.
 
 ## Not verified
@@ -62,13 +65,13 @@ The steering hint used to say "push up to go down", which was wrong: up climbs. 
 - Frame rate, heat and memory on any real device. The user says an earlier version "runs smoothly"; nothing was measured.
 - How anything sounds, the trailer and the goose calls included. Nobody has reported back on sound.
 - Hours-long play. The longest run is 20 minutes with a robot rider (`SECS=1200 node tools/checks/nights.mjs long`).
-- "Keep the picture" in photo mode, wolf kill, petting, the Unsaid that wander outside towns.
+- Wolf kill, petting, the Unsaid that wander outside towns.
 
 ## What to do next
 
 1. Ask about sound: the user has not mentioned it. Fold in what they say about the knight, the night and the trailer.
-2. Bring down the first download; fix rock and grass close up; finish the face review.
-3. Long play by real touch and keyboard, then feeding, resting and fish.
+2. Finish the face review; cliffs close up.
+3. Long play by real touch and keyboard.
 
 ## The trailer
 
@@ -84,6 +87,7 @@ fall on its bars. `film.mjs preview` gives a few small frames per shot, `draft` 
 - Browser tools need `export NODE_PATH=$(npm root -g)`. `tools/shot.mjs` takes stills; `tools/play.mjs` plays with touches or keys (`FAST=20` speeds it up). Example scripts are in `tools/checks/`. `nights.mjs <name>` plays out one hard-to-reach event with no drawing, in seconds; `live.cjs <png>` checks the published page.
 - `play.mjs` gives up on a step after 60 real seconds, so use `FAST=5` at phone size and `FAST=14` at laptop size.
 - Rendering here is slow: about 5 to 20 seconds per scripted step, so keep each run short.
+- Phones fetch half-size textures from the `s/` folders. After changing a big texture run `python tools/half.py` (needs Pillow).
 - Conventions: metres, +Y up, things face +Z, left is +X, north is −Z. WebP textures only.
 - The old machine's scratch folder is not saved: the Python/Blender setup and raw downloads used by `assets-src/` must be fetched again.
 - Commits so far use `mchoi95@users.noreply.github.com`; no private email address is in the repo.

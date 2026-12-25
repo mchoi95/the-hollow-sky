@@ -9,7 +9,8 @@ models, no photographs. The designs are ours.
 
 Made as model files here: hart, wolf, sheep, hoarback.
 Built in code when the game starts, so they have no file: the drift-whales (`src/life/whales.js`), the Walker (`src/life/walker.js`),
-the great grey geese (`src/life/birds.js`) and the wild dragons (`src/world/drakes.js`). Still missing: fish.
+the great grey geese (`src/life/birds.js`) the silverback fish that leap on the lake (`src/life/fish.js`)
+and the wild dragons (`src/world/drakes.js`).
 
 ## Who they are
 

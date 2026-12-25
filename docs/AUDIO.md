@@ -1,6 +1,6 @@
 # Sound and music
 
-283 files, 21.8 MB in all, AAC in .m4a (plays in Safari on iPhone and in every other current browser). `public/assets/audio/manifest.json` describes every file; this page explains them. Scripts that make everything are in `assets-src/audio/`.
+286 files, 21.8 MB in all, AAC in .m4a (plays in Safari on iPhone and in every other current browser). `public/assets/audio/manifest.json` describes every file; this page explains them. Scripts that make everything are in `assets-src/audio/`.
 
 **Nobody has listened to any of this.** It was composed, mixed and checked by measurement only. See "What only an ear can judge" near the end before trusting it.
 
@@ -50,6 +50,9 @@ Everything grows from one seven-note figure, the bells' call: D F G A C D' E'. I
 Orchestra: sampled real instruments played by a small phrase engine (dynamics, vibrato layers, round robins, human timing), voice-led by a script that penalises parallel fifths and semitone rubs, in a computed stone-and-valley reverb. Choir and bard: one real baritone vowel, moved to other pitches, vowels and singer sizes by a vocoder. Bells: additive synthesis from the partials of real tuned bells, with paired partials that beat.
 
 ## Playing the world
+
+`src/audio/scape.js` plays the background: forest, lake, insects, dawn birds, market, inn, hearth, crows, waterfall, storm and snow wind,
+plus owls, crows, things going by close, and Tolven's bell on the hour once Grandmother is mended. `node tools/checks/scape.cjs` lists what plays where.
 
 - **Speed.** `flight_wind_low_loop` up to about 45 m/s, crossing into `flight_wind_high_loop`, full at 100 m/s with `playbackRate` 0.9 to 1.25. `flight_skim_loop` by closeness to water times speed. In cloud, bring up `flight_cloud_loop` and pull the other winds down 8 dB. The live noise wind already in `src/audio/sound.js` works under these; lower it by about 6 dB so the two do not add up to a hiss.
 - **Wings.** `dragon_wing_heavy` on each powered down-beat, `dragon_wing_light` when cruising, `dragon_wing_fold` going into a dive, `dragon_wing_open` coming out. `dragon_wing_huge` is for other, larger dragons. For body size, `playbackRate` 1.12 (young) down to 0.9 (great).

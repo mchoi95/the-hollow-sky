@@ -7,7 +7,7 @@ It says what came easily, what fought back, what is still not good enough, and w
 
 - **Good:** flying, light and weather, the dragon, the feeling that places exist, sword fights at night.
 - **Good enough:** faces, towns, music as a composition.
-- **Weak:** rock and grass seen close, some hair and beards, the size of the first download.
+- **Weak:** cliffs seen close, some hair, very little to do with your hands besides fly, fight and talk.
 - **Unknown:** anything that needs an ear, and most of what needs a real phone.
 
 ## What was easy
@@ -36,6 +36,9 @@ It says what came easily, what fought back, what is still not good enough, and w
 - **Bugs that not even pictures reveal.** The first version told you to push up to go down. The dragon did the opposite: up
   climbs. The game was right and its own instructions were wrong, in the very first minute, and I only found it by playing
   with simulated thumbs and reading my own hint. If something in the game confused you early on, it was probably that.
+- **Work that quietly did nothing.** I made about fifteen background sounds (dawn birds, insects, a market, owls) and forgot to
+  connect them, so for its first days the world was far quieter than it should have been. Separately, the grass was being pulled
+  sideways like chewing gum by a formula meant for trees. Both looked like matters of taste. Both were plain mistakes.
 - **Boredom.** I had a robot rider fly for twenty minutes and wrote down everything that happened. It found a stretch of
   five and a half minutes in the afternoon with nothing at all. That is why there are now geese to fly with, a hayrick to
   put out, a kite to rescue, a young dragon to race, a stray lamb to carry home and two dead watch-fires to light.
@@ -43,9 +46,8 @@ It says what came easily, what fought back, what is still not good enough, and w
 
 ## What is still not good enough
 
-- Rock looks like brickwork close up, and grass smears into streaks at speed.
+- Cliffs look a little flat close up.
 - Some beards and hairlines are ragged, and clothes sometimes poke through each other.
-- The first download is larger than I wanted (see the table).
 - Conversations are short and written in advance. People do not understand anything you say.
 - Fighting on foot has one weapon and three kinds of human enemy.
 
@@ -53,7 +55,8 @@ It says what came easily, what fought back, what is still not good enough, and w
 
 - **Saves.** Your progress lives only in that browser on that device. Clearing website data, private browsing, or a long
   gap on an iPhone (Safari can delete a site's data after about a week without a visit) can erase it. There is no account
-  and no backup. Adding the game to your home screen makes this less likely.
+  and no automatic backup. The book's Ways page gives you a code you can copy and keep, and adding the game to your home screen
+  makes losing it less likely.
 - **"It works" from me.** I tested with a simulated browser on a machine with no graphics chip. I have never seen the game
   run on a real phone. Your report that it runs smoothly is the only real-device evidence there is.
 - **Long play.** Nobody has played for hours. Slow memory growth, heat and battery drain are exactly the faults
@@ -79,7 +82,7 @@ It says what came easily, what fought back, what is still not good enough, and w
 | Loading time on mobile data | unknown | **No**; it depends on your signal |
 | Size of the country | 6 km across | Yes, by construction |
 | Top speed in a dive | 118 metres a second, about 420 km/h | Timed in the running game, from 900 m up. A fresh dragon: the bond changes how it flies |
-| Longest quiet stretch in 20 minutes | just under 3 minutes (it was 5½) | Counted with a robot rider, once. I have shortened one wait since and not counted again |
+| Longest quiet stretch in 20 minutes | 2¾ minutes by day (it was 5½); 4 minutes if you ignore a night raid | Counted with a robot rider, twice |
 | A night raid, if both watch-fires are lit | 4 enemies in place of 7 | Counted once |
 | Sound files | 286 | Counted. **How they sound: not verified** |
 | Music loudness | about -15 LUFS in the trailer | Measured by software, not by ear |
@@ -90,6 +93,6 @@ It says what came easily, what fought back, what is still not good enough, and w
 
 1. Put it on five real phones and watch people play without helping them.
 2. Have a sound person listen to everything for an afternoon.
-3. Have an artist redo hair, rock and grass.
-4. Add a way to copy your save to another device.
+3. Have an artist redo hair, cliffs and the simpler villagers.
+4. Keep saves somewhere safer than one browser.
 5. Have a developer other than me read the code.
