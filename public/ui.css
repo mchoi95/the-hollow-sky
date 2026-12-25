@@ -38,5 +38,5 @@ kbd{font:600 12px/1 ui-sans-serif,system-ui,sans-serif;border:1px solid #e9e2d08
 #cap.bark{font-style:normal;color:#f3e6cf}#cap.bark::before{content:'“'}#cap.bark::after{content:'”'}#cap.song{color:#ffdca8;font-size:clamp(20px,2.4vw,29px);letter-spacing:.01em}#cap.sign{color:#ffc98a;font-style:normal}#cap.sign i{font-family:FellSC;font-style:normal;letter-spacing:.06em}
 #beat{position:absolute;left:50%;bottom:calc(112px + var(--b));width:74px;height:74px;margin-left:-37px;border-radius:50%;border:2px solid #e9e2d055;opacity:0;transition:opacity .3s,transform .25s,border-color .15s,box-shadow .15s;pointer-events:none}#beat.on{opacity:.8;transform:scale(1.15)}#beat.hit{border-color:#ffcf9a;box-shadow:0 0 22px #ffb45a88,inset 0 0 18px #ffb45a55;transform:scale(.8)}
 @media (max-height:500px) and (orientation:landscape){#talk{padding-top:54px;gap:4px;background:linear-gradient(#05070a00,#05070aa8 60%)}#talk .said{font-size:19px;line-height:1.24;max-width:min(720px,82vw)}#talk .who{font-size:15px}#talk .opts{gap:6px 8px;margin-top:3px;max-width:96vw}.opt{font-size:16px;padding:8px 13px}}
-.talking #tip{opacity:0!important}
+.talking #tip,.talking #place{opacity:0!important}
 @media (hover:hover) and (pointer:fine){.prompt #cap{bottom:calc(11vh + 58px)}}
