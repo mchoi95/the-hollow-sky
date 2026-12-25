@@ -42,7 +42,7 @@ def SOCKETS(pos, rot):
         tip = pos[IDX[f'middle_03_{s}']] - pos[k]; pn = pn if pn @ tip > 0 else -pn
         c = o + .82 * (pos[k] - o) + pn * .032; y = norm(across); z = norm(fwd - y * (fwd @ y)); x = np.cross(y, z)
         out.append((f'grip_{s}', f'hand_{s}', R.T @ (c - o), m2q(R.T @ np.stack([x, y, z], 1))))
-    for nm, par, p, e in (('sheath_hip', 'pelvis', [.19, -.02, 0.02], (np.pi * .86, 0, .06)), ('sheath_back', 'spine_03', [0, .1, -.17], (np.pi, 0, .7))):
+    for nm, par, p, e in (('sheath_hip', 'pelvis', [.232, .125, .050], (np.pi * 1.13, 0, .05)), ('sheath_back', 'spine_03', [0, .1, -.17], (np.pi, 0, .7)), ('sling', 'spine_03', [.02, .10, -.180], (.10, np.pi * .5, .0))):
         from scipy.spatial.transform import Rotation as Ro
         i = IDX[par]; out.append((nm, par, rot[i].T @ (np.array(p) + [0, 0, 0]), m2q(rot[i].T @ Ro.from_euler('xyz', e).as_matrix())))
     return out

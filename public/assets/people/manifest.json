@@ -164,48 +164,46 @@
    "voice": "oldwoman"
   },
   "rider_a": {
-   "name": "The rider (a woman)",
+   "name": "The knight (a woman), road harness",
    "role": "player",
    "file": "rider_a.glb",
-   "bytes": 870652,
+   "bytes": 1143100,
    "height": 1.74,
    "scale": 0.985,
-   "tris": 19085,
-   "trisLod1": 3253,
+   "tris": 25068,
+   "trisLod1": 0,
    "parts": {
     "head": 6403,
     "eyes": 1008,
     "cornea": 432,
     "facehair": 504,
     "hair": 2018,
-    "body": 1120,
-    "cloth": 7600
+    "cloth": 12499,
+    "helm": 2204
    },
    "materials": [
     "head",
     "eyes",
     "cornea",
     "hair",
-    "body",
-    "cloth",
-    "hair_lod1"
+    "cloth"
    ],
    "textures": [
     [
      "head_base",
-     49240,
+     50270,
      1024,
      1024
     ],
     [
      "head_orm",
-     15850,
+     15792,
      1024,
      1024
     ],
     [
      "head_normal",
-     45080,
+     45968,
      1024,
      1024
     ],
@@ -217,33 +215,27 @@
     ],
     [
      "hair_base",
-     41800,
+     43362,
      512,
-     576
+     592
     ],
     [
-     "body_base",
-     52658,
-     1024,
-     1024
+     "cloth_base",
+     154652,
+     1536,
+     1536
     ],
     [
-     "body_orm",
-     42824,
-     1024,
-     1024
+     "cloth_orm",
+     133230,
+     1536,
+     1536
     ],
     [
-     "body_normal",
-     88034,
-     1024,
-     1024
-    ],
-    [
-     "lod_base",
-     31204,
-     768,
-     512
+     "cloth_normal",
+     196650,
+     1536,
+     1536
     ]
    ],
    "rest": {
@@ -256,48 +248,46 @@
    "voice": "woman"
   },
   "rider_b": {
-   "name": "The rider (a man)",
+   "name": "The knight (a man), road harness",
    "role": "player",
    "file": "rider_b.glb",
-   "bytes": 895428,
+   "bytes": 1151720,
    "height": 1.78,
    "scale": 1.02,
-   "tris": 18369,
-   "trisLod1": 3051,
+   "tris": 24373,
+   "trisLod1": 0,
    "parts": {
     "head": 6403,
     "eyes": 1008,
     "cornea": 432,
     "facehair": 528,
-    "hair": 1278,
-    "body": 1120,
-    "cloth": 7600
+    "hair": 1298,
+    "cloth": 12500,
+    "helm": 2204
    },
    "materials": [
     "head",
     "eyes",
     "cornea",
     "hair",
-    "body",
-    "cloth",
-    "hair_lod1"
+    "cloth"
    ],
    "textures": [
     [
      "head_base",
-     73484,
+     75910,
      1024,
      1024
     ],
     [
      "head_orm",
-     16090,
+     16246,
      1024,
      1024
     ],
     [
      "head_normal",
-     47628,
+     47510,
      1024,
      1024
     ],
@@ -309,33 +299,195 @@
     ],
     [
      "hair_base",
-     44502,
+     46754,
      512,
-     576
+     592
     ],
     [
-     "body_base",
-     53302,
+     "cloth_base",
+     146762,
+     1536,
+     1536
+    ],
+    [
+     "cloth_orm",
+     131168,
+     1536,
+     1536
+    ],
+    [
+     "cloth_normal",
+     194046,
+     1536,
+     1536
+    ]
+   ],
+   "rest": {
+    "browDownL": 0.12,
+    "browDownR": 0.05,
+    "squintL": 0.1,
+    "squintR": 0.14,
+    "mouthPress": 0.12
+   },
+   "voice": "man"
+  },
+  "rider_a_fine": {
+   "name": "The knight (a woman), sky-metal harness",
+   "role": "player",
+   "file": "rider_a_fine.glb",
+   "bytes": 1204228,
+   "height": 1.74,
+   "scale": 0.985,
+   "tris": 26156,
+   "trisLod1": 0,
+   "parts": {
+    "head": 6403,
+    "eyes": 1008,
+    "cornea": 432,
+    "facehair": 504,
+    "hair": 2018,
+    "cloth": 12499,
+    "helm": 3292
+   },
+   "materials": [
+    "head",
+    "eyes",
+    "cornea",
+    "hair",
+    "cloth"
+   ],
+   "textures": [
+    [
+     "head_base",
+     51446,
      1024,
      1024
     ],
     [
-     "body_orm",
-     42996,
+     "head_orm",
+     15708,
      1024,
      1024
     ],
     [
-     "body_normal",
-     86926,
+     "head_normal",
+     45952,
      1024,
      1024
     ],
     [
-     "lod_base",
-     34354,
-     768,
-     512
+     "eyes_base",
+     7878,
+     512,
+     256
+    ],
+    [
+     "hair_base",
+     43312,
+     512,
+     592
+    ],
+    [
+     "cloth_base",
+     221962,
+     1536,
+     1536
+    ],
+    [
+     "cloth_orm",
+     117460,
+     1536,
+     1536
+    ],
+    [
+     "cloth_normal",
+     195298,
+     1536,
+     1536
+    ]
+   ],
+   "rest": {
+    "browInnerUp": 0.05,
+    "squintL": 0.12,
+    "squintR": 0.12,
+    "smileL": 0.08,
+    "mouthPress": 0.12
+   },
+   "voice": "woman"
+  },
+  "rider_b_fine": {
+   "name": "The knight (a man), sky-metal harness",
+   "role": "player",
+   "file": "rider_b_fine.glb",
+   "bytes": 1240852,
+   "height": 1.78,
+   "scale": 1.02,
+   "tris": 25481,
+   "trisLod1": 0,
+   "parts": {
+    "head": 6403,
+    "eyes": 1008,
+    "cornea": 432,
+    "facehair": 528,
+    "hair": 1318,
+    "cloth": 12500,
+    "helm": 3292
+   },
+   "materials": [
+    "head",
+    "eyes",
+    "cornea",
+    "hair",
+    "cloth"
+   ],
+   "textures": [
+    [
+     "head_base",
+     76908,
+     1024,
+     1024
+    ],
+    [
+     "head_orm",
+     16064,
+     1024,
+     1024
+    ],
+    [
+     "head_normal",
+     48598,
+     1024,
+     1024
+    ],
+    [
+     "eyes_base",
+     8344,
+     512,
+     256
+    ],
+    [
+     "hair_base",
+     46766,
+     512,
+     592
+    ],
+    [
+     "cloth_base",
+     229512,
+     1536,
+     1536
+    ],
+    [
+     "cloth_orm",
+     120094,
+     1536,
+     1536
+    ],
+    [
+     "cloth_normal",
+     198112,
+     1536,
+     1536
     ]
    ],
    "rest": {
@@ -1479,5 +1631,30 @@
   "bytes": 2044548,
   "fps": 30
  },
- "props": {}
+ "props": {
+  "sword": {
+   "file": "sword.glb",
+   "bytes": 52760
+  },
+  "scabbard": {
+   "file": "scabbard.glb",
+   "bytes": 66324
+  },
+  "kite_shield": {
+   "file": "kite_shield.glb",
+   "bytes": 92748
+  },
+  "sword_fine": {
+   "file": "sword_fine.glb",
+   "bytes": 59184
+  },
+  "scabbard_fine": {
+   "file": "scabbard_fine.glb",
+   "bytes": 69612
+  },
+  "kite_shield_fine": {
+   "file": "kite_shield_fine.glb",
+   "bytes": 81836
+  }
+ }
 }

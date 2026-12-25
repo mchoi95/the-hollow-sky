@@ -62,9 +62,10 @@ def shade(mt, R):
     if fab in ('leather', 'hide', 'suede'):
         cr = np.abs(noise(P + .006 * n2[..., None], 46., sd + 21, 2)); cr = smooth(.10, .0, cr) * smooth(-.2, .4, n1); h -= cr * .0005; A = A * (1 - .38 * cr)[..., None]; ro += .10 * n2 + .10 * cr; w = smooth(.35, .9, R['edge'] + .3 * n2) * mt.get('wear', .5); A = A * (1 + .9 * w)[..., None] + w[..., None] * .015; ro -= .06 * w
     if fab == 'mail':
-        px, py = .0105, .0085; r = np.floor(v / py); x = ((u / px + .5 * (r % 2)) % 1 - .5) * 2; y = ((v / py) % 1 - .5) * 2; d = np.hypot(x * .98, (y) * .80); ring = smooth(.34, .12, np.abs(d - .72)); lean = .5 + .5 * np.sin(np.arctan2(y, x) + 1.2 * (r % 2 * 2 - 1)); H_ = ring * (.55 + .45 * lean); aa = smooth(.0045, .0018, mpp); h += H_ * .0011 * aa + .0004 * n2; steel = np.array([.36, .355, .35]); rust = np.array([.20, .085, .04]); rk = smooth(.25, .75, n1 * .8 + n2 * .6 + mt.get('rust', .2)); C = steel * (1 - rk[..., None]) + rust * rk[..., None]; fill_ = (.30 + .70 * ring) if mpp < .004 else .7; A = C * fill_[..., None]; me = (1 - rk * .85) * (.35 + .65 * ring); ro = .40 + .30 * rk + .06 * n3; ro = np.clip(ro + .25 * (1 - ring), 0, 1)
+        px, py = mt.get('ring', (.0088, .0070)); r = np.floor(v / py); x = ((u / px + .5 * (r % 2)) % 1 - .5) * 2; y = ((v / py) % 1 - .5) * 2; d = np.hypot(x * .98, (y) * .80); ring = smooth(.34, .12, np.abs(d - .72)); lean = .5 + .5 * np.sin(np.arctan2(y, x) + 1.2 * (r % 2 * 2 - 1)); H_ = ring * (.55 + .45 * lean); aa = smooth(.0045, .0018, mpp); h += H_ * .0011 * aa + .0004 * n2; steel = np.array([.36, .355, .35]); rust = np.array([.20, .085, .04]); rk = smooth(.25, .75, n1 * .8 + n2 * .6 + mt.get('rust', .2)); C = steel * (1 - rk[..., None]) + rust * rk[..., None]; fill_ = (.46 + .54 * ring * (.75 + .25 * lean)) if mpp < .004 else .72; A = C * fill_[..., None]; me = (1 - rk * .85) * (.35 + .65 * ring); ro = .40 + .30 * rk + .06 * n3; ro = np.clip(ro + .25 * (1 - ring), 0, 1)
     if fab in ('plate', 'metal'):
         rk = smooth(.35, .85, noise(P, 14., sd + 31, 4) * .9 + n2 * .35 + mt.get('rust', .3) - .25 * R['edge']); L = ph_s('rust_coarse_01', 'diff', u, v, .5, mpp); st = col; rc = srgb2lin(np.array(mt.get('rustcol', [104, 62, 40]), float) / 255) * np.clip(L, .4, 2)[..., None]; dent = noise(P, 26., sd + 33, 2); h += dent * .0011 * mt.get('dent', 1) + rk * noise(P, 220., sd + 35, 2) * .0004; scr = smooth(.03, .0, np.abs(noise(P * [3, .25, 3], 120., sd + 37))) * (1 - rk); A = st * (1 + .12 * n2 + .25 * scr)[..., None] * (1 - rk[..., None]) + rc * rk[..., None]; me = 1 - rk * .9; ro = mt.get('rough', .36) + .12 * n2 * (1 - rk) + .42 * rk - .06 * scr
+    if mt.get('lam'): z_ = ((P[..., 2] + .55 * P[..., 1]) / mt['lam']) % 1; h += z_ * .0030; A = A * (1 - .55 * smooth(.10, .0, z_))[..., None]  # sabaton lames
     if fab == 'fleece': f = ph_s(scan, 'diff', u, v, size, mpp); A = A * np.clip(f, .4, 1.4)[..., None]; h += noise(P, 70., sd + 41, 3) * .004
     if mt.get('ribs'):  # wraps / winingas: overlapping spiral bands
         q = mt['ribs']; s_ = (v + .18 * u) / q; x = s_ % 1; h += (x - .5) * .0042 + .0005 * n2; A = A * (1 - .55 * smooth(.10, .0, x))[..., None] * (1 + .10 * np.sin(np.floor(s_) * 2.7))[..., None]
@@ -82,6 +83,7 @@ def shade(mt, R):
     d = mt.get('dirt', .35); mud = smooth(.42, .02, P[..., 1] + .10 * n1 + .05 * n2) * d * 1.25; dust = smooth(.1, .8, n1 * .6 + n2 * .5 + .15) * d * .5; mc = np.array([.085, .066, .046]); mu = np.clip(mud + dust * .5, 0, .85)[..., None]; A = A * (1 - mu) + mc * (1 + .3 * n2[..., None]) * mu; ro += .10 * mu[..., 0]; me *= 1 - np.clip(mud, 0, 1) * .8
     A = A * (1 - .50 * np.clip(R['cav'], 0, 1) * (1 if fab != 'mail' else .5))[..., None]
     if mt.get('ash'): g = (A @ [.3, .6, .1])[..., None]; a = mt['ash']; A = A * (1 - a) + (g * np.array([.96, .98, 1.02]) * .9 + .035) * a
+    if mt.get('post'): A, h, ro, me = mt['post'](A, h, ro, me, R)
     return np.clip(A, .002, .95), h, np.clip(ro, .16, .97), np.clip(me, 0, 1)
 
 
@@ -113,10 +115,11 @@ def finish(wd, size=1024, pad=4, seed=1, extra_occ=None, q=(82, 84, 72)):
             # turn very wide charts upright so they pack
             charts.append(dict(pc=pc, u=u, T=t2, uv=uv, N=Nl[u], size=uv.max(0)))
     sz = np.array([c['size'] for c in charts]); pr = np.array([c['pc'].prio for c in charts]); pos, k = pack(sz, S, S, pad, pr); occP = [wd.X[wd.f.d['vid']]]; occT = [wd.f.d['T']]
-    for pc in wd.pieces: occP.append(pc.P); occT.append(pc.T)
+    for pc in wd.pieces:
+        if not pc.name.startswith('xhelm'): occP.append(pc.P); occT.append(pc.T)  # the helm comes off, so it must not leave its shade on the face
     if extra_occ: occP.append(extra_occ[0]); occT.append(extra_occ[1])
     off = np.cumsum([0] + [len(p) for p in occP]); OP, OT = np.concatenate(occP), np.concatenate([t + o for t, o in zip(occT, off)])
-    alb = np.zeros((S, S, 3)); nrm = np.zeros((S, S, 3)); nrm[..., 2] = 1; orm = np.zeros((S, S, 3)); orm[..., 0] = 1; orm[..., 1] = .9; M = np.zeros((S, S), bool); out = {k_: [] for k_ in ('P', 'N', 'UV', 'T', 'W', 'ao', 'uvm', 'det', 'wind', 'tintv')}; base_i = 0; pieceT = {}
+    alb = np.zeros((S, S, 3)); nrm = np.zeros((S, S, 3)); nrm[..., 2] = 1; orm = np.zeros((S, S, 3)); orm[..., 0] = 1; orm[..., 1] = .9; M = np.zeros((S, S), bool); out = {k_: [] for k_ in ('P', 'N', 'UV', 'T', 'W', 'ao', 'uvm', 'det', 'wind', 'tintv', 'helm')}; base_i = 0; pieceT = {}
     for ci, c in enumerate(charts):
         pc = c['pc']; kk = k[ci]; px = c['uv'] * kk + pos[ci]; x0, y0 = pos[ci] - pad; w, h_ = np.ceil(c['size'] * kk).astype(int) + 2 * pad; x1, y1 = min(x0 + w, S), min(y0 + h_, S); w, h_ = x1 - x0, y1 - y0; lp = px - [x0, y0]; P, N, T = pc.P[c['u']], c['N'], c['T']; tg, bt = tangents(P, np.stack([px[:, 0], -px[:, 1]], 1), T, N)  # glTF: +green = up in the image
         A0 = np.concatenate([P, N, tg, bt, c['uv']], 1); o, m, _ = raster(lp[T], A0[T], w, h_, ); Pt, Nt, Tt, Bt, uvm = fill(o[..., :3], m), norm(fill(o[..., 3:6], m)), norm(fill(o[..., 6:9], m)), norm(fill(o[..., 9:12], m)), fill(o[..., 12:14], m)
@@ -150,11 +153,11 @@ def finish(wd, size=1024, pad=4, seed=1, extra_occ=None, q=(82, 84, 72)):
         nf = norm(np.stack([nt[..., 0] + nh[..., 0], nt[..., 1] + nh[..., 1], nt[..., 2] * nh[..., 2]], -1)); s = np.s_[y0:y1, x0:x1]; m2 = ndi.binary_dilation(m, iterations=pad - 1) & ~M[s]
         alb[s][m2] = A[m2]; nrm[s][m2] = nf[m2]; orm[s][m2] = np.stack([np.clip(.25 + .75 * aot, 0, 1) * (1 - .4 * np.clip(R['cav'], 0, 1)), ro, me], -1)[m2]; M[s] |= m2
         # lo mesh, with a folded-in rim where cloth ends
-        det = np.tile([DETAIL[FAB[mt.get('fab', 'wool')][3]], 0], (len(P), 1)); al = np.clip(ao(P, N, OP, OT, 40, .30, .008), 0, 1); al = FLOOR(pc) + (1 - FLOOR(pc)) * al; V = dict(P=P, N=N, UV=px / S, W=pc.W[c['u']], ao=al, uvm=c['uv'], det=det[:, 0], wind=pc.wind[c['u']], tintv=np.full(len(P), float(pc.name.split(':')[0] in getattr(wd, 'tint', ())))); T3 = T
+        det = np.tile([DETAIL[FAB[mt.get('fab', 'wool')][3]], 0], (len(P), 1)); al = np.clip(ao(P, N, OP, OT, 40, .30, .008), 0, 1); al = FLOOR(pc) + (1 - FLOOR(pc)) * al; V = dict(P=P, N=N, UV=px / S, W=pc.W[c['u']], ao=al, uvm=c['uv'], det=det[:, 0], wind=pc.wind[c['u']], tintv=np.full(len(P), float(pc.name.split(':')[0] in getattr(wd, 'tint', ()))), helm=np.full(len(P), float(pc.name.startswith('xhelm')))); T3 = T
         if pc.edges and pc.thick > 0 and ish.any():
             e = be[ish]; ue, ie = np.unique(e, return_inverse=True); ie = ie.reshape(-1, 2); n0 = len(P); ctr = np.zeros((len(P), 2)); cn = np.zeros(len(P)); 
             for j in range(3): np.add.at(ctr, T[:, j], px[T].mean(1)); np.add.at(cn, T[:, j], 1)
-            inw = norm(ctr[ue] / cn[ue][:, None] - px[ue]) * 3.; Pi = P[ue] - N[ue] * pc.thick; Vi = dict(P=Pi, N=norm(N[ue] * -.2 + norm(P[ue] - np.array([[0, 1, 0]]) * 0 - P.mean(0)) * .2 - N[ue] * .4), UV=(px[ue] + inw) / S, W=V['W'][ue], ao=al[ue] * .6, uvm=c['uv'][ue], det=V['det'][ue], wind=V['wind'][ue], tintv=V['tintv'][ue]); V = {k_: np.concatenate([V[k_], Vi[k_]]) for k_ in V}; T3 = np.concatenate([T, np.stack([e[:, 1], e[:, 0], ie[:, 0] + n0], 1), np.stack([e[:, 1], ie[:, 0] + n0, ie[:, 1] + n0], 1)])
+            inw = norm(ctr[ue] / cn[ue][:, None] - px[ue]) * 3.; Pi = P[ue] - N[ue] * pc.thick; Vi = dict(P=Pi, N=norm(N[ue] * -.2 + norm(P[ue] - np.array([[0, 1, 0]]) * 0 - P.mean(0)) * .2 - N[ue] * .4), UV=(px[ue] + inw) / S, W=V['W'][ue], ao=al[ue] * .6, uvm=c['uv'][ue], det=V['det'][ue], wind=V['wind'][ue], tintv=V['tintv'][ue], helm=V['helm'][ue]); V = {k_: np.concatenate([V[k_], Vi[k_]]) for k_ in V}; T3 = np.concatenate([T, np.stack([e[:, 1], e[:, 0], ie[:, 0] + n0], 1), np.stack([e[:, 1], ie[:, 0] + n0, ie[:, 1] + n0], 1)])
         for k_ in V: out[k_].append(V[k_])
         out['T'].append(T3 + base_i); base_i += len(V['P'])
     r = {k_: np.concatenate(v) for k_, v in out.items()}; al = fill(lin2srgb(alb), M); nr = fill(nrm, M) * .5 + .5; om = fill(orm, M); r['tex'] = (webp(al, q[0]), webp(nr, q[1]), webp(om, q[2])); r['img'] = (al, nr, om); r['scale'] = k; return r

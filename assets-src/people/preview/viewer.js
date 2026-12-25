@@ -65,6 +65,8 @@ export async function shot(s) {
         if (it.clay) { o.userData.m0 = o.userData.m0 || o.material; const c = new THREE.MeshStandardMaterial({ color: 0x9a948c, roughness: .6, side: 2, vertexColors: false }); if (it.clay === 2) { c.normalMap = o.userData.m0.normalMap; } if (it.clay === 3) { c.wireframe = true } o.material = c; } else if (o.userData.m0) o.material = o.userData.m0; }
       if (o !== r && o.userData.rest) { o.position.copy(o.userData.rest[0]); o.quaternion.copy(o.userData.rest[1]); o.scale.copy(o.userData.rest[2]); }
     });
+    r.traverse(o => { if (o.userData.held) o.userData.gone = 1; }); for (const o of [...(g.held || [])]) o.removeFromParent(); g.held = [];
+    for (const k in it.hold || {}) { const h = await load(it.hold[k]); const m = h.scene.clone(true); r.getObjectByName(k.split('#')[0]).add(m); g.held.push(m); } // things in the hands
     if (it.clip) {
       const A = await load(it.anims || 'anims.glb'); const c = A.animations.find(a => a.name === it.clip); if (!c) throw new Error('no clip ' + it.clip);
       g.mixer.stopAllAction(); const a = g.mixer.clipAction(c); a.reset().play(); g.mixer.setTime((it.t || 0) * (it.norm ? c.duration : 1));
