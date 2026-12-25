@@ -5,7 +5,7 @@ import { clamp } from '../core/math.js';
 const BRIGHT = 'varying vec2 vUv;uniform sampler2D t;uniform vec2 px;uniform float th;void main(){vec3 c=vec3(0.);for(int i=0;i<4;i++){vec2 o=vec2(i<2?-1.:1.,(i==0||i==2)?-1.:1.);vec3 s=min(texture(t,vUv+o*px).rgb,vec3(60.));if(!(s.r+s.g+s.b<1e6))s=vec3(0.);c+=s/(1.+max(s.r,max(s.g,s.b))*.15);}c*=.25;float l=max(c.r,max(c.g,c.b));c*=smoothstep(th*.6,th*1.8,l);gl_FragColor=vec4(c,1.);}';
 const DOWN = 'varying vec2 vUv;uniform sampler2D t;uniform vec2 px;void main(){vec3 c=texture(t,vUv).rgb*.25;c+=(texture(t,vUv+px*vec2(-1.,-1.)).rgb+texture(t,vUv+px*vec2(1.,-1.)).rgb+texture(t,vUv+px*vec2(-1.,1.)).rgb+texture(t,vUv+px).rgb)*.1875;gl_FragColor=vec4(c,1.);}';
 const UPS = 'varying vec2 vUv;uniform sampler2D t;uniform sampler2D b;uniform vec2 px;uniform float k;void main(){vec3 c=texture(t,vUv).rgb*4.;c+=2.*(texture(t,vUv+vec2(px.x,0.)).rgb+texture(t,vUv-vec2(px.x,0.)).rgb+texture(t,vUv+vec2(0.,px.y)).rgb+texture(t,vUv-vec2(0.,px.y)).rgb);c+=texture(t,vUv+px).rgb+texture(t,vUv-px).rgb+texture(t,vUv+vec2(px.x,-px.y)).rgb+texture(t,vUv+vec2(-px.x,px.y)).rgb;gl_FragColor=vec4(texture(b,vUv).rgb+c/16.*k,1.);}';
-const FINAL = /* glsl */`varying vec2 vUv;uniform sampler2D t;uniform sampler2D bl;uniform float ex;uniform float time;uniform vec4 fx;/* speed, hurt, fade, letter */uniform vec3 tint;uniform vec2 sunP;uniform float sunK;uniform vec3 sunC;uniform float aspect;uniform vec4 fx2;/* hush, wake, flash, desat */
+const FINAL = /* glsl */`varying vec2 vUv;uniform sampler2D t;uniform sampler2D bl;uniform float ex;uniform float time;uniform vec4 fx;/* speed, hurt, fade, letter */uniform vec3 tint;uniform vec2 sunP;uniform float sunK;uniform vec3 sunC;uniform float aspect;uniform vec4 fx2;/* hush, night, flash, desat */
   vec3 agx(vec3 c){c=mat3(.842479,.0423282,.0423756,.0784336,.878469,.0784336,.0792237,.0791661,.879142)*c;c=clamp(log2(max(c,1e-8)),-10.8,4.2);c=(c+10.8)/15.;vec3 x2=c*c,x4=x2*x2;c=15.5*x4*x2-40.14*x4*c+31.96*x4-6.868*x2*c+.4298*x2+.1191*c-.00232;c=pow(max(c,0.),vec3(1.16))*1.06;float l=dot(c,vec3(.2126,.7152,.0722));c=l+(c-l)*1.30;c=mat3(1.19688,-.0528969,-.0529716,-.0980209,1.1519,-.0980434,-.0990297,-.0989612,1.15107)*c;return clamp(c,0.,1.);}
   float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233))+time)*43758.5453);}
   void main(){vec2 u=vUv,d=u-.5;float r=dot(d*vec2(aspect,1.)*vec2(.62,1.),d*vec2(aspect,1.)*vec2(.62,1.));vec3 c;
@@ -13,7 +13,7 @@ const FINAL = /* glsl */`varying vec2 vUv;uniform sampler2D t;uniform sampler2D 
     if(!(c.r+c.g+c.b<1e6))c=vec3(NANC);
     vec3 b=texture(bl,u).rgb;c+=b*.085;
     if(sunK>.01){vec3 s=vec3(0.);vec2 st=(sunP-u)*.085;vec2 q=u+st*h(u*37.);for(int i=0;i<8;i++){s+=texture(bl,q).rgb*(1.-float(i)*.11);q+=st;}c+=s*.012*sunK;}
-    c*=ex;c=mix(c,vec3(dot(c,vec3(.25,.6,.15)))*vec3(.80,.94,1.08),fx2.x*.65);c=agx(c*tint);c=pow(c,vec3(2.2));
+    c*=ex;c=mix(c,vec3(dot(c,vec3(.25,.6,.15)))*vec3(.80,.94,1.08),fx2.x*.65);/* moonlight has no colour in it; lamplight does */{float q=dot(c,vec3(.25,.6,.15));c=mix(c,q*vec3(.70,.90,1.30),fx2.y*.50*(1.-smoothstep(.05,.50,q)));}c=agx(c*tint);c=pow(c,vec3(2.2));
     c*=1.-smoothstep(.10,.75,r)*(.42+fx2.x*.35+fx.y*.3);c=mix(c,c*vec3(1.25,.45,.40),fx.y*smoothstep(.03,.4,r));float g=dot(c,vec3(.3,.6,.1));c=mix(c,vec3(g),fx2.w);
     c=mix(c,vec3(1.),fx2.z);c*=fx.z;c=pow(max(c,0.),vec3(1./2.2));c+=(h(u*113.)-.5)*.014;
     if(fx.w>0.){float lb=.5*(1.-min(1.,aspect/2.39))*0.+fx.w*.105;c*=step(lb,u.y)*step(u.y,1.-lb);}
@@ -75,7 +75,7 @@ export class Pipeline {
     // light spill
     const B = this.bl, B2 = this.bl2, n = B.length, ex = sky.exposure; this.pB.u.t.value = out.texture; this.pB.u.px.value.set(0.5 / this.iw, 0.5 / this.ih); this.pB.u.th.value = 1.1 / ex; this.pB.render(r, B[0]); for (let i = 1; i < n; i++) { this.pD.u.t.value = B[i - 1].texture; this.pD.u.px.value.set(1 / B[i - 1].width, 1 / B[i - 1].height); this.pD.render(r, B[i]); }
     let up = B[n - 1]; for (let i = n - 2; i >= 0; i--) { this.pU.u.t.value = up.texture; this.pU.u.b.value = B[i].texture; this.pU.u.px.value.set(1 / up.width, 1 / up.height); this.pU.render(r, B2[i]); up = B2[i]; }
-    const F = this.pF.u, X = this.fx; F.t.value = out.texture; F.bl.value = up.texture; F.ex.value = ex * (this.exMul ?? 1); F.time.value = (time * 7.13) % 10; F.fx.value.set(X.speed, X.hurt, X.fade, X.letter); F.fx2.value.set(X.hush, 0, X.flash, X.desat); F.aspect.value = this.cw / this.ch;
+    const F = this.pF.u, X = this.fx; F.t.value = out.texture; F.bl.value = up.texture; F.ex.value = ex * (this.exMul ?? 1); F.time.value = (time * 7.13) % 10; F.fx.value.set(X.speed, X.hurt, X.fade, X.letter); F.fx2.value.set(X.hush, sky.night, X.flash, X.desat); F.aspect.value = this.cw / this.ch;
     const sp = this._sp ??= new T.Vector4(); sp.set(cam.position.x + G.uSunDir.value.x * 1e4, cam.position.y + G.uSunDir.value.y * 1e4, cam.position.z + G.uSunDir.value.z * 1e4, 1).applyMatrix4(this.vp); const vis = sp.w > 0 ? clamp(1.6 - Math.max(Math.abs(sp.x / sp.w), Math.abs(sp.y / sp.w))) : 0; F.sunP.value.set(sp.x / sp.w * 0.5 + 0.5, sp.y / sp.w * 0.5 + 0.5); F.sunK.value = vis * (sky.isSun ? 1 : 0.4) * (1 - sky.over);
     this.pF.render(r, this.l); this.pA.u.t.value = this.l.texture; this.pA.u.px.value.set(1 / this.iw, 1 / this.ih); this.pA.render(r, null);
   }

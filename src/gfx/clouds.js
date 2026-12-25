@@ -55,7 +55,7 @@ export class Clouds {
   resize(w, h) { const s = this.q.cloudRes; for (const k of ['a', 'b']) { this[k]?.dispose(); this[k] = rt(w * s, h * s); } this.comp.u.uCr.value.set(this.a.width, this.a.height); this.fresh = true; }
   render(r, src, dst, depth, invVP, VP, sky) {
     const u = this.u; u.uDepth.value = depth; u.uInvVP.value.copy(invVP); u.uFrame.value = (this.frame++) % 64; u.uPrev.value = this.b.texture; u.uBlend.value = this.fresh ? 0 : 0.86; this.fresh = false;
-    const sc = this.G.uSunCol.value, up = this.G.uAmbUp.value, ho = this.G.uAmbHor.value, ov = sky.over; u.uCloudLit2.value.copy(sc).multiplyScalar(0.16 + ov * 0.1); u.uCloudAmb2.value.setRGB(up.r * 0.34 + ho.r * 0.22, up.g * 0.34 + ho.g * 0.22, up.b * 0.34 + ho.b * 0.22).multiplyScalar(1 - ov * 0.30);
+    const sc = this.G.uSunCol.value, up = this.G.uAmbUp.value, ho = this.G.uAmbHor.value, ov = sky.over; u.uCloudLit2.value.copy(sc).multiplyScalar((0.16 + ov * 0.1) * (1 - 0.75 * sky.night)); u.uCloudAmb2.value.setRGB(up.r * 0.34 + ho.r * 0.22, up.g * 0.34 + ho.g * 0.22, up.b * 0.34 + ho.b * 0.22).multiplyScalar((1 - ov * 0.30) * (1 - 0.72 * sky.night));
     this.pass.render(r, this.a); u.uPrevVP.value.copy(VP);
     this.comp.u.uScene.value = src; this.comp.u.uC.value = this.a.texture; this.comp.render(r, dst); const t = this.a; this.a = this.b; this.b = t;
   }

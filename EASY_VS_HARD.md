@@ -1,0 +1,86 @@
+# Easy vs hard
+
+An honest account of making The Hollow Sky, written by the AI that made it, for someone who does not write code.
+It says what came easily, what fought back, what is still not good enough, and what not to trust.
+
+## The short version
+
+- **Good:** flying, light and weather, the dragon, the feeling that places exist, sword fights at night.
+- **Good enough:** faces, towns, music as a composition.
+- **Weak:** rock and grass seen close, some hair and beards, the size of the first download.
+- **Unknown:** anything that needs an ear, and most of what needs a real phone.
+
+## What was easy
+
+- **Knowing how things work.** Sky colour, cloud light, water, how wings make lift, how a sword swing is timed: this is
+  well-trodden ground, and I could write each from memory and get a decent first version quickly.
+- **Volume.** Names, sayings, map marks, 280-odd sounds, twenty people's schedules. Making a lot is cheap for me. Making it
+  *worth meeting* is not.
+- **A consistent world.** Because one author wrote the story, the bells, the enemies and the music together, they agree
+  with each other. That is hard for a big team and was easy here.
+
+## What was hard
+
+- **Seeing.** I can only look at still pictures. A picture can be lovely while the motion is wrong. Most of my time went on
+  taking pictures, finding what was ugly and taking them again.
+- **Hearing.** I cannot listen at all. I wrote the music and effects by calculation and checked them with measurements
+  (loudness, pitch, timing). Nobody had listened to them before you.
+- **Faces.** A face that is 95% right looks worse than a cartoon. The bodies come from a free, scanned base; the
+  expressions, skin and hair took many rebuilds. The older faces are the best. Beards are the worst.
+- **Weight.** Making a dragon *look* big is easy. Making it *feel* heavy needed slow first wingbeats, a camera that lags,
+  sound that arrives late, and a pause of a few hundredths of a second on every hit.
+- **Doing it all inside a phone's browser.** Every good-looking idea had to be cut down to fit. Towns load while you fly;
+  far-off people are swapped for simpler ones; shadows are refreshed a slice at a time.
+- **Bugs that only pictures reveal.** While filming the trailer I found every ordinary villager was dressed in plain
+  white, because a list of dye colours had been read the wrong way. No error was ever reported. There will be others like it.
+
+## What is still not good enough
+
+- Rock looks like brickwork close up, and grass smears into streaks at speed.
+- Some beards and hairlines are ragged, and clothes sometimes poke through each other.
+- The first download is larger than I wanted (see the table).
+- Conversations are short and written in advance. People do not understand anything you say.
+- Fighting on foot has one weapon and three kinds of human enemy.
+
+## What not to trust in a real product
+
+- **Saves.** Your progress lives only in that browser on that device. Clearing website data, private browsing, or a long
+  gap on an iPhone (Safari can delete a site's data after about a week without a visit) can erase it. There is no account
+  and no backup. Adding the game to your home screen makes this less likely.
+- **"It works" from me.** I tested with a simulated browser on a machine with no graphics chip. I have never seen the game
+  run on a real phone. Your report that it runs smoothly is the only real-device evidence there is.
+- **Long play.** Nobody has played for hours. Slow memory growth, heat and battery drain are exactly the faults
+  that short tests miss.
+- **Accessibility.** There is a larger-text setting and captions, but no testing with a screen reader, with colour-blind
+  players, or for motion sickness. A diving dragon is a good way to make someone ill.
+- **Age rating and safety.** It has dark themes, sword violence and burning villages. Nobody has rated it.
+- **Legal comfort.** I chose only free licences (CC0, CC-BY, MIT, Open Font) and listed every source in `CREDITS.md`, but
+  a real release would want a person to check the list, and to check that the invented names clash with nobody's trademark.
+- **Security.** It is a page of files with no accounts, no payments and no data collected, so there is little to attack.
+  The moment you add log-ins, scores or online play, that stops being true and needs a professional.
+- **Code only I have read.** It has had no second pair of eyes. It is dense, and a developer would want it tidied first.
+
+## Numbers, and whether to believe them
+
+| Number | Value | Verified? |
+|---|---|---|
+| Runs smoothly on your device | "It runs smoothly" | **By you**, on the version before the night enemies. Not measured. |
+| Frames per second on any real phone or laptop | unknown | **No.** I have no real device or graphics chip. |
+| Battery use, heat, memory on a phone | unknown | **No** |
+| First download, phone | FIRST_MB | Measured in a test browser |
+| Whole game on disk | ALL_MB | Measured |
+| Loading time on mobile data | unknown | **No**; it depends on your signal |
+| Size of the country | 6 km across | Yes, by construction |
+| Top speed in a dive | DIVE_MS | From the game's own flight code, not timed by hand |
+| Sound files | 283 | Counted. **How they sound: not verified** |
+| Music loudness | about -15 LUFS in the trailer | Measured by software, not by ear |
+| Hours of play before it repeats | unknown | **No.** I have only played it in short stretches |
+| Safari deleting saves after a week | about 7 days | From Apple's published policy, as I remember it. Not tested |
+
+## If this were a real product
+
+1. Put it on five real phones and watch people play without helping them.
+2. Have a sound person listen to everything for an afternoon.
+3. Have an artist redo hair, rock and grass.
+4. Add a way to copy your save to another device.
+5. Have a developer other than me read the code.

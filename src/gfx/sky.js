@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { clamp, lerp, smooth, V } from '../core/math.js';
+import { clamp, damp, lerp, smooth, V } from '../core/math.js';
 import { Pass, rt } from './pass.js';
 import { COMMON } from './glsl.js';
 // ---- a small physical atmosphere, evaluated on the GPU for the picture and on the CPU for the light it casts
@@ -113,6 +113,7 @@ export class Sky {
     const D = this.domeU; D.uDisc.value.setRGB(st[0] * SI * 0.6 * vis * (1 - over), st[1] * SI * 0.6 * vis * (1 - over), st[2] * SI * 0.5 * vis * (1 - over)); D.uNightK.value = night * (1 - over * 0.85); D.uAwake.value = this.awake; D.uAur.value = night * (1 - over) * (w.aurora || 0);
     // the eye opens in the dark
     const lum = up.g * 0.5 + h.g * 0.35 + sc.g * gy * 0.10; this.exposure = clamp(0.80 / Math.pow(lum + 0.012, 0.72), 0.25, 7.5) * lerp(1, 0.80, night);
+    /* and narrows again when fire fills it */ this.gl = damp(this.gl || 0, this.glare || 0, (this.glare || 0) > (this.gl || 0) ? 10 : 2, dt || 0); this.glare = 0; this.exposure /= 1 + this.gl * night;
   }
   render(r) { this.lutPass.render(r, this.lut); }
 }
