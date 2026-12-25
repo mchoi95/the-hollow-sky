@@ -136,7 +136,7 @@ through the front door; the player stands at `ring_spot`. `bell_big` is the plai
 | `regret_cairn_b` | skerrow.glb | 2.6 x 2.5, 1.4 | 2305 / 40 | - | lay_stone 1 |  |
 | `regret_cairn_c` | skerrow.glb | 3.7 x 4.0, 4.2 | 6911 / 52 | - | lay_stone 1 |  |
 | `regret_row` | skerrow.glb | 7.4 x 1.8, 0.8 | 2274 / 16 | - | lay_stone 1 | 7 m long low bank of laid stones |
-| `hoarback_shelter` | skerrow.glb | 8.9 x 5.8, 3.7 | 2867 / 373 | - | beast 1, hay 1 | open to +z, room for two beasts |
+| `hoarback_shelter` | skerrow.glb | 14.3 x 10.1, 7.2 | 4636 / 402 | - | beast 2, hay 1 | open to +z, 5.9 m clear at the front, room for two hoarbacks |
 | `felt_tent` | skerrow.glb | 5.3 x 5.0, 3.5 | 1376 / 262 | (0, 0, 2.9) | smoke 1 |  |
 | `tolven_house_a` | tolven_houses.glb | 7.6 x 10.4, 11.1 | 8147 / 1148 | (-1.4, 0, 4.7) | window 10, smoke 1, light 1 | two storeys and attic, gable to the street, jettied |
 | `tolven_house_a_burnt` | tolven_houses.glb | 7.0 x 11.0, 9.7 | 5209 / 1112 | - | ember 1, smoke 1 | two storeys and attic, gable to the street, jettied |
@@ -162,6 +162,25 @@ through the front door; the player stands at `ring_spot`. `bell_big` is the plai
 | `wall_straight` | tolven_town.glb | 12.1 x 3.2, 6.1 | 1548 / 337 | - | light 1 | 12 m, tiles end to end along x; outside is +z |
 | `wall_tower` | tolven_town.glb | 8.5 x 8.3, 16.1 | 3795 / 900 | (0, 0, -3.9) | light 1, flag 1 | 8.4 m drum with boarded gallery |
 | `gatehouse` | tolven_town.glb | 11.9 x 8.6, 11.7 | 12594 / 1442 | (0, 0, 3.2) | window 2, light 2, banner 2 | passage 3.5 m wide along z |
+| `spire_tower` | wilds.glb | 9.3 x 9.3, 22.3 | 6045 / 1570 | - | bell_pivot 1, light 1, wake 1, perch 1, relief 1 | y=0 is the lake surface; foot at -14 m (lake bed is about -10); spire top +19.4 m; hang a bell at bell_pivot, it is under water |
+| `spire_nave` | wilds.glb | 12.8 x 30.5, 7.2 | 10238 / 2135 | - | ribs 1, perch 1 | same origin and yaw as spire_tower, runs to z=-36; y=0 is the lake surface |
+| `bell_frame_ice` | wilds.glb | 22.2 x 22.2, 17.1 | 6703 / 768 | - | bell_pivot 1, roar 1, perch 1, ring_spot 1 | levelled platform r 7.4 m at y=0, skirt to -10.5 m, rime points to +x |
+| `bell_cradle_blue` | wilds.glb | 8.5 x 4.4, 6.8 | 1072 / 224 | - | bell_pivot 1, ring_spot 1, light 1 | hang a bell at bell_pivot |
+| `blue_ice` | wilds.glb | 6.5 x 6.1, 5.7 | 2674 / 308 | - | melt 1 | ice round the bell, same origin as bell_cradle_blue; fade or shrink it as it melts |
+| `ice_grotto` | wilds.glb | 23.2 x 18.8, 12.6 | 6119 / 622 | - | bell_stand 1, light 1, mouth 1 | open to +z; put bell_cradle_blue at the bell_stand anchor |
+| `stone_a` | wilds.glb | 2.2 x 1.5, 4.0 | 885 / 79 | - | relief 1 | standing stone; the picture faces +z |
+| `stone_b` | wilds.glb | 4.5 x 3.0, 1.9 | 1135 / 154 | - | - | snapped stone with its top beside it |
+| `stone_c` | wilds.glb | 1.7 x 1.8, 3.3 | 786 / 91 | - | - |  |
+| `stone_d` | wilds.glb | 1.6 x 1.7, 2.9 | 1073 / 77 | - | - | a bell without a tongue on a staple |
+| `watchtower` | wilds.glb | 12.4 x 9.9, 12.4 | 4498 / 436 | (0, 0, 3.9) | beacon 1, perch 1 | beacon basket at `beacon`; door at +z |
+| `hermit_hut` | wilds.glb | 6.1 x 6.8, 5.3 | 3821 / 355 | (-0.1, 0, 2.6) | window 1, smoke 1, seat 1 | turf roof, bells that will not ring under the eave |
+| `wreck_boat` | wilds.glb | 5.7 x 9.4, 1.8 | 2856 / 339 | - | - |  |
+| `graves` | wilds.glb | 8.6 x 7.0, 1.2 | 4072 / 654 | - | - | six graves in a ring of stones |
+| `scarecrow` | wilds.glb | 1.8 x 0.7, 2.3 | 778 / 281 | - | - |  |
+| `ice_step` | wilds.glb | 22.4 x 19.5, 2.5 | 4313 / 158 | - | - | y=0 is the pool, lip at +z, frozen fall hangs to about -9 m, pool runs back to z=-15 |
+| `rind_a` | wilds.glb | 50.0 x 20.3, 8.6 | 2112 / 399 | - | bell_pivot 1, ring_spot 1, light 1, perch 1 | floats; deck about 13 x 11 m at y=0, bell at bell_pivot. land: height and half extents a dragon can set down on |
+| `rind_b` | wilds.glb | 25.6 x 9.1, 2.5 | 618 / 227 | - | - | loose piece, 24 m, meant to turn slowly |
+| `rind_c` | wilds.glb | 8.8 x 3.3, 0.7 | 214 / 214 | - | - | loose piece, 8 m |
 <!-- table:end -->
 
 ## Pipeline
