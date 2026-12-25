@@ -25,7 +25,7 @@ export class Flight {
     // reference frame: level with the world, except when standing on a wingtip or upside down
     const k = Math.max(smooth(0.86, 0.975, Math.abs(f.y)), smooth(0.25, -0.15, this.up.y)); n.copy(Y).lerp(this.up, k).normalize(); l.crossVectors(n, f).normalize(); p.crossVectors(f, l).normalize();
     // ---- what the rider asks for, as rates of turn
-    const wT = (v < 35 ? lerp(1.10, 0.74, smooth(14, 35, v)) : lerp(0.74, 0.42, smooth(35, 95, v))) * (1 + this.brake * 0.35), wP = v < 35 ? lerp(1.35, 1.0, smooth(16, 35, v)) : lerp(1.0, 0.66, smooth(35, 95, v)); const ga = Math.asin(clamp(f.y, -1, 1));
+    const wT = (v < 35 ? lerp(1.10, 0.74, smooth(14, 35, v)) : lerp(0.74, 0.42, smooth(35, 95, v))) * (1 + this.brake * 0.35) * (this.agile || 1), wP = v < 35 ? lerp(1.35, 1.0, smooth(16, 35, v)) : lerp(1.0, 0.66, smooth(35, 95, v)); const ga = Math.asin(clamp(f.y, -1, 1));
     let wp; const free = Math.abs(sy) > 0.94 && (this.loopT += dt) > 0.25; if (Math.abs(sy) <= 0.94) this.loopT = 0; const inv = this.up.y < 0.05 && k > 0.4;
     if (Math.abs(sy) < 0.07) { const g0 = I.dive ? -62 * D2R : I.land ? this.landAngle(h, v) : this.effort > 0.8 && I.flap ? (v < 20 ? 0.16 : 0.24) : this.cruise(h); wp = clamp((g0 - ga) * (I.dive ? 1.5 : 1.7), -wP * 0.75, wP * 0.75); if (inv) wp = wP * 0.3; }
     else if (free || inv) wp = sy * wP; else { const g1 = sy > 0 ? sy * 78 * D2R : sy * 84 * D2R; wp = clamp((g1 - ga) * 2.6, -wP * Math.min(1, Math.abs(sy) * 1.5), wP * Math.min(1, Math.abs(sy) * 1.5)); }

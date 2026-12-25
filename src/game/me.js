@@ -7,8 +7,8 @@ export class Me {
   get D() { return this.g.dragon; }
   hurt(d, i) {
     const g = this.g, D = this.D, f = g.foot; if (this.sleep || g.godmode) return; if (i.cone) { const [o, dir, L, cos] = i.cone; b.copy(f?.on ? f.pos : D.F.pos).sub(o); const l = b.length(); if (l > L || b.dot(dir) / l < cos) return; } d *= 1 - 0.05 * (g.bondLevel || 0); this.last = 0; this.hurtFx = Math.min(1, this.hurtFx + d * 2.6 + (i.dt ? 0 : 0.18));
-    if (f?.on) { if (f.guard?.(d, i)) return; this.hp -= d; f.struck?.(d, i); if (!i.dt) { g.rig.hit(0.3 + d); g.sound?.play(g.who === 'rider_b' ? 'player_hurt_m' : 'player_hurt_f', { vol: 0.8 }); } if (this.hp <= 0) this.fall(); return; }
-    D.hp -= d * 0.85; if (!i.dt) { D.pain = 1; g.sound?.dragon('hurt', {}, D); g.rig.hit(0.4 + d); D.F.roll += (Math.random() - 0.5) * 5 * (i.k || 1); } if (D.hp <= 0) { D.hp = 0; if (!this.spent) { this.spent = true; g.onSpent?.(); } }
+    if (f?.on) { if (f.guard?.(d, i)) return; if (f.fine) d *= 0.78; this.hp -= d; f.struck?.(d, i); if (!i.dt) { g.rig.hit(0.3 + d); g.sound?.play(g.who === 'rider_b' ? 'player_hurt_m' : 'player_hurt_f', { vol: 0.8 }); } if (this.hp <= 0) this.fall(); return; }
+    D.hp -= d * 0.85 * ((D.tack || 0) > 1 ? 0.7 : 1); if (!i.dt) { D.pain = 1; g.sound?.dragon('hurt', {}, D); g.rig.hit(0.4 + d); D.F.roll += (Math.random() - 0.5) * 5 * (i.k || 1); } if (D.hp <= 0) { D.hp = 0; if (!this.spent) { this.spent = true; g.onSpent?.(); } }
   }
   /** wings that have given out: the dragon will get you both down, and then it has to lie still */
   steer(w) { if (!this.spent) return w; const D = this.D, F = D.F; if (F.mode === 'air') { w.x = clamp(w.x * 0.35 + Math.sin(this.g.t * 1.3) * 0.25, -0.6, 0.6); w.y = Math.min(w.y, 0) * 0.4; w.flap = false; w.dive = false; w.fire = false; w.land = F.h < 60; } else { w.flap = false; w.x = w.y = 0; w.rest = true; w.fire = false; } return w; }
