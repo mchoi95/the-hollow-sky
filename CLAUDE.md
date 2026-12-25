@@ -36,46 +36,53 @@ Checked by running it in a software-rendered browser and looking at pictures.
 - **Twenty people.** Nine named people talk (`talk.js`, `folk.js`); villagers have daily rounds. Distant bodies are simpler copies.
 - **The forge scene** and the finer armour; it survives a reload.
 - **Rindbronze** (`finds.js`): it rings when you fly near, and shows on the map once heard.
+- **All seven bells** hang and can be rung (`bells.js`, `landmarks` built by `assets-src`), and the ring of lights fills as they are lit.
+- **The Walker** (`walker.js`) and **drift-whales** at dusk (`whales.js`): both can be landed on and ridden.
+- **Geese** (`birds.js`): two rafts sit on the lake and burst up when you skim them; a flying V leaves you a gap to slot into.
+- **Small happenings** (`chances.js`), one at a time: a burning hayrick, a lost kite, a young dragon that races you, a stray lamb,
+  two dead watch-fires that shorten that night's raid once lit. Weights and limits are in `K`.
 - **Night** (`unsaid.js`, `director.js`): the Unsaid rise, raid villages (first raid about 20:24 on the first night), snuff lamps, and can be laid down;
   each gives its name. The Castellan of Ashgrave. Wild dragons by day, a hushwyrm by night. Being knocked down and waking.
+- **Fighting on foot** has been played through with simulated taps at phone size, and with mouse and keys at laptop size (one night raid each, both won).
+- **Photo mode** (`photo.js`): "Stop and look" in the book, or P. The world freezes; drag, pinch, change the hour, keep the picture.
 - **The eye**: exposure narrows when dragon fire lights the night; moonlight drains colour, lamplight keeps it.
-- **Trailer tools** in `tools/trailer/`: see below.
+- **Trailer** (97 s, 22 shots), at `/trailer/` on the live site; its files are in `site/trailer/`, copied in by `publish.sh`.
+
+The steering hint used to say "push up to go down", which was wrong: up climbs. Fixed 25 December.
 
 ## Not finished
 
-- **Bells**: only two of seven hang in the game (Grandmother in Tolven, Ash Tongue in Ashgrave). The other five need their places:
-  `public/assets/places/wilds.glb` holds only the pieces in `buildings/bells_places.py` and is not in the places manifest;
-  `landmarks.py` and `rind.py` were never written. `wilds()` in `src/world/towns.js` lists the object names the game expects.
-  The trailer's last shot shows the whole ring lit, which players cannot reach until this is done.
-- **Creatures**: driftwhale, walker, birds, fish are missing (hart, wolf, sheep, hoarback exist).
-- Feeding and resting, photo mode, choosing a rider in the book, background ambience in the wild.
-- First download is above the 25 MB target.
-- Looks: rock is brick-like close up, grass smears at speed, Corvane's moustache, some hairlines.
+- Fish. Feeding and resting. Choosing a rider in the book. Background ambience in the wild.
+- First download is about 30 MB; the target was 25.
+- Looks: rock is brick-like close up, grass smears at speed, Corvane's moustache, some hairlines,
+  the ends of Hesk's apron straps. Not every face has had its final close-up review.
 
 ## Not verified
 
 - Frame rate, heat and memory on any real device. The user says an earlier version "runs smoothly"; nothing was measured.
-- How anything sounds. Nobody has reported back on sound.
-- Long play sessions, wolf kill, petting, villagers' whole day, laptop play by keyboard, touch combat on a real phone.
+- How anything sounds, the trailer and the goose calls included. Nobody has reported back on sound.
+- Hours-long play. The longest run is 20 minutes with a robot rider (`SECS=1200 node tools/checks/nights.mjs long`).
+- "Keep the picture" in photo mode, wolf kill, petting, the Unsaid that wander outside towns.
 
 ## What to do next
 
-1. Fold in what the user says about the knight, the night enemies and the trailer. Ask about sound: they have not mentioned it.
-2. Hang the other five bells (build the wild places), then the whales and the Walker.
-3. Long play sessions at phone and laptop sizes; bring down the first download.
+1. Ask about sound: the user has not mentioned it. Fold in what they say about the knight, the night and the trailer.
+2. Bring down the first download; fix rock and grass close up; finish the face review.
+3. Long play by real touch and keyboard, then feeding, resting and fish.
 
 ## The trailer
 
 `tools/trailer/shots.js` stages every shot inside the running game; `film.mjs` films it one frame at a time and writes down every
 sound the game asks for; `words.mjs` draws the captions; `cut.py` joins the shots, rebuilds the sound and sets the music so that cuts
 fall on its bars. `film.mjs preview` gives a few small frames per shot, `draft` a small moving cut, `final` the real thing
-(about 3 seconds per frame here). When a script jumps the clock, set `g.terr.shFull = true` and `g.clouds.fresh = true`, or the light is stale.
+(about 3 seconds per frame here). `cut.py <shots folder> out.mp4` takes about four minutes. When a script jumps the clock, set `g.terr.shFull = true` and `g.clouds.fresh = true`, or the light is stale.
 
 ## Working on it
 
 - Build for testing: `node tools/build.mjs --dev`, then `node tools/serve.mjs dist 8123`. After a fresh clone run `npm install` first.
 - Publish: `OUT=<empty folder> tools/publish.sh "message"`. It builds, then force-pushes `gh-pages`, a branch that holds only the built game.
-- Browser tools need `export NODE_PATH=$(npm root -g)`. `tools/shot.mjs` takes stills; `tools/play.mjs` plays with touches or keys (`FAST=20` speeds it up). Example scripts are in `tools/checks/`; some hold paths from the old machine.
+- Browser tools need `export NODE_PATH=$(npm root -g)`. `tools/shot.mjs` takes stills; `tools/play.mjs` plays with touches or keys (`FAST=20` speeds it up). Example scripts are in `tools/checks/`. `nights.mjs <name>` plays out one hard-to-reach event with no drawing, in seconds; `live.cjs <png>` checks the published page.
+- `play.mjs` gives up on a step after 60 real seconds, so use `FAST=5` at phone size and `FAST=14` at laptop size.
 - Rendering here is slow: about 5 to 20 seconds per scripted step, so keep each run short.
 - Conventions: metres, +Y up, things face +Z, left is +X, north is −Z. WebP textures only.
 - The old machine's scratch folder is not saved: the Python/Blender setup and raw downloads used by `assets-src/` must be fetched again.

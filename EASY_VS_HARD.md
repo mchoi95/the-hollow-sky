@@ -33,6 +33,13 @@ It says what came easily, what fought back, what is still not good enough, and w
   far-off people are swapped for simpler ones; shadows are refreshed a slice at a time.
 - **Bugs that only pictures reveal.** While filming the trailer I found every ordinary villager was dressed in plain
   white, because a list of dye colours had been read the wrong way. No error was ever reported. There will be others like it.
+- **Bugs that not even pictures reveal.** The first version told you to push up to go down. The dragon did the opposite: up
+  climbs. The game was right and its own instructions were wrong, in the very first minute, and I only found it by playing
+  with simulated thumbs and reading my own hint. If something in the game confused you early on, it was probably that.
+- **Boredom.** I had a robot rider fly for twenty minutes and wrote down everything that happened. It found a stretch of
+  five and a half minutes in the afternoon with nothing at all. That is why there are now geese to fly with, a hayrick to
+  put out, a kite to rescue, a young dragon to race, a stray lamb to carry home and two dead watch-fires to light.
+  A robot can count events. It cannot tell me whether they are fun.
 
 ## What is still not good enough
 
@@ -67,12 +74,14 @@ It says what came easily, what fought back, what is still not good enough, and w
 | Runs smoothly on your device | "It runs smoothly" | **By you**, on the version before the night enemies. Not measured. |
 | Frames per second on any real phone or laptop | unknown | **No.** I have no real device or graphics chip. |
 | Battery use, heat, memory on a phone | unknown | **No** |
-| First download, phone | FIRST_MB | Measured in a test browser |
-| Whole game on disk | ALL_MB | Measured |
+| First download, phone | about 30 MB (I wanted 25) | Measured on the live page in a test browser |
+| Whole game on disk | about 79 MB | Measured. Most of it only loads if you go there |
 | Loading time on mobile data | unknown | **No**; it depends on your signal |
 | Size of the country | 6 km across | Yes, by construction |
-| Top speed in a dive | DIVE_MS | From the game's own flight code, not timed by hand |
-| Sound files | 283 | Counted. **How they sound: not verified** |
+| Top speed in a dive | 118 metres a second, about 420 km/h | Timed in the running game, from 900 m up. A fresh dragon: the bond changes how it flies |
+| Longest quiet stretch in 20 minutes | just under 3 minutes (it was 5½) | Counted with a robot rider, once. I have shortened one wait since and not counted again |
+| A night raid, if both watch-fires are lit | 4 enemies in place of 7 | Counted once |
+| Sound files | 286 | Counted. **How they sound: not verified** |
 | Music loudness | about -15 LUFS in the trailer | Measured by software, not by ear |
 | Hours of play before it repeats | unknown | **No.** I have only played it in short stretches |
 | Safari deleting saves after a week | about 7 days | From Apple's published policy, as I remember it. Not tested |

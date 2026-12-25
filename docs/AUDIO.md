@@ -180,6 +180,7 @@ Orchestra: sampled real instruments played by a small phrase engine (dynamics, v
 | `life_wolf_howl_1..2` | fx | once, mono | 5.8 to 7.8 s | - | -20.0 | -9.3 to -8.8 | 1 alone, 2 three voices sliding round each other |
 | `life_wolf_snarl_1..2` | fx | once, mono | 0.9 to 1.1 s | - | -16.1 | -3.8 to -2.7 | closing in |
 | `murmur_flock_1..2` | fx | once, mono | 2.6 to 3.4 s | - | -22.1 | -11.2 to -10.1 | a Murmur turning over you: ten thousand small wings, one breath |
+| `life_goose_1..3` | fx | once, mono | short | - | - | - | great grey geese, computed by `assets-src/audio/geese.py`. Not yet heard by anyone |
 | `walker_groan` | fx | once, mono | 9.0 s | - | -18.0 | -2.0 | its legs take the weight: old timber, old bell-rope, something like a voice |
 | `walker_step_1..2` | fx | once, mono | 4.9 s | - | -13.4 | -1.6 to -1.3 | a cathedral puts its foot down, a long way off. Shake the camera at peakAt; dust off the eaves 0.3 s later |
 | `whale_song_1..4` | fx | once, mono | 11.4 to 12.8 s | - | -17.1 | -8.2 to -6.8 | dusk, from inside the cloud. 1 asks (D F G), 2 answers higher (A C D), 3 comes down (G F D), 4 two of them together. Leave 20 to 60 s between; they are in the key of the flight score |

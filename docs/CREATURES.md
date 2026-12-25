@@ -7,7 +7,9 @@ look at are in `assets-src/creatures/sheets/`.
 Everything here is made by our own scripts. **Nothing was downloaded**, so there is no licence list: no scans, no bought
 models, no photographs. The designs are ours.
 
-Done so far: hart, wolf, sheep, hoarback. Still to come: driftwhale, walker, birds and the fish.
+Made as model files here: hart, wolf, sheep, hoarback.
+Built in code when the game starts, so they have no file: the drift-whales (`src/life/whales.js`), the Walker (`src/life/walker.js`),
+the great grey geese (`src/life/birds.js`) and the wild dragons (`src/world/drakes.js`). Still missing: fish.
 
 ## Who they are
 
@@ -97,4 +99,3 @@ To rebuild: `python make.py wolf`, then `python look.py wolf` for the sheets and
 Pillow. The scratch paths at the top of `lib/pipeline.py`, `look.py`, `manifest.py` and `preview/render.mjs` point at the machine this
 was made on.
 
-@@FEET@@

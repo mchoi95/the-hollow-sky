@@ -117,6 +117,13 @@ and the feet hang at (+-0.655, -0.285, 0.06).
 - `ride_leap` pushes off at its hit time. After it, move the person into the world and play `freefall` (pelvis 1 m above its root).
 - `ride_left`, `ride_right`, `ride_back` are poses to blend in with the dragon's roll and pitch, over `ride_idle`.
 
+## The knight
+
+- `rider_a` and `rider_b` are the player: worn steel, mail and a road-stained red surcoat. `rider_a_fine` and `rider_b_fine` wear the
+  finer harness Hesk the smith makes from three pieces of rindbronze (`Finds.suit` in `src/world/finds.js`). `?suit=fine` starts in it.
+- `src/game/me.js` puts the chosen model on the saddle and on foot, and swaps it when the suit changes.
+- The Unsaid and the Castellan are people too, drawn with their own material in `src/life/unsaid.js`.
+
 ## Making them again
 
 ```
