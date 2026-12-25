@@ -10,7 +10,7 @@ export class Names {
   known(f) { return f.k ? `Somebody living knew this name.` : ''; }
   /** the next one to be given back, voiced ones first */
   next() { const l = FOLK.filter((x) => !this.have.has(x.n)); if (!l.length) return null; const v = l.filter((x) => x.v); return v.length && R() < 0.7 ? v[Math.floor(R() * v.length)] : l[Math.floor(R() * l.length)]; }
-  write(f, at) { if (!f || this.have.has(f.n)) return; const g = this.g; this.have.add(f.n); this.list.push({ ...f, k: this.known(f), told: 0, day: g.day }); if (f.v) g.sound?.play('unsaid_name_' + f.v, { at, ref: 14, rev: 0.6, must: true, late2: 1 }); setTimeout(() => g.sound?.play('ui_name_written', { vol: 0.8 }), 2300); g.say(f.n + '.', 4, { now: true, c: 'up' }); g.say(f.w, 5.5, { keep: 1 }); g.onDeed?.('laid', f); g.bond.gain('fight', 0.5); }
+  write(f, at) { if (!f || this.have.has(f.n)) return; const g = this.g; this.have.add(f.n); this.list.push({ ...f, k: this.known(f), told: 0, day: g.day }); if (f.v) g.sound?.play('unsaid_name_' + f.v, { at, ref: 14, rev: 0.6, must: true, late2: 1 }); setTimeout(() => g.sound?.play('ui_name_written', { vol: 0.8 }), 2300); g.say(f.n + '.', 4, { now: true, c: 'up' }); g.say(f.w, 5.5, { keep: 1 }); setTimeout(() => (g.threat || 0) < 0.25 && g.sound?.mus?.phrase('sting_true_name', 0.75), 3600); g.onDeed?.('laid', f); g.bond.gain('fight', 0.5); }
   /** someone here knew one of them */
   for(id) { return this.list.find((x) => !x.told && FOLK.find((f) => f.n === x.n)?.k === id); }
 }
