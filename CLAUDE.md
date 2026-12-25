@@ -43,7 +43,7 @@ Checked by running it in a software-rendered browser and looking at pictures.
   two dead watch-fires that shorten that night's raid once lit. Weights and limits are in `K`.
 - **Night** (`unsaid.js`, `director.js`): the Unsaid rise, raid villages (first raid about 20:24 on the first night), snuff lamps, and can be laid down;
   each gives its name. The Castellan of Ashgrave. Wild dragons by day, a hushwyrm by night. Being knocked down and waking.
-- **Fighting on foot** has been played through with simulated taps at phone size, and with mouse and keys at laptop size (one night raid each, both won).
+- **Fighting on foot** has been played through with simulated taps at phone size, and with mouse and keys at laptop size (one night raid each: won by touch; the laptop run was cut off with one enemy left and no wounds).
 - **Photo mode** (`photo.js`): "Stop and look" in the book, or P. The world freezes; drag, pinch, change the hour, keep the picture.
 - **The eye**: exposure narrows when dragon fire lights the night; moonlight drains colour, lamplight keeps it.
 - **Trailer** (97 s, 22 shots), at `/trailer/` on the live site; its files are in `site/trailer/`, copied in by `publish.sh`.
