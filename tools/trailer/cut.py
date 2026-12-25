@@ -2,7 +2,7 @@
 import sys, json, os, subprocess as sp, numpy as np
 from scipy.signal import fftconvolve, butter, sosfilt
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, '..', '..'); AUD = os.path.join(ROOT, 'public/assets/audio/'); D, OUT = sys.argv[1], sys.argv[2]; DRAFT = len(sys.argv) > 3; SR = 48000; rng = np.random.default_rng(7)
-SHOTS = ['moon', 'face', 'meet', 'off', 'rise', 'dive', 'skim', 'side', 'teal', 'marrin', 'pim', 'lamps', 'risen', 'stand', 'fight', 'fire', 'lord', 'leap', 'wyrm', 'end']; TAIL = 3.2
+SHOTS = ['moon', 'face', 'meet', 'off', 'rise', 'dive', 'skim', 'side', 'walker', 'teal', 'marrin', 'pim', 'lamps', 'risen', 'stand', 'fight', 'fire', 'lord', 'leap', 'wyrm', 'end']; TAIL = 3.2
 J = {s: json.load(open(f'{D}/{s}.json')) for s in SHOTS}; T = {}; t = 0
 for s in SHOTS: T[s] = t; t += J[s]['n'] / 24
 PIC = t; END = PIC + TAIL; F = json.load(open(AUD + 'manifest.json'))['files']; N = int((END + 0.5) * SR); mix = {b: np.zeros((N, 2), np.float32) for b in ('fx', 'music', 'send')}; memo = {}

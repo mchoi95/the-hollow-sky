@@ -503,16 +503,16 @@
    "name": "Hesk, smith of Tolven",
    "role": "named",
    "file": "hesk.glb",
-   "bytes": 1087860,
+   "bytes": 1130272,
    "height": 1.8,
    "scale": 1.03,
-   "tris": 23241,
-   "trisLod1": 2963,
+   "tris": 24447,
+   "trisLod1": 2983,
    "parts": {
     "head": 6403,
     "eyes": 1008,
     "cornea": 432,
-    "facehair": 4620,
+    "facehair": 5826,
     "hair": 1440,
     "body": 1920,
     "cloth": 7418
@@ -559,25 +559,25 @@
     ],
     [
      "body_base",
-     42316,
+     42566,
      1024,
      1024
     ],
     [
      "body_orm",
-     35470,
+     36004,
      1024,
      1024
     ],
     [
      "body_normal",
-     66982,
+     66962,
      1024,
      1024
     ],
     [
      "lod_base",
-     37576,
+     37600,
      768,
      512
     ]
