@@ -168,6 +168,9 @@ class Wardrobe:
         for _ in range(4):
             d, i = col.kd.query(C); nr = col.N[i]; dd = ((C - col.P[i]) * nr).sum(1); C = C + nr * (off - dd)[:, None] * np.where(np.abs(dd - off) < .15, 1, 0)[:, None]
             for _ in range(smooth_): C = .5 * C + .25 * (np.roll(C, 1, 0) + np.roll(C, -1, 0)) if closed else np.r_[C[:1], .5 * C[1:-1] + .25 * (C[2:] + C[:-2]), C[-1:]]
+        for _ in range(5):  # smoothing pulls a strap into the shoulder it goes over: lift it back out
+            C = C if closed or _ == 4 else np.r_[C[:1], .5 * C[1:-1] + .25 * (C[2:] + C[:-2]), C[-1:]]
+            d, i = col.kd.query(C); nr = col.N[i]; dd = ((C - col.P[i]) * nr).sum(1); up_ = np.clip(off - dd, 0, .06) * (np.abs(dd) < .15); up_ = np.maximum(up_, .5 * (np.r_[up_[1:], 0] + np.r_[0, up_[:-1]])); C = C + nr * up_[:, None]
         d, i = col.kd.query(C); nr = col.N[i]
         for _ in range(3): nr = norm(.5 * nr + .25 * (np.roll(nr, 1, 0) + np.roll(nr, -1, 0))) if closed else norm(np.r_[nr[:1], .5 * nr[1:-1] + .25 * (nr[2:] + nr[:-2]), nr[-1:]])
         tg = norm(np.roll(C, -1, 0) - np.roll(C, 1, 0)) if closed else norm(np.gradient(C, axis=0)); bn = norm(np.cross(tg, nr)); nr = np.cross(bn, tg); w = np.full(len(C), width) if taper is None else width * np.interp(np.linspace(0, 1, len(C)), *taper); m = len(C)

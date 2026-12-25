@@ -142,6 +142,13 @@ the CC0 expression units (jaw, eyelids and lips are reworked by my scripts). The
 triangles with its own 1024 px picture: the photographed skin with its baked light removed, then pores, wrinkles by age,
 freckles, scars, stubble, wind-burn, grime and brow hairs drawn in, with matching height and roughness. Clothes are grown from the
 body surface, given folds by a small cloth solver, and baked. Hair is a fitted shell of drawn strands with loose cards over it.
+Beards (`lib/beard.py`) are some 400 narrow, tapering locks that lean together in clumps, over a darker layer near the skin; the
+moustache is combed over the lip, and the cheek line ends in single hairs, one triangle each, then in stubble drawn on the skin.
+Brows are drawn on the skin with single hairs along the ridge. Two things matter for how hair looks in the game: a card must face
+the side it is lit from (`merge` in `lib/hair.py` sees to that), or its back turns up as a blue flake, and the game cuts hair out
+hard, with no soft edges, so anything thinner than about a millimetre breaks into dots at arm's length.
+A known weak spot: a few faces under the jaw share picture space with the nape (piece 3 in `lib/headtopo.py`), so a faint stepped
+edge can show below the ear at arm's length, most clearly on Noll. The cure is a new head layout, which means building everybody again.
 
 ## Where the material came from
 

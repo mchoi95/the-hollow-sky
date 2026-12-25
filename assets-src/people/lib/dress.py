@@ -90,7 +90,7 @@ class Dress(Wardrobe):
     def top(s, mat, sleeve=1.93, ease=1.05, off=.010, loose=.012, low=None, name='tunic', cuff=.92, neck=1.49, g=4.5, sub=2, steps=(40, 22, 16), prio=1.1, pin_neck=1.452, bend=.06, armhole=.5, shoulder=0., pin_arm=9.):
         """Bodice with sleeves, tucked under the belt; the part below the belt is a separate gathered skirt."""
         low = s.waist - .028 if low is None else low; am = lambda I: np.maximum(I['al'] * I['tl'], I['ar'] * I['tr'])
-        def keep(P, I): return (((I['al'] > armhole) & (I['tl'] < sleeve)) | ((I['ar'] > armhole) & (I['tr'] < sleeve)) | ((I['al'] <= armhole) & (I['ar'] <= armhole) & (I['ll'] < .5) & (I['lr'] < .5))) & (P[:, 1] > low) & (P[:, 1] < neck)
+        def keep(P, I): return (((I['al'] > armhole) & (I['tl'] < sleeve)) | ((I['ar'] > armhole) & (I['tr'] < sleeve)) | ((I['al'] <= armhole) & (I['ar'] <= armhole) & (I['ll'] < .5) & (I['lr'] < .5))) & (P[:, 1] > low) & (P[:, 1] < neck + .06 * smooth(.070, .092, np.abs(P[:, 0])))  # high shoulders stay covered: only the neck itself comes out of the opening
         def of(P, I): t = am(I); return off + loose * smooth(.15, .8, t) * smooth(sleeve + .02, sleeve - .45, t) + shoulder * smooth(.3, .05, np.abs(t - .05)) * smooth(1.25, 1.40, P[:, 1])
         return s.fitted(name, keep, mat, off=of, ease=(lambda P, I: ease - (ease - cuff) * smooth(sleeve - .35, sleeve - .05, am(I)), lambda P, I: np.where(I['al'] + I['ar'] > .5, 1.10, 1.02)), sub=sub, sim=dict(g=g, steps=steps, bend=bend), snap=lambda P, I, b: s.neckline(P, b, off), pins=lambda P, d: (P[:, 1] < s.waist + .012) | (P[:, 1] > pin_neck) | (s.armflag(P, d['W']) > pin_arm), prio=prio)
 
@@ -218,7 +218,7 @@ class Dress(Wardrobe):
     def mantle(s, name, mat, reach=.42, low=1.20, off=.018, dip=.0, ease=1.03, neck=1.475, sub=2, prio=1.05, bend=.12, dag=0.):
         """Short shoulder cape / shawl / fur collar: hugs the shoulders and upper arms and moves with them. dip: how much the edge rises to the sides."""
         line = lambda P: low + dip * smooth(.0, .16, np.abs(P[:, 0]))
-        def keep(P, I): t = np.where(I['al'] > .3, I['tl'], np.where(I['ar'] > .3, I['tr'], 0)); return (t < reach) & (P[:, 1] > line(P)) & (P[:, 1] < neck) & (I['ll'] < .5) & (I['lr'] < .5)
+        def keep(P, I): t = np.where(I['al'] > .3, I['tl'], np.where(I['ar'] > .3, I['tr'], 0)); return (t < reach) & (P[:, 1] > line(P)) & (P[:, 1] < neck + .06 * smooth(.074, .096, np.abs(P[:, 0]))) & (I['ll'] < .5) & (I['lr'] < .5)
         def snap(P, I, b):
             P = P.copy(); bb = b[(P[b, 1] < neck - .10) & (np.maximum(I['al'], I['ar'])[b] < .35)]; P[bb, 1] = line(P[bb]) + .004
             tb = b[(P[b, 1] >= neck - .10) & (np.maximum(I['al'], I['ar'])[b] < .35)]
@@ -354,7 +354,7 @@ class Dress(Wardrobe):
 
     def furline(s, H, piece, n=230, L=.045, w=.030, sel=None, down=1.0, out=.16, tiles=('fu',)):
         """Real tufts over a fleece shell."""
-        Q = Collider(piece.P, piece.T, np.zeros(len(piece.P)), None, .010); k = np.arange(len(Q.P)) if sel is None else np.where(sel(Q.P))[0]; r = np.sqrt(len(k) * .010 ** 2 / 1.3 / n) * .9; i = k[hr.poisson(Q.P[k], np.ones(len(k)), r, s.rng)]; P, N = Q.P[i], Q.N[i]; d = np.stack([0 * P[:, 0], -down + 0 * P[:, 0], 0 * P[:, 0]], 1); d = d - N * (d * N).sum(1, keepdims=True); d = norm(norm(d) + N * out + s.rng.normal(0, .10, d.shape)); LL = L * s.rng.uniform(.7, 1.25, len(i)); C = np.stack([P - N * .004, P + d * LL[:, None] * .55, P + (d * .92 + np.array([0, -.22, 0])) * LL[:, None]], 1); b = len(H.parts); H.add(C, np.repeat(N[:, None], 3, 1), w * s.rng.uniform(.8, 1.2, len(i)), tiles, taper=(.9, 1.), nmix=0, tilt=.07, ao0=.72); m = H.parts[-1]; j = cKDTree(piece.P).query(m['P'])[1]; m['W'] = piece.W[j]; m['N'] = norm(.25 * m['N'] + .75 * vn(piece.P, piece.T)[j]); return m
+        Q = Collider(piece.P, piece.T, np.zeros(len(piece.P)), None, .010); k = np.arange(len(Q.P)) if sel is None else np.where(sel(Q.P))[0]; r = np.sqrt(len(k) * .010 ** 2 / 1.3 / n) * .9; i = k[hr.poisson(Q.P[k], np.clip(.72 + .9 * smooth(np.quantile(Q.P[k, 1], .72), np.quantile(Q.P[k, 1], .95), Q.P[k, 1]), 0, 1.4), r, s.rng)]; P, N = Q.P[i], Q.N[i]; d = np.stack([0 * P[:, 0], -down + 0 * P[:, 0], 0 * P[:, 0]], 1); d = d - N * (d * N).sum(1, keepdims=True); d = norm(norm(d) + N * out + s.rng.normal(0, .10, d.shape)); LL = L * s.rng.uniform(.7, 1.25, len(i)); C = np.stack([P - N * .004, P + d * LL[:, None] * .55, P + (d * .92 + np.array([0, -.22, 0])) * LL[:, None]], 1); b = len(H.parts); H.add(C, np.repeat(N[:, None], 3, 1), w * s.rng.uniform(.8, 1.2, len(i)), tiles, taper=(.9, 1.), nmix=0, tilt=.07, ao0=.72); m = H.parts[-1]; j = cKDTree(piece.P).query(m['P'])[1]; m['W'] = piece.W[j]; m['N'] = norm(.25 * m['N'] + .75 * np.repeat(N, 6, 0)) if len(m['P']) == 6 * len(N) else norm(.25 * m['N'] + .75 * vn(piece.P, piece.T)[j]); return m
 
     # ------------------------------------------------------------------ bare skin
     def hands(s, skin, t=None, burn=0., tris=560, extra=(), gain=.92):

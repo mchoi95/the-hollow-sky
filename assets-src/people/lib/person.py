@@ -34,6 +34,18 @@ def brow_cards(f, pm, surf, boxes, p, rng):
     return out
 
 
+def brow_hairs(f, pm, surf, box, p, rng):
+    """Brows as single hairs, one triangle each, over the ones painted in the skin."""
+    c = curve_px(BROW); out = []; n = int(p.get('n', 62) * 1.5); th = p.get('thick', 1.0); L = p.get('len', .0085); arch = p.get('arch', 0); low = p.get('low', 0)
+    for sd in (0, 1):
+        t = np.sort(rng.beta(1.0, 1.15, n)); i = (t * (len(c) - 1)).astype(int); w = np.interp(t, [0, .12, .5, 1], [8, 9.5, 7.5, 2.5]) * th; off = np.clip(rng.normal(-.12, .42, n), -.95, .60); q = c[i].copy(); q[:, 1] += off * w + low * 6 - arch * 9 * np.sin(np.pi * np.clip(t * 1.1, 0, 1)) ** 2 + (p.get('asym', 0) * 5 if sd else 0)
+        ang = np.interp(t, [0, .15, .45, 1], [80, 48, 18, -14]) + off * -16 + rng.normal(0, 11, n); dx, dy = -np.cos(np.deg2rad(ang)), -np.sin(np.deg2rad(ang))
+        if sd: q[:, 0] = 2 * 514 - q[:, 0]; dx = -dx
+        P, N, U_, V_, R, B, ok = pm.at(q); d = norm(U_ * dx[:, None] + V_ * dy[:, None] + N * (rng.uniform(.02, .30, n) + max(p.get('lift', .1) - .1, 0))[:, None]); ln = L * np.interp(t, [0, .3, 1], [.80, 1.05, .8]) * rng.uniform(.65, 1.3, n)
+        m = hr.needles(P + N * .0006, d, ln, rng.uniform(.0009, .0013, n), norm(N + d * .0), box, rng, bend=np.array([0, -1., 0]) * (ln * rng.uniform(.0, .12, n))[:, None]); m['ref'] = (R[m['k']], B[m['k']]); m['ao'] = np.full(len(m['P']), .72); out.append(m)
+    return out
+
+
 def curve_px(pts): return sk_.curve(pts, 300)
 
 
@@ -57,7 +69,7 @@ def lash_parts(f, box_u, box_l, L=(.0088, .0052), droop=0.):
     for sd in 'lr':
         sg = 1 if sd == 'l' else -1; c = f.eyes[sd]
         for up, v in zip((True, False), lid_ring(f, sd)):
-            v = v[1:] if up else v[2:-1]; R = f.X[v]; m = len(v); s_ = np.r_[0, np.cumsum(np.linalg.norm(np.diff(R, axis=0), axis=1))]; t = s_ / s_[-1]; nrm = norm(R - c); fan = np.stack([sg * (t - .40) * 1.2, 0 * t, 0 * t], 1); u = np.array([0, 1., 0]) * (1 if up else -.7); ln = (L[0] if up else L[1]) * np.interp(t, [0, .2, .7, 1], [.5, .85, 1.1, .95])[:, None]
+            v = v[1:] if up else v[2:-1]; R = f.X[v]; m = len(v); s_ = np.r_[0, np.cumsum(np.linalg.norm(np.diff(R, axis=0), axis=1))]; t = s_ / s_[-1]; nrm = norm(R - c); fan = np.stack([sg * (t - .40) * 1.2, 0 * t, 0 * t], 1); u = np.array([0, 1., 0]) * (1 if up else -.7); ln = (L[0] if up else L[1]) * np.interp(t, [0, .12, .3, .7, 1], [.10, .40, .85, 1.08, .72])[:, None]
             d1 = norm(nrm + u * (-.10 - droop) + fan * .5); d2 = norm(nrm * .50 + u * (1.0 - droop * 1.4) + fan * .9); rows = [R - nrm * .0003, R + d1 * ln * .38, R + d1 * ln * .38 + norm(d1 + d2) * ln * .34, R + d1 * ln * .38 + norm(d1 + d2) * ln * .34 + d2 * ln * .34]; bx = box_u if up else box_l; vs = [0, .34, .68, 1.]
             UV = np.concatenate([np.stack([bx[0] + (bx[2] - bx[0]) * (.01 + .98 * t), np.full(m, bx[1] + (bx[3] - bx[1]) * k)], 1) for k in vs]); g = np.arange(4 * m).reshape(4, m); a_, b_, c_, d_ = g[:-1, :-1].ravel(), g[:-1, 1:].ravel(), g[1:, :-1].ravel(), g[1:, 1:].ravel()
             out.append(dict(P=np.concatenate(rows), N=np.tile(nrm, (4, 1)), UV=UV, T=np.concatenate([np.stack([a_, c_, b_], 1), np.stack([b_, c_, d_], 1)]), t=np.zeros(4 * m), k=np.zeros(4 * m, int), ref=(np.tile(np.repeat(v[:, None], 3, 1), (4, 1)), np.tile([[1., 0, 0]], (4 * m, 1))), ao=np.full(4 * m, .9)))

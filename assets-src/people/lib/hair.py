@@ -59,8 +59,22 @@ def tile(kind, w, h, rng, grey=0., ss=3):
         cl = np.sort(rng.uniform(0, 1, 17)); ct = rng.uniform(.78, 1.05, 17)
         for i in range(520):
             x = rng.uniform(0, 1); j = np.argmin(np.minimum(abs(cl - x), 1 - abs(cl - x))); c = x + ((cl[j] - x + .5) % 1 - .5); y0 = rng.beta(1., 1.6) * .85; ln = rng.uniform(.25, .55); wrap(x * W, (x + (c - x) * rng.uniform(.1, .6) + rng.normal(0, .02)) * W, H * y0, H * (y0 + ln), .80 * ss * rng.uniform(.6, 1.1), rng.uniform(.01, .035) * W, rng.uniform(1.2, 3.), ct[j] * rng.uniform(.62, 1.05), 0, 1., .012 * W * rng.uniform(.2, 1.), rng.uniform(2, 5))
+    elif kind == 'lock':  # one lock of a beard: separate hairs, closed at the root, drawn together to a point
+        cl = rng.uniform(.34, .66, 2)
+        for i in range(12): x = rng.uniform(.16, .84); strand(x * W, (x + (cl[i % 2] - x) * .8) * W, H * rng.uniform(.0, .16), H * rng.uniform(.55, .85), 2.4 * ss, .015 * W, 1.2, rng.uniform(.24, .38))
+        for i in range(17):
+            x = rng.uniform(.07, .93); c = cl[np.argmin(abs(cl - x) + rng.uniform(0, .2, 2))]; strand(x * W, (x + (c - x) * rng.uniform(.45, .95) + rng.normal(0, .03)) * W, H * rng.uniform(0, .20), H * (1 - rng.beta(1.2, 3.) * .5) * .995, 1.9 * ss * rng.uniform(.6, 1.15), rng.uniform(0, .035) * W, rng.uniform(.6, 1.8), rng.choice([.46, .66, .88, 1.16]) * rng.uniform(.9, 1.1))
+    elif kind == 'solid':  # plain hair colour for single hairs that are modelled, not drawn: every column a slightly different one
+        n = max(w // 4, 1)
+        for i in range(n): x = (i + .5) / n * W; strand(x, x, -.2 * H, 1.3 * H, 3.2 * ss, 0, 1., .55 + .5 * ((i * 7) % n) / n)
     f = lambda a, wt=None: a.reshape(h, ss, w, ss).mean((1, 3)); A = f(al); d = np.maximum(A, 1e-3)
     return f(tone * al) / d, f(sid * al) / d, A, f(vv * al) / d, f(gr * al) / d
+
+
+class Used(dict):
+    """remembers which tiles were really used"""
+    def __init__(s, *a): dict.__init__(s, *a); s.used = set()
+    def __getitem__(s, k): s.used.add(k); return dict.__getitem__(s, k)
 
 
 class Atlas:
@@ -72,7 +86,11 @@ class Atlas:
         H = s.H = int(np.ceil(sky.max() / 16) * 16) if H is None else H; img = np.zeros((H, W, 3)); al = np.zeros((H, W))
         for nm, kind, w, h in tiles:
             x, y = pos[nm]; cc = {**col['*'], **col.get(nm, {})}; t, i, a, v, g = tile(kind, w, h, rng, cc.get('grey', 0)); C = s.colour(t, i, v, g, cc); m = a > .02; C = fill(C, m) if m.any() else C; img[y:y + h, x:x + w] = C; al[y:y + h, x:x + w] = a; s.box[nm] = ((x + 1) / W, (y + .5) / H, (x + w - 1) / W, (y + h - .5) / H)
-        s.img, s.al = img, al
+        s.img, s.al = img, al; s.pos = {nm: (*pos[nm], w, h) for nm, k, w, h in tiles}; s.box = Used(s.box)
+    def prune(s):
+        """Blank every tile nobody asked for: it costs nothing to store then."""
+        for nm, (x, y, w, h) in s.pos.items():
+            if nm not in s.box.used: s.img[y:y + h, x:x + w] = 0; s.al[y:y + h, x:x + w] = 0
     @staticmethod
     def colour(t, i, v, gr, c):
         """c: base, tip (sRGB), grey fraction, greycol, rootdark"""
@@ -139,6 +157,12 @@ def cards(C, Nn, width, box, taper=(1., .55), across=2, curve=.0, tilt=None, lif
     return dict(P=P.reshape(-1, 3), N=N.reshape(-1, 3), UV=UV.reshape(-1, 2), T=T, k=np.repeat(np.arange(K), S * across), t=np.tile(np.repeat(np.linspace(0, 1, S), across), K))
 
 
+def needles(P, d, L, w, face, box, rng, bend=None):
+    """Single hairs, one triangle each: P roots, d directions, face = the way they should look."""
+    K = len(P); b = norm(np.cross(d, face)); L = np.broadcast_to(L, K)[:, None]; w = np.broadcast_to(w, K)[:, None]; tip = P + d * L + (0 if bend is None else bend); X = np.stack([P - b * w * .5, P + b * w * .5, tip], 1).reshape(-1, 3); N = np.repeat(face, 3, 0); u = rng.uniform(.04, .96, K); bx = np.asarray(box); bx = np.broadcast_to(bx, (K, 4)); u = bx[:, 0] + (bx[:, 2] - bx[:, 0]) * u; v = bx[:, 1] + (bx[:, 3] - bx[:, 1]) * np.array([.2, .2, .8])[:, None]; UV = np.stack([np.repeat(u, 3), v.T.ravel()], 1); T = np.arange(3 * K).reshape(K, 3); fn = np.cross(X[T[:, 1]] - X[T[:, 0]], X[T[:, 2]] - X[T[:, 0]]); fl = (fn * face).sum(1) < 0; T[fl] = T[fl][:, ::-1]
+    return dict(P=X, N=N, UV=UV, T=T, k=np.repeat(np.arange(K), 3), t=np.tile([0., 0, 1], K))
+
+
 def tube(C, rad, sides, box, up=np.array([0, 0, 1.]), vrep=1., vr=(0, 1), bump=None):
     S = len(C); T_ = norm(np.gradient(C, axis=0)); B = norm(np.cross(T_, up)); N_ = np.cross(B, T_); r = np.broadcast_to(rad, S); th = np.arange(sides + 1) / sides * 2 * np.pi; P = C[:, None] + (B[:, None] * np.cos(th)[None, :, None] * 1.12 + N_[:, None] * np.sin(th)[None, :, None] * .85) * r[:, None, None]; N = norm(B[:, None] * np.cos(th)[None, :, None] + N_[:, None] * np.sin(th)[None, :, None])
     u = np.abs(((th / (2 * np.pi)) * 2 + .5) % 2 - 1); v = vr[0] + (vr[1] - vr[0]) * np.linspace(0, 1, S); UV = np.stack(np.broadcast_arrays(box[0] + (box[2] - box[0]) * u[None, :], box[1] + (box[3] - box[1]) * v[:, None]), -1); i = np.arange(S * (sides + 1)).reshape(S, sides + 1); a, b, c, d = i[:-1, :-1].ravel(), i[:-1, 1:].ravel(), i[1:, :-1].ravel(), i[1:, 1:].ravel(); T = np.concatenate([np.stack([a, c, b], 1), np.stack([b, c, d], 1)]); P, N = P.reshape(-1, 3), N.reshape(-1, 3); fn = np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]]); fl = (fn * N[T[:, 0]]).sum(1) < 0; T[fl] = T[fl][:, ::-1]
@@ -149,4 +173,5 @@ def merge(L):
     off = np.cumsum([0] + [len(p['P']) for p in L]); ko = np.cumsum([0] + [p['k'].max() + 1 for p in L]); r = {k: np.concatenate([p[k] for p in L]) for k in ('P', 'N', 'UV', 't')}; r['T'] = np.concatenate([p['T'] + o for p, o in zip(L, off)]); r['k'] = np.concatenate([p['k'] + o for p, o in zip(L, ko)]); 
     for x in ('W', 'ref', 'ao'):
         if all(x in p for p in L): r[x] = np.concatenate([p[x] for p in L])
+    T, P, N = r['T'], r['P'], r['N']; fl = (np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]]) * N[T].sum(1)).sum(1) < 0; T[fl] = T[fl][:, ::-1]  # front side = the side it is lit from: a card seen from behind turns its light round and shows up as a blue flake
     return r

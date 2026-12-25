@@ -75,19 +75,19 @@
    "name": "Oda, bell-wright of Tolven",
    "role": "named",
    "file": "oda.glb",
-   "bytes": 914936,
+   "bytes": 871552,
    "height": 1.66,
    "scale": 0.93,
-   "tris": 18304,
-   "trisLod1": 2911,
+   "tris": 18380,
+   "trisLod1": 2944,
    "parts": {
     "head": 6378,
     "eyes": 1008,
     "cornea": 432,
-    "facehair": 464,
-    "hair": 972,
+    "facehair": 450,
+    "hair": 1050,
     "body": 1600,
-    "cloth": 7450
+    "cloth": 7462
    },
    "materials": [
     "head",
@@ -101,19 +101,19 @@
    "textures": [
     [
      "head_base",
-     98102,
+     98084,
      1024,
      1024
     ],
     [
      "head_orm",
-     21542,
+     21480,
      1024,
      1024
     ],
     [
      "head_normal",
-     74200,
+     74072,
      1024,
      1024
     ],
@@ -125,31 +125,31 @@
     ],
     [
      "hair_base",
-     55318,
+     21808,
      512,
      592
     ],
     [
      "body_base",
-     48756,
+     48428,
      1024,
      1024
     ],
     [
      "body_orm",
-     34384,
+     33728,
      1024,
      1024
     ],
     [
      "body_normal",
-     64308,
+     63302,
      1024,
      1024
     ],
     [
      "lod_base",
-     37664,
+     23954,
      768,
      512
     ]
@@ -503,19 +503,19 @@
    "name": "Hesk, smith of Tolven",
    "role": "named",
    "file": "hesk.glb",
-   "bytes": 1130272,
+   "bytes": 1187512,
    "height": 1.8,
    "scale": 1.03,
-   "tris": 24447,
-   "trisLod1": 2983,
+   "tris": 23638,
+   "trisLod1": 3138,
    "parts": {
     "head": 6403,
     "eyes": 1008,
     "cornea": 432,
-    "facehair": 5826,
-    "hair": 1440,
+    "facehair": 5492,
+    "hair": 784,
     "body": 1920,
-    "cloth": 7418
+    "cloth": 7599
    },
    "materials": [
     "head",
@@ -529,13 +529,13 @@
    "textures": [
     [
      "head_base",
-     129070,
+     129826,
      1024,
      1024
     ],
     [
      "head_orm",
-     19994,
+     19428,
      1024,
      1024
     ],
@@ -553,31 +553,31 @@
     ],
     [
      "hair_base",
-     58148,
+     32808,
      512,
-     592
+     624
     ],
     [
      "body_base",
-     42566,
+     44020,
      1024,
      1024
     ],
     [
      "body_orm",
-     36004,
+     35958,
      1024,
      1024
     ],
     [
      "body_normal",
-     66962,
+     65914,
      1024,
      1024
     ],
     [
      "lod_base",
-     37600,
+     29418,
      768,
      512
     ]
@@ -596,17 +596,17 @@
    "name": "Marrin, captain of the watch",
    "role": "named",
    "file": "marrin.glb",
-   "bytes": 1009896,
+   "bytes": 975548,
    "height": 1.78,
    "scale": 1.01,
-   "tris": 18602,
-   "trisLod1": 2888,
+   "tris": 18570,
+   "trisLod1": 2993,
    "parts": {
     "head": 6403,
     "eyes": 1008,
     "cornea": 432,
-    "facehair": 520,
-    "hair": 1520,
+    "facehair": 498,
+    "hair": 1510,
     "body": 1120,
     "cloth": 7599
    },
@@ -622,19 +622,19 @@
    "textures": [
     [
      "head_base",
-     52910,
+     52698,
      1024,
      1024
     ],
     [
      "head_orm",
-     17760,
+     17644,
      1024,
      1024
     ],
     [
      "head_normal",
-     66068,
+     65538,
      1024,
      1024
     ],
@@ -646,31 +646,31 @@
     ],
     [
      "hair_base",
-     41466,
+     17574,
      512,
      592
     ],
     [
      "body_base",
-     133396,
+     120520,
      1024,
      1024
     ],
     [
      "body_orm",
-     72434,
+     76548,
      1024,
      1024
     ],
     [
      "body_normal",
-     91236,
+     98062,
      1024,
      1024
     ],
     [
      "lod_base",
-     40312,
+     26434,
      768,
      512
     ]
@@ -689,17 +689,17 @@
    "name": "Pim, about nine",
    "role": "named",
    "file": "pim.glb",
-   "bytes": 943860,
-   "height": 1.42,
+   "bytes": 914164,
+   "height": 1.4,
    "scale": 0.755,
-   "tris": 21880,
-   "trisLod1": 2911,
+   "tris": 22220,
+   "trisLod1": 2938,
    "parts": {
     "head": 6377,
     "eyes": 1008,
     "cornea": 432,
-    "facehair": 432,
-    "hair": 4552,
+    "facehair": 420,
+    "hair": 4904,
     "body": 1480,
     "cloth": 7599
    },
@@ -715,19 +715,19 @@
    "textures": [
     [
      "head_base",
-     78514,
+     80538,
      1024,
      1024
     ],
     [
      "head_orm",
-     14368,
+     14302,
      1024,
      1024
     ],
     [
      "head_normal",
-     23448,
+     23436,
      1024,
      1024
     ],
@@ -739,31 +739,31 @@
     ],
     [
      "hair_base",
-     49504,
+     16892,
      512,
      592
     ],
     [
      "body_base",
-     44190,
+     44880,
      1024,
      1024
     ],
     [
      "body_orm",
-     30504,
+     32390,
      1024,
      1024
     ],
     [
      "body_normal",
-     87574,
+     87592,
      1024,
      1024
     ],
     [
      "lod_base",
-     35750,
+     22266,
      768,
      512
     ]
@@ -781,16 +781,16 @@
    "name": "Corvane, the bard",
    "role": "named",
    "file": "corvane.glb",
-   "bytes": 1094836,
+   "bytes": 1085456,
    "height": 1.83,
    "scale": 1.045,
-   "tris": 27174,
-   "trisLod1": 2960,
+   "tris": 27316,
+   "trisLod1": 2943,
    "parts": {
     "head": 6403,
     "eyes": 1008,
     "cornea": 432,
-    "facehair": 552,
+    "facehair": 694,
     "hair": 10060,
     "body": 1120,
     "cloth": 7599
@@ -807,13 +807,13 @@
    "textures": [
     [
      "head_base",
-     75680,
+     75408,
      1024,
      1024
     ],
     [
      "head_orm",
-     16818,
+     16904,
      1024,
      1024
     ],
@@ -831,31 +831,31 @@
     ],
     [
      "hair_base",
-     42834,
+     18998,
      512,
      592
     ],
     [
      "body_base",
-     66424,
+     66308,
      1024,
      1024
     ],
     [
      "body_orm",
-     32434,
+     31584,
      1024,
      1024
     ],
     [
      "body_normal",
-     81742,
+     77560,
      1024,
      1024
     ],
     [
      "lod_base",
-     35588,
+     26296,
      768,
      512
     ]
@@ -872,16 +872,16 @@
    "name": "Ysolde Reed, elder of Lowlantern",
    "role": "named",
    "file": "teal.glb",
-   "bytes": 984912,
+   "bytes": 946872,
    "height": 1.64,
    "scale": 0.925,
-   "tris": 19485,
-   "trisLod1": 3238,
+   "tris": 19471,
+   "trisLod1": 3282,
    "parts": {
     "head": 6378,
     "eyes": 1008,
     "cornea": 432,
-    "facehair": 440,
+    "facehair": 426,
     "hair": 2108,
     "body": 1520,
     "cloth": 7599
@@ -898,13 +898,13 @@
    "textures": [
     [
      "head_base",
-     102420,
+     102002,
      1024,
      1024
     ],
     [
      "head_orm",
-     21152,
+     21132,
      1024,
      1024
     ],
@@ -922,31 +922,31 @@
     ],
     [
      "hair_base",
-     59618,
+     29288,
      512,
      592
     ],
     [
      "body_base",
-     69642,
+     70312,
      1024,
      1024
     ],
     [
      "body_orm",
-     31226,
+     31262,
      1024,
      1024
     ],
     [
      "body_normal",
-     81552,
+     82616,
      1024,
      1024
     ],
     [
      "lod_base",
-     44990,
+     32960,
      768,
      512
     ]
@@ -967,17 +967,17 @@
    "name": "Noll, a young fisher",
    "role": "named",
    "file": "noll.glb",
-   "bytes": 869564,
+   "bytes": 789060,
    "height": 1.81,
    "scale": 1.03,
-   "tris": 19040,
-   "trisLod1": 2891,
+   "tris": 18131,
+   "trisLod1": 2827,
    "parts": {
     "head": 6403,
     "eyes": 1008,
     "cornea": 432,
-    "facehair": 496,
-    "hair": 1542,
+    "facehair": 480,
+    "hair": 649,
     "body": 1560,
     "cloth": 7599
    },
@@ -993,19 +993,19 @@
    "textures": [
     [
      "head_base",
-     56942,
+     55636,
      1024,
      1024
     ],
     [
      "head_orm",
-     16548,
+     16648,
      1024,
      1024
     ],
     [
      "head_normal",
-     48484,
+     49210,
      1024,
      1024
     ],
@@ -1017,31 +1017,31 @@
     ],
     [
      "hair_base",
-     39678,
+     8384,
      512,
      592
     ],
     [
      "body_base",
-     61916,
+     61368,
      1024,
      1024
     ],
     [
      "body_orm",
-     34152,
+     34060,
      1024,
      1024
     ],
     [
      "body_normal",
-     76510,
+     76594,
      1024,
      1024
     ],
     [
      "lod_base",
-     33908,
+     19722,
      768,
      512
     ]
@@ -1057,19 +1057,19 @@
    "name": "Brannoch, herder of the Skerrow",
    "role": "named",
    "file": "brannoch.glb",
-   "bytes": 1354096,
+   "bytes": 1442880,
    "height": 1.84,
    "scale": 1.05,
-   "tris": 29252,
-   "trisLod1": 2925,
+   "tris": 28948,
+   "trisLod1": 3154,
    "parts": {
     "head": 6377,
     "eyes": 1008,
     "cornea": 432,
-    "facehair": 5662,
-    "hair": 7054,
+    "facehair": 5403,
+    "hair": 7008,
     "body": 1120,
-    "cloth": 7599
+    "cloth": 7600
    },
    "materials": [
     "head",
@@ -1083,13 +1083,13 @@
    "textures": [
     [
      "head_base",
-     145342,
+     153172,
      1024,
      1024
     ],
     [
      "head_orm",
-     21546,
+     21678,
      1024,
      1024
     ],
@@ -1107,31 +1107,31 @@
     ],
     [
      "hair_base",
-     58718,
+     39422,
      512,
-     592
+     624
     ],
     [
      "body_base",
-     52544,
+     51138,
      1024,
      1024
     ],
     [
      "body_orm",
-     44860,
+     42778,
      1024,
      1024
     ],
     [
      "body_normal",
-     105032,
+     104048,
      1024,
      1024
     ],
     [
      "lod_base",
-     41558,
+     34236,
      768,
      512
     ]
@@ -1151,19 +1151,19 @@
    "name": "Isk, a young herder",
    "role": "named",
    "file": "isk.glb",
-   "bytes": 957248,
+   "bytes": 922452,
    "height": 1.7,
    "scale": 0.965,
-   "tris": 21353,
-   "trisLod1": 3411,
+   "tris": 21262,
+   "trisLod1": 3305,
    "parts": {
     "head": 6403,
     "eyes": 1008,
     "cornea": 432,
-    "facehair": 496,
-    "hair": 4294,
+    "facehair": 474,
+    "hair": 4226,
     "body": 1120,
-    "cloth": 7600
+    "cloth": 7599
    },
    "materials": [
     "head",
@@ -1177,13 +1177,13 @@
    "textures": [
     [
      "head_base",
-     52088,
+     51314,
      1024,
      1024
     ],
     [
      "head_orm",
-     17042,
+     17144,
      1024,
      1024
     ],
@@ -1201,31 +1201,31 @@
     ],
     [
      "hair_base",
-     50468,
+     28182,
      512,
      592
     ],
     [
      "body_base",
-     66380,
+     66602,
      1024,
      1024
     ],
     [
      "body_orm",
-     44522,
+     45232,
      1024,
      1024
     ],
     [
      "body_normal",
-     87798,
+     84864,
      1024,
      1024
     ],
     [
      "lod_base",
-     39512,
+     30978,
      768,
      512
     ]
@@ -1243,20 +1243,20 @@
    "name": "Villager, a woman in middle age",
    "role": "folk",
    "file": "folk_1.glb",
-   "bytes": 870440,
+   "bytes": 813428,
    "height": 1.66,
    "scale": 0.94,
-   "tris": 17478,
-   "trisLod1": 2736,
+   "tris": 17463,
+   "trisLod1": 2738,
    "parts": {
     "head": 6403,
     "eyes": 1008,
     "cornea": 432,
-    "facehair": 472,
-    "hair": 443,
+    "facehair": 456,
+    "hair": 445,
     "body": 1120,
     "cloth": 4615,
-    "cloth_tint": 2985
+    "cloth_tint": 2984
    },
    "materials": [
     "head",
@@ -1272,13 +1272,13 @@
    "textures": [
     [
      "head_base",
-     79432,
+     79382,
      1024,
      1024
     ],
     [
      "head_orm",
-     16638,
+     16620,
      1024,
      1024
     ],
@@ -1296,31 +1296,31 @@
     ],
     [
      "hair_base",
-     61470,
+     17160,
      512,
      592
     ],
     [
      "body_base",
-     51390,
+     52304,
      1024,
      1024
     ],
     [
      "body_orm",
-     28584,
+     28448,
      1024,
      1024
     ],
     [
      "body_normal",
-     72442,
+     73218,
      1024,
      1024
     ],
     [
      "lod_base",
-     40488,
+     23172,
      768,
      512
     ]
@@ -1356,20 +1356,20 @@
    "name": "Villager, a bearded man",
    "role": "folk",
    "file": "folk_2.glb",
-   "bytes": 1114500,
-   "height": 1.78,
+   "bytes": 1194296,
+   "height": 1.77,
    "scale": 1.0,
-   "tris": 23664,
-   "trisLod1": 3096,
+   "tris": 24472,
+   "trisLod1": 3232,
    "parts": {
     "head": 6403,
     "eyes": 1008,
     "cornea": 432,
-    "facehair": 4534,
-    "hair": 2568,
+    "facehair": 4722,
+    "hair": 3188,
     "body": 1120,
-    "cloth": 5210,
-    "cloth_tint": 2389
+    "cloth": 5217,
+    "cloth_tint": 2382
    },
    "materials": [
     "head",
@@ -1385,13 +1385,13 @@
    "textures": [
     [
      "head_base",
-     125164,
+     104202,
      1024,
      1024
     ],
     [
      "head_orm",
-     17538,
+     17618,
      1024,
      1024
     ],
@@ -1409,31 +1409,31 @@
     ],
     [
      "hair_base",
-     44480,
+     24094,
      512,
-     592
+     624
     ],
     [
      "body_base",
-     50720,
+     49888,
      1024,
      1024
     ],
     [
      "body_orm",
-     32214,
+     33776,
      1024,
      1024
     ],
     [
      "body_normal",
-     89834,
+     90246,
      1024,
      1024
     ],
     [
      "lod_base",
-     35200,
+     27024,
      768,
      512
     ]
@@ -1470,20 +1470,20 @@
    "name": "Villager, an old man",
    "role": "folk",
    "file": "folk_3.glb",
-   "bytes": 985964,
+   "bytes": 913812,
    "height": 1.7,
    "scale": 0.965,
-   "tris": 18570,
-   "trisLod1": 2871,
+   "tris": 17985,
+   "trisLod1": 2942,
    "parts": {
     "head": 6336,
     "eyes": 1008,
     "cornea": 432,
-    "facehair": 544,
-    "hair": 1530,
+    "facehair": 522,
+    "hair": 968,
     "body": 1120,
-    "cloth": 4442,
-    "cloth_tint": 3158
+    "cloth": 4440,
+    "cloth_tint": 3159
    },
    "materials": [
     "head",
@@ -1499,13 +1499,13 @@
    "textures": [
     [
      "head_base",
-     119550,
+     119352,
      1024,
      1024
     ],
     [
      "head_orm",
-     25754,
+     25770,
      1024,
      1024
     ],
@@ -1523,31 +1523,31 @@
     ],
     [
      "hair_base",
-     53258,
+     15276,
      512,
      592
     ],
     [
      "body_base",
-     48982,
+     47074,
      1024,
      1024
     ],
     [
      "body_orm",
-     27690,
+     27490,
      1024,
      1024
     ],
     [
      "body_normal",
-     79052,
+     79340,
      1024,
      1024
     ],
     [
      "lod_base",
-     40074,
+     21876,
      768,
      512
     ]
@@ -1585,19 +1585,19 @@
    "name": "Villager, a young woman",
    "role": "folk",
    "file": "folk_4.glb",
-   "bytes": 820844,
+   "bytes": 798332,
    "height": 1.72,
    "scale": 0.965,
-   "tris": 17727,
-   "trisLod1": 2854,
+   "tris": 17721,
+   "trisLod1": 2967,
    "parts": {
     "head": 6403,
     "eyes": 1008,
     "cornea": 432,
-    "facehair": 496,
+    "facehair": 474,
     "hair": 1534,
     "body": 1120,
-    "cloth": 3694,
+    "cloth": 3710,
     "cloth_tint": 3040
    },
    "materials": [
@@ -1614,13 +1614,13 @@
    "textures": [
     [
      "head_base",
-     45688,
+     45872,
      1024,
      1024
     ],
     [
      "head_orm",
-     16698,
+     16682,
      1024,
      1024
     ],
@@ -1638,31 +1638,31 @@
     ],
     [
      "hair_base",
-     39614,
+     16884,
      512,
      592
     ],
     [
      "body_base",
-     52892,
+     55108,
      1024,
      1024
     ],
     [
      "body_orm",
-     25896,
+     26652,
      1024,
      1024
     ],
     [
      "body_normal",
-     67870,
+     67736,
      1024,
      1024
     ],
     [
      "lod_base",
-     28846,
+     20866,
      768,
      512
     ]
@@ -1698,19 +1698,19 @@
    "name": "The Unsaid",
    "role": "foe",
    "file": "unsaid.glb",
-   "bytes": 906924,
+   "bytes": 841608,
    "height": 1.79,
    "scale": 1.02,
-   "tris": 18913,
-   "trisLod1": 2984,
+   "tris": 18784,
+   "trisLod1": 2985,
    "parts": {
     "head": 6351,
     "eyes": 1008,
     "cornea": 432,
-    "facehair": 416,
-    "hair": 1467,
+    "facehair": 408,
+    "hair": 1345,
     "body": 1640,
-    "cloth": 7599
+    "cloth": 7600
    },
    "materials": [
     "head",
@@ -1724,13 +1724,13 @@
    "textures": [
     [
      "head_base",
-     74160,
+     73972,
      1024,
      1024
     ],
     [
      "head_orm",
-     17600,
+     17560,
      1024,
      1024
     ],
@@ -1748,31 +1748,31 @@
     ],
     [
      "hair_base",
-     60828,
+     18132,
      512,
      592
     ],
     [
      "body_base",
-     31722,
+     31774,
      1024,
      1024
     ],
     [
      "body_orm",
-     30928,
+     31496,
      1024,
      1024
     ],
     [
      "body_normal",
-     73114,
+     73330,
      1024,
      1024
     ],
     [
      "lod_base",
-     33796,
+     17222,
      768,
      512
     ]
@@ -1791,17 +1791,17 @@
    "name": "The Unsaid, in armour",
    "role": "foe",
    "file": "unsaid_shield.glb",
-   "bytes": 1241456,
+   "bytes": 1311828,
    "height": 1.8,
    "scale": 1.03,
-   "tris": 23339,
-   "trisLod1": 3007,
+   "tris": 23477,
+   "trisLod1": 3187,
    "parts": {
     "head": 6403,
     "eyes": 1008,
     "cornea": 432,
-    "facehair": 4406,
-    "hair": 2371,
+    "facehair": 4567,
+    "hair": 2348,
     "body": 1120,
     "cloth": 7599
    },
@@ -1817,13 +1817,13 @@
    "textures": [
     [
      "head_base",
-     111724,
+     128534,
      1024,
      1024
     ],
     [
      "head_orm",
-     17566,
+     17608,
      1024,
      1024
     ],
@@ -1841,31 +1841,31 @@
     ],
     [
      "hair_base",
-     59126,
+     29640,
      512,
-     592
+     624
     ],
     [
      "body_base",
-     111272,
+     92586,
      1024,
      1024
     ],
     [
      "body_orm",
-     97612,
+     99394,
      1024,
      1024
     ],
     [
      "body_normal",
-     87130,
+     86990,
      1024,
      1024
     ],
     [
      "lod_base",
-     45806,
+     32196,
      768,
      512
     ]
@@ -1883,17 +1883,17 @@
    "name": "The Castellan of Ashgrave",
    "role": "foe",
    "file": "castellan.glb",
-   "bytes": 1259592,
+   "bytes": 1343160,
    "height": 2.04,
    "scale": 1.17,
-   "tris": 21924,
-   "trisLod1": 2890,
+   "tris": 22301,
+   "trisLod1": 3029,
    "parts": {
     "head": 6403,
     "eyes": 1008,
     "cornea": 432,
-    "facehair": 4914,
-    "hair": 1568,
+    "facehair": 5340,
+    "hair": 1519,
     "cloth": 7599
    },
    "materials": [
@@ -1907,13 +1907,13 @@
    "textures": [
     [
      "head_base",
-     103332,
+     128214,
      1024,
      1024
     ],
     [
      "head_orm",
-     21834,
+     21898,
      1024,
      1024
     ],
@@ -1931,31 +1931,31 @@
     ],
     [
      "hair_base",
-     54938,
+     28596,
      512,
-     592
+     624
     ],
     [
      "cloth_base",
-     135748,
+     113660,
      1024,
      1024
     ],
     [
      "cloth_orm",
-     104678,
+     103962,
      1024,
      1024
     ],
     [
      "cloth_normal",
-     78816,
+     74242,
      1024,
      1024
     ],
     [
      "lod_base",
-     51266,
+     39354,
      768,
      512
     ]

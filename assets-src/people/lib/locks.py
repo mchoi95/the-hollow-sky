@@ -3,6 +3,7 @@ from person import *
 from scipy.spatial import cKDTree
 PI = np.pi
 TILES = [('d1', 'dense', 60, 300), ('d2', 'dense', 60, 300), ('m1', 'mid', 48, 300), ('m2', 'mid', 48, 300), ('w1', 'wisp', 28, 300), ('w2', 'wisp', 28, 300), ('cp', 'cap', 150, 300), ('cb', 'beardcap', 128, 190), ('sh', 'short', 64, 150), ('sh2', 'short', 64, 150), ('sx', 'short', 64, 72), ('sx2', 'short', 64, 72), ('bd', 'beard', 60, 130), ('bd2', 'beard', 60, 130), ('bl', 'mid', 48, 170), ('bl2', 'mid', 48, 170), ('tf', 'tuft', 44, 90), ('tf2', 'tuft', 44, 90), ('fu', 'pelt', 96, 100), ('b1', 'brow', 44, 44), ('b2', 'brow', 44, 44), ('b3', 'brow', 44, 44), ('lu', 'lashU', 256, 52), ('ll', 'lashL', 256, 36)]
+LOCKS = [(f'k{i}', 'lock', 40, 250) for i in range(6)] + [('kc', 'dense', 64, 190), ('hs', 'solid', 64, 14), ('hb', 'solid', 64, 14)]  # beards, single hairs of beard and brow
 A3 = lambda *a: np.array(a, float)
 
 
@@ -20,6 +21,8 @@ def paint_brows(r, p, seed=1):
 
 
 class Hair:
+    ear_up = 0.  # raise for ears that stand clear of the hair: it then lies behind them instead of over their tops
+    ear_in = 0.  # how much deeper it sinks at the front of a close-set ear, so that none of it shows in the hollow
     def __init__(s, f, pm, r, at, seed=1, cloth=None):
         s.f, s.pm, s.r, s.at, s.rng = f, pm, r, at, np.random.default_rng(seed); d = f.d; T = d['T'][(d['tag'][d['T']] < 2).all(1)]; s.X, s.N = f.X[d['vid']], f.N[d['vid']]; s.sf = hr.Surf(s.X, T, s.N, .0028); s.px = np.einsum('ij,ijk->ik', s.sf.b, d['px'][T[s.sf.t]]); m = r['hairy']; xi = np.clip(s.px.astype(int), 0, 1023); s.m = m[xi[:, 1], xi[:, 0]]; s.tag = d['tag'][T[s.sf.t][:, 0]]; s.C = s.f.sk_c if hasattr(f, 'sk_c') else build()['pos'][IDX['Head']] * [0, 1, 1] + [0, .085, .012]
         # everything hair can rest on: skull, neck, shoulders or the clothes over them
@@ -35,21 +38,40 @@ class Hair:
     def add(s, C, Nn, width, tiles, tag=0., taper=(.85, .6), nmix=.55, tilt=.22, ao0=.45, across=2, curve=.0, vr=(0, 1)):
         K = len(C); 
         if K == 0: return
-        bx = np.array([s.at.box[t] for t in tiles])[s.rng.integers(len(tiles), size=K)]; m = hr.cards(C, Nn, width, bx, taper, across, curve, s.rng.normal(0, tilt, K), flip=s.rng.random(K) < .5, vr=vr); rad = norm(m['P'] - s.C * [1, 1, 1]); m['N'] = norm(m['N'] * (1 - nmix) + rad * nmix); m['ao'] = np.interp(m['t'], [0, .35, 1], [ao0, .85, 1.]); m['fix'] = np.zeros(len(m['P'])); s.parts.append(m)
+        bx = np.array([s.at.box[t] for t in tiles])[s.rng.integers(len(tiles), size=K)]; m = hr.cards(C, Nn, width, bx, taper, across, curve, s.rng.normal(0, tilt, K), flip=s.rng.random(K) < .5, vr=vr); rad = m['P'] - s.C; rad[:, 1] = np.maximum(rad[:, 1], -.012); rad = norm(rad); mx = (nmix * smooth(-.15, .45, (m['N'] * rad).sum(1)))[:, None]; m['N'] = norm(m['N'] * (1 - mx) + rad * mx); m['ao'] = np.interp(m['t'], [0, .35, 1], [ao0, .85, .80]); m['fix'] = np.zeros(len(m['P'])); s.parts.append(m)
 
-    def comb(s, rad, L, field, off=.006, width=.016, tiles=('d1', 'd2'), nseg=4, grav=.2, sel=None, lift=.25, steer=None, wave=.05, stiff=.6, jitter=.18, dens=1., crowd=None, lim=.2, **kw):
+    def comb(s, rad, L, field, off=.006, width=.016, tiles=('d1', 'd2'), nseg=4, grav=.2, sel=None, lift=.25, steer=None, wave=.05, stiff=.6, jitter=.18, dens=1., crowd=None, lim=.2, far=None, **kw):
         P, N = s.roots(rad, sel, dens, crowd); K = len(P)
         if K == 0: return
-        d = field(P, N); d = d - N * (d * N).sum(1, keepdims=True); d = norm(norm(d) + s.rng.normal(0, jitter, (K, 3))); d = norm(d + N * lift); LL = L(P) if callable(L) else np.full(K, L); LL = LL * s.rng.uniform(.82, 1.12, K); of = off * s.rng.uniform(.6, 1.35, K); C, Nn = hr.grow(P - N * .001, d, LL, nseg, s.col, of, grav, steer, wave, s.rng, stiff); k = np.where(C[..., 1] > 1.585, np.abs(C[..., 0]), 0).max(1) < lim * max(1., s.hw / .0745); C, Nn = C[k], Nn[k]; K = len(C); s.add(C, Nn, width * s.rng.uniform(.75, 1.2, K), tiles, **kw)
+        d = field(P, N); d = d - N * (d * N).sum(1, keepdims=True); d = norm(norm(d) + s.rng.normal(0, jitter, (K, 3))); d = norm(d + N * lift); LL = L(P) if callable(L) else np.full(K, L); LL = LL * s.rng.uniform(.82, 1.12, K); of = off * s.rng.uniform(.6, 1.35, K); C, Nn = hr.grow(P - N * .001, d, LL, nseg, s.col, of, grav, steer, wave, s.rng, stiff); k = np.where(C[..., 1] > 1.585, np.abs(C[..., 0]), 0).max(1) < lim * max(1., s.hw / .0745); C, Nn = C[k], Nn[k]
+        if far: h = s.sf.P; d_, i_ = cKDTree(h).query(C); up_ = ((C - h[i_]) * s.sf.N[i_]).sum(2).max(1); e_ = s.f.d['px']; e_ = s.f.X[s.f.d['vid']][(s.f.d['tag'] == 0) & (np.hypot((np.abs(e_[:, 0] - 514) - 452) / 46, (e_[:, 1] - 312) / 120) < .8)]; lo_, hi_ = e_.min(0), e_.max(0); k = (up_ < far) & ~((np.abs(C[..., 0]) > .058) & (C[..., 1] > lo_[1]) & (C[..., 1] < hi_[1] + .002) & (C[..., 2] > lo_[2] - .002) & (C[..., 2] < hi_[2] + .002)).any(1); C, Nn = C[k], Nn[k]  # nothing across the ear
+        K = len(C); s.add(C, Nn, width * s.rng.uniform(.75, 1.2, K), tiles, **kw)
 
     def strokes(s, field, L=.018, n=5200, col=None, fade=.75, sel=None):
         """Individual hairs drawn on the skin itself, following the combing, so the hairline grows out of the forehead instead of starting at a card."""
-        r, rng = s.r, s.rng; A = r['albedo']; m = r['hairy'] * sk_.earless(); tag = sk_.fields()['tag']; w = np.where(tag <= 1, m, 0); yy, xx = np.where(w > .06); k = rng.choice(len(yy), n, p=w[yy, xx] / w[yy, xx].sum()); q = np.stack([xx[k], yy[k]], 1) + rng.random((n, 2)); P, N, U_, V_, R, B, ok = s.pm.at(q); d = field(P, N); d = d - N * (d * N).sum(1, keepdims=True); d = norm(norm(d) + rng.normal(0, .14, (n, 3))); a, b = (d * U_).sum(1), (d * V_).sum(1); l = np.hypot(a, b).clip(1e-3); a, b = a / l, b / l; hc = s.hc; tone, sid, gry, al, vv = [np.zeros(m.shape) for _ in range(5)]; scale = np.where(tag[yy[k], xx[k]] == 1, 1700, 3000); ln = L * scale * rng.uniform(.5, 1.2, n); c0 = srgb2lin(np.array(hc['base'], float) / 255); g0 = srgb2lin(np.array(hc.get('greycol', [196, 192, 186]), float) / 255)
+        r, rng = s.r, s.rng; A = r['albedo']; m = r['hairy'] * sk_.earless(); tag = sk_.fields()['tag']; s.heal(tag); m = m * s.nape(m, tag); w = np.where(tag <= 1, m, 0); yy, xx = np.where(w > .06); k = rng.choice(len(yy), n, p=w[yy, xx] / w[yy, xx].sum()); q = np.stack([xx[k], yy[k]], 1) + rng.random((n, 2)); P, N, U_, V_, R, B, ok = s.pm.at(q); d = field(P, N); d = d - N * (d * N).sum(1, keepdims=True); d = norm(norm(d) + rng.normal(0, .14, (n, 3))); a, b = (d * U_).sum(1), (d * V_).sum(1); l = np.hypot(a, b).clip(1e-3); a, b = a / l, b / l; hc = s.hc; tone, sid, gry, al, vv = [np.zeros(m.shape) for _ in range(5)]; scale = np.where(tag[yy[k], xx[k]] == 1, 1700, 3000); ln = L * scale * rng.uniform(.5, 1.2, n); c0 = srgb2lin(np.array(hc['base'], float) / 255); g0 = srgb2lin(np.array(hc.get('greycol', [196, 192, 186]), float) / 255)
         for i in np.where(ok)[0]:
             t = np.linspace(0, 1, max(int(ln[i] * 1.2), 6)); hr._splat(tone, sid, gry, al, vv, q[i, 0] + a[i] * ln[i] * t, q[i, 1] + b[i] * ln[i] * t, .8 * (1 - .6 * t), t, rng.uniform(.45, 1.1), rng.uniform(), float(rng.uniform() < hc.get('grey', 0)), .55)
         al = al * (tag <= 1); k = (al * fade)[..., None]; C = (c0 * (1 - gry[..., None]) + g0 * gry[..., None]) * np.exp((sid - .5) * .6)[..., None] * (.26 + .42 * tone)[..., None]; bed = (np.clip(ndi.gaussian_filter(al, 5.) * 1.1, 0, .82) * smooth(.30, .95, m) * fade)[..., None]; A[:] = A * (1 - bed) + c0 * .42 * bed; A[:] = A * (1 - k) + C * k; r['rough'] += al * .05
 
-    def ear_y(s): e = s.f.X[s.f.d['vid']][(s.f.d['tag'] == 0) & (np.abs(s.f.d['px'][:, 0] - 90) < 40) & (np.abs(s.f.d['px'][:, 1] - 330) < 60)]; return e[:, 1].mean() + .012
+    def heal(s, tag):
+        """The skin of the scalp and that of the face meet in one tone: the back piece is shaded towards the front one along the join."""
+        if s.r.get('healed'): return
+        s.r['healed'] = 1; A = s.r['albedo']; i = np.clip(s.px.astype(int), 0, 1023); lo = {}
+        for t in (0, 1): w = (tag == t) * 1.; b = ndi.gaussian_filter(w, 5.) + 1e-4; lo[t] = np.log(np.maximum(np.stack([ndi.gaussian_filter(A[..., c] * w, 5.) / b for c in range(3)], -1), 1e-3))
+        a, b = np.where(s.tag == 0)[0], np.where(s.tag == 1)[0]; d, k = cKDTree(s.sf.P[a]).query(s.sf.P[b]); j = np.where(d < .0035)[0]
+        if len(j) < 20: return
+        rat = np.clip(lo[0][i[a[k[j]], 1], i[a[k[j]], 0]] - lo[1][i[b[j], 1], i[b[j], 0]], -.7, .7); D, q = cKDTree(s.sf.P[b[j]]).query(s.sf.P[b], k=24); w = 1 / (D + .002); w /= w.sum(1, keepdims=True); g = np.einsum('ij,ijk->ik', w, rat[q]) * smooth(.040, .0, D[:, 0])[:, None]
+        yy, xx = np.where(tag == 1); q, k = cKDTree(s.px[b]).query(np.stack([xx, yy], 1), distance_upper_bound=20.); ok = np.isfinite(q); o = np.zeros(A.shape); o[yy[ok], xx[ok]] = g[k[ok]]; w = np.zeros(tag.shape); w[yy[ok], xx[ok]] = 1; wb = ndi.gaussian_filter(w, 3.) + 1e-4
+        for c in range(3): A[..., c] *= np.where(w > 0, np.exp(ndi.gaussian_filter(o[..., c], 3.) / wb), 1.)
+
+    def nape(s, m, tag):
+        """The drawn hair of the scalp must thin out towards the bare skin beside and below it: 0..1 over the atlas, by distance across the join."""
+        i = np.clip(s.px.astype(int), 0, 1023); v = m[i[:, 1], i[:, 0]]; a = np.where((s.tag == 0) & (v < .25))[0]; b = np.where((s.tag == 1) & (v > .02))[0]
+        if not len(a) or not len(b): return 1.
+        d = cKDTree(s.sf.P[a]).query(s.sf.P[b])[0]; g = smooth(.002, .020, d + .004 * noise(s.sf.P[b], 180., 3, 2)); yy, xx = np.where(tag == 1); q, k = cKDTree(s.px[b]).query(np.stack([xx, yy], 1), distance_upper_bound=20.); ok = np.isfinite(q); o = np.ones(m.shape); o[yy[ok], xx[ok]] = g[k[ok]]; return np.where(tag == 1, ndi.gaussian_filter(o, 1.5), 1.)
+
+    def ear_y(s): e = s.f.X[s.f.d['vid']][(s.f.d['tag'] == 0) & (np.abs(s.f.d['px'][:, 0] - 90) < 40) & (np.abs(s.f.d['px'][:, 1] - 330) < 60)]; return e[:, 1].mean() + .012 + s.ear_up
 
     def cap(s, B, side=0, x0=0., off=.0052, K=14, cols=3, rows=9, puff=0., groove=.0014, cut=.34, end=.10, v1=None, soft=1.2, bridge=True, tile='cp', gf=1.):
         """The mass of the hair as one fitted skin over the skull: strands run from the hairline to B. side = +-1 stops at a parting x = x0."""
@@ -63,7 +85,7 @@ class Hair:
         for k in range(K):
             j = np.arange(k * cols, (k + 1) * cols + 1); tk = tm[j % n]
             if tk.max() < end + .16: continue
-            pk = np.r_[ph, ph[:1] + 2 * PI][j - 0 * j] if j[-1] == n else ph[j]; TH = np.maximum(tk[:, None], end + .02) + (end - np.maximum(tk[:, None], end + .02)) * t[None]; PH = pk[:, None] + 0 * TH; Dk = ray(PH, TH); rk, _ = rad(Dk); q = np.stack([np.cos(PH) * 5.5, np.sin(PH) * 5.5, TH * .9 * gf], -1); g = noise(q * [gf, gf, 1], 1., sd, 3); rk = rk + off * smooth(0, .22, t)[None] + puff * np.sin(PI * t)[None] + groove * g * smooth(.03, .25, t)[None]; X = C + Dk * rk[..., None]; hl_ = s.hw + .0065 + .014 * smooth(s.ear_y() + .000, s.ear_y() + .020, X[..., 1]); X[..., 0] = np.where(X[..., 1] < 1.715, np.clip(X[..., 0], -hl_, hl_), X[..., 0]); wb = (smooth(.86, 1., t) * bridge)[None, :, None]; X = X * (1 - wb) + (B + (X - (C + b * np.linalg.norm(B - C))) * .22) * wb; ln = np.linalg.norm(np.diff(X, axis=1), axis=2).sum(1).mean(); u = np.arange(cols + 1) / cols; u = u if s.rng.random() < .5 else 1 - u; ve = min(ln / .27, .96) if v1 is None else v1; Ps.append(X.reshape(-1, 3)); Us.append(np.stack([bx[0] + (bx[2] - bx[0]) * np.repeat(u, rows), bx[1] + (bx[3] - bx[1]) * ve * np.tile(t, cols + 1)], 1)); i = np.arange((cols + 1) * rows).reshape(cols + 1, rows) + o_; a, b_, c, d = i[:-1, :-1].ravel(), i[1:, :-1].ravel(), i[:-1, 1:].ravel(), i[1:, 1:].ravel(); Ts.append(np.concatenate([np.stack([a, b_, c], 1), np.stack([b_, d, c], 1)])); ts.append(np.tile(t, cols + 1)); ks.append(np.full(len(Ps[-1]), k)); o_ += len(Ps[-1])
+            pk = np.r_[ph, ph[:1] + 2 * PI][j - 0 * j] if j[-1] == n else ph[j]; TH = np.maximum(tk[:, None], end + .02) + (end - np.maximum(tk[:, None], end + .02)) * t[None]; PH = pk[:, None] + 0 * TH; Dk = ray(PH, TH); rk, _ = rad(Dk); q = np.stack([np.cos(PH) * 5.5, np.sin(PH) * 5.5, TH * .9 * gf], -1); g = noise(q * [gf, gf, 1], 1., sd, 3); rk = rk + off * smooth(0, .22, t)[None] + puff * np.sin(PI * t)[None] + groove * g * smooth(.03, .25, t)[None]; X = C + Dk * rk[..., None]; hl_ = s.hw + .0065 + .014 * smooth(s.ear_y() + .000, s.ear_y() + .020, X[..., 1]); hl_ = hl_ - (s.ear_in * smooth(.030, .042, X[..., 2]) * smooth(.090, .076, X[..., 2]) * smooth(s.ear_y() - .004, s.ear_y() - .014, X[..., 1]) + .011 * smooth(.012, .026, X[..., 2]) * smooth(.090, .076, X[..., 2]) * smooth(s.ear_y() + .012, s.ear_y() + .002, X[..., 1]) if s.ear_up else 0); X[..., 0] = np.where(X[..., 1] < 1.715, np.clip(X[..., 0], -hl_, hl_), X[..., 0]); wb = (smooth(.86, 1., t) * bridge)[None, :, None]; X = X * (1 - wb) + (B + (X - (C + b * np.linalg.norm(B - C))) * .22) * wb; ln = np.linalg.norm(np.diff(X, axis=1), axis=2).sum(1).mean(); u = np.arange(cols + 1) / cols; u = u if s.rng.random() < .5 else 1 - u; ve = min(ln / .27, .96) if v1 is None else v1; Ps.append(X.reshape(-1, 3)); Us.append(np.stack([bx[0] + (bx[2] - bx[0]) * np.repeat(u, rows), bx[1] + (bx[3] - bx[1]) * ve * np.tile(t, cols + 1)], 1)); i = np.arange((cols + 1) * rows).reshape(cols + 1, rows) + o_; a, b_, c, d = i[:-1, :-1].ravel(), i[1:, :-1].ravel(), i[:-1, 1:].ravel(), i[1:, 1:].ravel(); Ts.append(np.concatenate([np.stack([a, b_, c], 1), np.stack([b_, d, c], 1)])); ts.append(np.tile(t, cols + 1)); ks.append(np.full(len(Ps[-1]), k)); o_ += len(Ps[-1])
         P, T, t = np.concatenate(Ps), np.concatenate(Ts), np.concatenate(ts); w_ = np.unique(P.round(5), axis=0, return_inverse=True)[1].ravel(); nw = np.zeros((w_.max() + 1, 3)); fn = np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]]); flip = (fn * (P[T].mean(1) - C)).sum() < 0; T = T[:, ::-1] if flip else T; fn = -fn if flip else fn
         for c in range(3): np.add.at(nw, w_[T[:, c]], fn)
         s.parts.append(dict(P=P, N=norm(norm(nw)[w_] * .8 + norm(P - C) * .2), UV=np.concatenate(Us), T=T, t=t, k=np.concatenate(ks), ao=np.interp(t, [0, .3, .8, 1], [.95, 1, .9, .6]), fix=np.zeros(len(P))))
@@ -98,9 +120,9 @@ class Hair:
 
     def fringe(s, L=.03, B=(0, 1.655, -.105), puff=.004, dens=1.):
         """What is left round a bald head: one soft mass combed back over the ears, with a little loose hair at its edges."""
-        fd = s.back(); s.strokes(fd, .018, 7000, fade=.9); s.cap(B, off=.0040, puff=puff, K=14, cols=3, rows=9, groove=.0030, bridge=False, cut=.40, end=.02); f2 = lambda P, N: fd(P, N) * [1, 1, .55] + np.stack([0 * P[:, 0], -.6 * smooth(1.70, 1.62, P[:, 1]), 0 * P[:, 0]], 1); kw = dict(nmix=.92, tilt=.06, taper=(.85, .30), ao0=.95, lim=.0875)
-        s.comb(.0125, L * 1.25, f2, .0050 + puff, .011, ('m1', 'm2', 'bl'), 3, .30, lambda P: dens * (1 - s.edge()) * s.offear() * smooth(1.728, 1.715, P[:, 1]) * smooth(.035, .015, P[:, 2]), .06, s.hug(.002 + puff), .12, jitter=.12, stiff=.8, **kw)
-        s.comb(.0100, L * 1.1, f2, .0045, .012, ('bl', 'bl2'), 3, .55, lambda P: smooth(1.625, 1.60, P[:, 1]) * (P[:, 2] < 0) * dens, .06, None, .06, jitter=.12, stiff=.8, **kw)
+        fd = s.back(); s.strokes(fd, .018, 7000, fade=.9); s.cap(B, off=.0040, puff=puff, K=14, cols=3, rows=9, groove=.0030, bridge=False, cut=.40, end=.02); f2 = lambda P, N: fd(P, N) * [1, 1, .55] * (1 - .7 * smooth(-.055, -.085, P[:, 2]))[:, None] + np.stack([0 * P[:, 0], -.6 * smooth(1.70, 1.62, P[:, 1]) - 1.3 * smooth(-.045, -.08, P[:, 2]), 0 * P[:, 0]], 1); kw = dict(nmix=.92, tilt=.06, taper=(.85, .30), ao0=.95, lim=.0875)
+        s.comb(.0125, L * 1.25, f2, .0050 + puff, .011, ('m1', 'm2', 'bl'), 4, .12, lambda P: dens * (1 - s.edge()) * s.offear() * smooth(1.728, 1.715, P[:, 1]) * smooth(.035, .015, P[:, 2]) * smooth(-.13, -.10, P[:, 2]), .03, s.hug(.001 + puff), .05, jitter=.08, stiff=.5, far=.0170, **dict(kw, taper=(.8, .16)))
+        s.comb(.0085, L * 1.0, f2, .0035, .009, ('bl', 'bl2'), 4, .20, lambda P: smooth(1.625, 1.60, P[:, 1]) * smooth(1.565, 1.580, P[:, 1]) * (P[:, 2] < 0) * dens, .03, s.hug(.0008), .05, jitter=.10, stiff=.5, far=.0135, **dict(kw, taper=(.8, .14)))
 
     def tieback(s, B, rad=.0145, off=(.0035, .0075), width=.017, wisps=0, puff=0., wl=.09, nseg=4):
         B = s.on_skull(B, .0085 + puff); fd, B = s.tied(B); hg = s.hug(.0002 + puff); ln = lambda P: np.linalg.norm(P - B, axis=1) * 1.16 + .012
@@ -200,6 +222,9 @@ class Hair:
             for _ in range(2): C[:, 1:-1] = .5 * C[:, 1:-1] + .25 * (C[:, 2:] + C[:, :-2])
             s.add(C, Nn, width * s.rng.uniform(.8, 1.2, K) * (1 - .12 * k), ('d1', 'd2') if k < 1 else ('d1', 'd2', 'm1', 'm2'), taper=(.95, .55), nmix=.82, tilt=.07, ao0=.55 + .12 * k)
 
+    def mane(s, **k): import beard; beard.mane(s, **k)
+    def whiskers(s, sel, **k): import beard; beard.whiskers(s, sel, **k)
+
     # ---- facial hair (rides on the face morphs) ---------------------------------------------------
     def beard(s, L=.03, chin=1.6, mous=1., rad=.0075, width=.014, tiles=('bd', 'bd2'), grav=.35, lift=.45, sel=None, dens=1., cheek=1., curl=.06, layers=1, fork=0., vol=1., shell=True, nm=.88):
         bm = s.r['beard']; xi = np.clip(s.px.astype(int), 0, 1023); m = bm[xi[:, 1], xi[:, 0]] * (s.tag == 0); px = s.px; dx = np.abs(px[:, 0] - 514); mo = smooth(545, 530, px[:, 1]) * smooth(104, 90, dx) * smooth(480, 490, px[:, 1]); ck = smooth(560, 520, px[:, 1]) * smooth(90, 120, dx); w = m * dens * (1 - ck * (1 - cheek)) * (1 - mo * (1 - min(mous, 1)))
@@ -225,8 +250,8 @@ class Hair:
         top = np.array([np.argmax(c > .2) if (c > .2).any() else 540 for c in w.T]); t2 = np.array([530 + np.argmax(c[530:] > .2) if (c[530:] > .2).any() else 540 for c in w.T]); y0 = np.where(M_ > .5, top[xi[:, 0]], np.where(d_ < 95, t2[xi[:, 0]], top[xi[:, 0]])); run = np.maximum(y - y0, 0) / 3260.; mm = M_ > .5; uu = np.where(mm, d_ / 3260. * .55 + (y - 500) / 3260. * -.8, np.arctan2(P[:, 0], P[:, 2] + .03) * .085) / .034 + 7.3; uu = np.abs((uu % 2) - 1); vv = .05 + .17 * smooth(.14, .60, W) + np.where(mm, d_ / 3260. * .9 + run * .4, run) / .27; bx = s.at.box['cb']; u_, inv = np.unique(T, return_inverse=True); T = inv.reshape(-1, 3); nn = np.zeros((len(P), 3)); P3 = P2[u_]; fn = np.cross(P3[T[:, 1]] - P3[T[:, 0]], P3[T[:, 2]] - P3[T[:, 0]]); n2 = np.zeros((len(u_), 3)); [np.add.at(n2, T[:, c], fn) for c in range(3)]; n2 = norm(norm(n2) + .35 * N[u_])
         s.extra.append(dict(P=P3, N=n2, UV=np.stack([bx[0] + (bx[2] - bx[0]) * (.02 + .96 * uu[u_]), bx[1] + (bx[3] - bx[1]) * np.minimum(vv[u_], .97)], 1), T=T, t=np.zeros(len(u_)), k=np.zeros(len(u_), int), ref=(vid[u_], B[u_]), ao=(.62 + .38 * g[u_] * smooth(.0, .02, run[u_] + .012)) * (1 if not dark else .42), fix=np.zeros(len(u_))))
 
-    def beard_strokes(s, sel, L, cheek=1., n=6500):
-        r, rng = s.r, s.rng; A = r['albedo']; m = r['beard'] * (sk_.fields()['tag'] == 0); yy, xx = np.mgrid[0:1024, 0:1024]; q0 = np.stack([xx, yy], -1).reshape(-1, 2).astype(float); w = m * (sel(q0).reshape(m.shape) if sel is not None else 1); dx = np.abs(xx - 514); w = w * (1 - smooth(560, 520, yy) * smooth(90, 120, dx) * (1 - cheek)) * (1 - r['lip']); y, x = np.where(w > .05)
+    def beard_strokes(s, sel, L, cheek=1., n=6500, m=None):
+        r, rng = s.r, s.rng; A = r['albedo']; m = (r['beard'] if m is None else m) * (sk_.fields()['tag'] == 0); yy, xx = np.mgrid[0:1024, 0:1024]; q0 = np.stack([xx, yy], -1).reshape(-1, 2).astype(float); w = m * (sel(q0).reshape(m.shape) if sel is not None else 1); dx = np.abs(xx - 514); w = w * (1 - smooth(560, 520, yy) * smooth(90, 120, dx) * (1 - cheek)) * (1 - r['lip']); y, x = np.where(w > .05)
         if not len(y): return
         n = int(n * min(1., len(y) / 60000 + .15)); k = rng.choice(len(y), n, p=w[y, x] / w[y, x].sum()); hc = s.hb; tone, sid, gry, al, vv = [np.zeros(m.shape) for _ in range(5)]; c0 = srgb2lin(np.array(hc['base'], float) / 255); g0 = srgb2lin(np.array(hc.get('greycol', [170, 166, 160]), float) / 255)
         for X, Y in zip(x[k] + rng.random(n), y[k] + rng.random(n)): ln = L * 3000 * rng.uniform(.5, 1.1); sx = np.sign(X - 514); mo = Y < 540 and abs(X - 514) < 95; a = (.8 * sx if mo else .25 * sx) + rng.normal(0, .25); b = 1.; l = np.hypot(a, b); t = np.linspace(0, 1, max(int(ln * 1.2), 6)); hr._splat(tone, sid, gry, al, vv, X + a / l * ln * t, Y + b / l * ln * t, .75 * (1 - .6 * t), t, rng.uniform(.45, 1.1), rng.uniform(), float(rng.uniform() < hc.get('grey', 0)), .55)
