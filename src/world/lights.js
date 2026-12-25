@@ -21,7 +21,7 @@ export class Lights {
     }
     this.mesh.geometry.instanceCount = n; this.mesh.visible = n > 0; for (const x of [this.a, this.c]) { x.clearUpdateRanges(); x.addUpdateRange(0, n * 4); x.needsUpdate = n > 0; }
     best.sort((a, b) => b.w - a.w); best.length = Math.min(4, best.length); // hand-over between lights is a cross-fade, never a pop
-    for (const s of this.sl) if (s.l && !best.includes(s.l)) { s.k = damp(s.k, 0, 9, dt); if (s.k < 0.03 || !this.list.has(s.l)) s.l = null; } for (const l of best) if (!this.sl.some((s) => s.l === l)) { const s = this.sl.find((s) => !s.l); if (s) { s.l = l; s.k = l.big ? 1 : 0; } }
+    for (const s of this.sl) if (s.l && !best.includes(s.l)) { s.k = damp(s.k, 0, 9, dt); if (s.k < 0.03 || !this.list.has(s.l)) s.l = null; } for (const l of best) if (!this.sl.some((s) => s.l === l)) { let s = this.sl.find((s) => !s.l); if (!s && l.big) s = this.sl.filter((s) => !best.includes(s.l)).sort((a, b) => a.k - b.k)[0]; /* dragon fire does not queue behind a lantern */ if (s) { s.l = l; s.k = l.big ? 1 : 0; } }
     this.sl.forEach((s, i) => { const l = s.l, P = G.uPL.value[i], K = G.uPLc.value[i]; if (!l) { P.w = 0; return; } if (best.includes(l)) s.k = damp(s.k, 1, 7, dt); const v = l.v * l.i * s.k; P.set(l.x, l.y, l.z, l.r); K.setRGB(l.c[0] * v, l.c[1] * v, l.c[2] * v); });
   }
 }
