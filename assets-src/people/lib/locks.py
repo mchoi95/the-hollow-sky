@@ -124,11 +124,12 @@ class Hair:
         s.comb(.0125, L * 1.25, f2, .0050 + puff, .011, ('m1', 'm2', 'bl'), 4, .12, lambda P: dens * (1 - s.edge()) * s.offear() * smooth(1.728, 1.715, P[:, 1]) * smooth(.035, .015, P[:, 2]) * smooth(-.13, -.10, P[:, 2]), .03, s.hug(.001 + puff), .05, jitter=.08, stiff=.5, far=.0170, **dict(kw, taper=(.8, .16)))
         s.comb(.0085, L * 1.0, f2, .0035, .009, ('bl', 'bl2'), 4, .20, lambda P: smooth(1.625, 1.60, P[:, 1]) * smooth(1.565, 1.580, P[:, 1]) * (P[:, 2] < 0) * dens, .03, s.hug(.0008), .05, jitter=.10, stiff=.5, far=.0135, **dict(kw, taper=(.8, .14)))
 
-    def tieback(s, B, rad=.0145, off=(.0035, .0075), width=.017, wisps=0, puff=0., wl=.09, nseg=4):
+    def tieback(s, B, rad=.0145, off=(.0035, .0075), width=.017, wisps=0, puff=0., wl=.09, nseg=4, loose=True):
         B = s.on_skull(B, .0085 + puff); fd, B = s.tied(B); hg = s.hug(.0002 + puff); ln = lambda P: np.linalg.norm(P - B, axis=1) * 1.16 + .012
         def st(p, t, d): v = B - p; q, n, _ = s.sf.query(p); v = v - n * (v * n).sum(1, keepdims=True) * .8; return norm(v) * .55 + hg(p, t, d) * smooth(.02, .05, np.linalg.norm(B - p, axis=1))[:, None]
         sel = lambda P: 1. * (np.linalg.norm(P - B, axis=1) > .018)
-        s.cap(B, puff=puff); s.comb(rad * 2.2, lambda P: ln(P) * .97, fd, .0048 + puff, width * .62, ('m1', 'm2'), nseg + 1, 0., lambda P: sel(P) * (1 - s.edge()) * s.offear(), .0, st, .010, jitter=.05, tilt=.01, taper=(.6, .35), ao0=.95, nmix=.94, lim=.0835)
+        s.cap(B, puff=puff)  # loose strips lie at nearly the height of the cap and can show as slabs from behind; the knights go without
+        if loose: s.comb(rad * 2.2, lambda P: ln(P) * .97, fd, .0048 + puff, width * .62, ('m1', 'm2'), nseg + 1, 0., lambda P: sel(P) * (1 - s.edge()) * s.offear(), .0, st, .010, jitter=.05, tilt=.01, taper=(.6, .35), ao0=.95, nmix=.94, lim=.0835)
         s.strokes(fd, .020, 8500, fade=.92)
         if wisps:
             fr = lambda P: smooth(.045, .058, np.abs(P[:, 0])) * smooth(.02, .045, P[:, 2]) * smooth(1.655, 1.675, P[:, 1]) * smooth(1.735, 1.72, P[:, 1]) + .5 * smooth(1.60, 1.575, P[:, 1]); s.comb(.022, wl, lambda P, N: np.stack([P[:, 0] * 1.2, -1.2 + 0 * P[:, 0], -.15 + 0 * P[:, 0]], 1), .007, .009, ('w1', 'w2'), 6, .5, fr, .22, None, .10, jitter=.20, dens=min(wisps / 20, 1), nmix=.5, stiff=1.2)

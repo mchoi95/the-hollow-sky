@@ -26,7 +26,8 @@ It says what came easily, what fought back, what is still not good enough, and w
 - **Hearing.** I cannot listen at all. I wrote the music and effects by calculation and checked them with measurements
   (loudness, pitch, timing). Nobody had listened to them before you.
 - **Faces.** A face that is 95% right looks worse than a cartoon. The bodies come from a free, scanned base; the
-  expressions, skin and hair took many rebuilds. The older faces are the best. Beards are the worst.
+  expressions, skin and hair took many rebuilds. The older faces are the best. Beards were the worst: the first ones looked
+  like bark, and the fix was about 400 separate thin locks per beard.
 - **Weight.** Making a dragon *look* big is easy. Making it *feel* heavy needed slow first wingbeats, a camera that lags,
   sound that arrives late, and a pause of a few hundredths of a second on every hit.
 - **Doing it all inside a phone's browser.** Every good-looking idea had to be cut down to fit. Towns load while you fly;
@@ -47,7 +48,8 @@ It says what came easily, what fought back, what is still not good enough, and w
 ## What is still not good enough
 
 - Cliffs look a little flat close up.
-- Some beards and hairlines are ragged, and clothes sometimes poke through each other.
+- At arm's length some hair ends in tiny dots, a faint edge can show on the neck below the ear, and clothes sometimes poke
+  through each other.
 - Conversations are short and written in advance. People do not understand anything you say.
 - Fighting on foot has one weapon and three kinds of human enemy.
 

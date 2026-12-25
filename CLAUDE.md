@@ -58,8 +58,10 @@ The steering hint used to say "push up to go down", which was wrong: up climbs. 
 ## Not finished
 
 - Swimming, and any weapon but the sword.
-- Looks: cliffs are a little flat close up, grass texture stretches on steep slopes, Corvane's moustache, some hairlines,
-  the ends of Hesk's apron straps. Not every face has had its final close-up review.
+- Looks: cliffs are a little flat close up, grass texture stretches on steep slopes.
+- Faces: every person was rebuilt and looked at close up on 25 December (`beard.py`; `loose=False` in `locks.py` for the knights).
+  Left over: a faint stepped edge on the neck below the ear (needs a new head layout), hair tips that break into dots at 0.7 m
+  (hair is cut out with a hard edge), a blurry helm on the Castellan up close.
 
 ## Not verified
 
@@ -71,7 +73,7 @@ The steering hint used to say "push up to go down", which was wrong: up climbs. 
 ## What to do next
 
 1. Ask about sound: the user has not mentioned it. Fold in what they say about the knight, the night and the trailer.
-2. Finish the face review; cliffs close up.
+2. Cliffs close up.
 3. Long play by real touch and keyboard.
 
 ## The trailer

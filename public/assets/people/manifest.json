@@ -167,18 +167,18 @@
    "name": "The knight (a woman), road harness",
    "role": "player",
    "file": "rider_a.glb",
-   "bytes": 1143100,
+   "bytes": 1107868,
    "height": 1.74,
    "scale": 0.985,
-   "tris": 25068,
+   "tris": 24651,
    "trisLod1": 0,
    "parts": {
     "head": 6403,
     "eyes": 1008,
     "cornea": 432,
-    "facehair": 504,
-    "hair": 2018,
-    "cloth": 12499,
+    "facehair": 486,
+    "hair": 1618,
+    "cloth": 12500,
     "helm": 2204
    },
    "materials": [
@@ -191,13 +191,13 @@
    "textures": [
     [
      "head_base",
-     50270,
+     50388,
      1024,
      1024
     ],
     [
      "head_orm",
-     15792,
+     15812,
      1024,
      1024
     ],
@@ -215,25 +215,25 @@
     ],
     [
      "hair_base",
-     43362,
+     18680,
      512,
      592
     ],
     [
      "cloth_base",
-     154652,
+     154930,
      1536,
      1536
     ],
     [
      "cloth_orm",
-     133230,
+     133730,
      1536,
      1536
     ],
     [
      "cloth_normal",
-     196650,
+     190106,
      1536,
      1536
     ]
@@ -251,17 +251,17 @@
    "name": "The knight (a man), road harness",
    "role": "player",
    "file": "rider_b.glb",
-   "bytes": 1151720,
+   "bytes": 1127420,
    "height": 1.78,
    "scale": 1.02,
-   "tris": 24373,
+   "tris": 23979,
    "trisLod1": 0,
    "parts": {
     "head": 6403,
     "eyes": 1008,
     "cornea": 432,
-    "facehair": 528,
-    "hair": 1298,
+    "facehair": 504,
+    "hair": 928,
     "cloth": 12500,
     "helm": 2204
    },
@@ -275,13 +275,13 @@
    "textures": [
     [
      "head_base",
-     75910,
+     75634,
      1024,
      1024
     ],
     [
      "head_orm",
-     16246,
+     16000,
      1024,
      1024
     ],
@@ -299,25 +299,25 @@
     ],
     [
      "hair_base",
-     46754,
+     17264,
      512,
      592
     ],
     [
      "cloth_base",
-     146762,
+     152478,
      1536,
      1536
     ],
     [
      "cloth_orm",
-     131168,
+     132220,
      1536,
      1536
     ],
     [
      "cloth_normal",
-     194046,
+     197000,
      1536,
      1536
     ]
@@ -335,18 +335,18 @@
    "name": "The knight (a woman), sky-metal harness",
    "role": "player",
    "file": "rider_a_fine.glb",
-   "bytes": 1204228,
+   "bytes": 1191708,
    "height": 1.74,
    "scale": 0.985,
-   "tris": 26156,
+   "tris": 25739,
    "trisLod1": 0,
    "parts": {
     "head": 6403,
     "eyes": 1008,
     "cornea": 432,
-    "facehair": 504,
-    "hair": 2018,
-    "cloth": 12499,
+    "facehair": 486,
+    "hair": 1618,
+    "cloth": 12500,
     "helm": 3292
    },
    "materials": [
@@ -359,13 +359,13 @@
    "textures": [
     [
      "head_base",
-     51446,
+     50436,
      1024,
      1024
     ],
     [
      "head_orm",
-     15708,
+     15836,
      1024,
      1024
     ],
@@ -383,25 +383,25 @@
     ],
     [
      "hair_base",
-     43312,
+     17936,
      512,
      592
     ],
     [
      "cloth_base",
-     221962,
+     232112,
      1536,
      1536
     ],
     [
      "cloth_orm",
-     117460,
+     123894,
      1536,
      1536
     ],
     [
      "cloth_normal",
-     195298,
+     197906,
      1536,
      1536
     ]
@@ -419,17 +419,17 @@
    "name": "The knight (a man), sky-metal harness",
    "role": "player",
    "file": "rider_b_fine.glb",
-   "bytes": 1240852,
+   "bytes": 1207456,
    "height": 1.78,
    "scale": 1.02,
-   "tris": 25481,
+   "tris": 25067,
    "trisLod1": 0,
    "parts": {
     "head": 6403,
     "eyes": 1008,
     "cornea": 432,
-    "facehair": 528,
-    "hair": 1318,
+    "facehair": 504,
+    "hair": 928,
     "cloth": 12500,
     "helm": 3292
    },
@@ -443,13 +443,13 @@
    "textures": [
     [
      "head_base",
-     76908,
+     77310,
      1024,
      1024
     ],
     [
      "head_orm",
-     16064,
+     16124,
      1024,
      1024
     ],
@@ -467,25 +467,25 @@
     ],
     [
      "hair_base",
-     46766,
+     17576,
      512,
      592
     ],
     [
      "cloth_base",
-     229512,
+     227496,
      1536,
      1536
     ],
     [
      "cloth_orm",
-     120094,
+     120454,
      1536,
      1536
     ],
     [
      "cloth_normal",
-     198112,
+     199720,
      1536,
      1536
     ]
