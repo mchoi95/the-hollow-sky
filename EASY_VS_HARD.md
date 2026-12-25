@@ -41,7 +41,7 @@ It says what came easily, what fought back, what is still not good enough, and w
   appeared. My phone tests all began with the knight already standing on the ground, so none of them needed it. You found it in minutes.
   Looking for it turned up a second fault: when the dragon collapsed in a fight, "Step down" vanished at the very moment the
   game said "It is your turn". A test only finds what it walks past.
-- **Making it a game rather than a place.** Playing as a newcomer, I could ring the first of seven bells after two minutes twenty, and win
+- **Making it a game rather than a place.** Playing as a newcomer, I was being led to the first of seven bells after two minutes twenty, and could win
   a fight against fifteen enemies by pressing one button without ever guarding, with most of my health left. There was plenty to see and
   nothing to earn. That is what the story plan is meant to fix.
 - **Work that quietly did nothing.** I made about fifteen background sounds (dawn birds, insects, a market, owls) and forgot to

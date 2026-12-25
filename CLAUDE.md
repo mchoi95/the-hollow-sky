@@ -42,11 +42,11 @@ existing save must keep working. Chapters close, the world never ends.
 | When | What happened | Verdict |
 |---|---|---|
 | 0:00 to 2:00 | Five control tips, two place names, no reason to go anywhere | Lost |
-| 2:20 | The first of the seven bells can be rung. Nothing gates the other six except the last | Over too soon |
+| 2:20 | Oda is already leading me to the first bell rope. One other bell needs a fight and the last needs the rest; four can be rung at once | Over too soon |
 | From the start | All three spells, full fire, every place and a full-grown dragon | Nothing to earn |
 | First night | On foot the enemies are 16 to 27 m off in the dark; a newcomer swings at nothing | Lost |
 | First raid, sword button mashed, no guard | Won in 90 s, health never under 0.85 | Overpowered |
-| Fifth raid (15 enemies, shields), same mashing | Won in 130 s, health never under 0.86 | Overpowered |
+| Fifth raid (15 enemies, shields; I told the game four nights were already won), same mashing | Won in 130 s, health never under 0.86 | Overpowered |
 | The Castellan, same mashing | Knocked me down once | About right |
 | Sitting on the dragon breathing fire in a street | Burned the village, dragon down in under 30 s | Good: keep |
 | Walking about a village for 4 minutes | The same three remarks came round again; "Sun's going" at half past nine in the morning | Boring |
