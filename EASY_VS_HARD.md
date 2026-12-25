@@ -8,7 +8,7 @@ It says what came easily, what fought back, what is still not good enough, and w
 - **Good:** flying, light and weather, the dragon, the feeling that places exist, sword fights at night.
 - **Good enough:** faces, towns, music as a composition.
 - **Weak:** cliffs seen close, some hair, very little to do with your hands besides fly, fight and talk.
-- **Unknown:** anything that needs an ear, and most of what needs a real phone.
+- **Unknown:** most of what needs a real phone.
 
 ## What was easy
 
@@ -24,7 +24,7 @@ It says what came easily, what fought back, what is still not good enough, and w
 - **Seeing.** I can only look at still pictures. A picture can be lovely while the motion is wrong. Most of my time went on
   taking pictures, finding what was ugly and taking them again.
 - **Hearing.** I cannot listen at all. I wrote the music and effects by calculation and checked them with measurements
-  (loudness, pitch, timing). Nobody had listened to them before you.
+  (loudness, pitch, timing). Nobody had listened to them before you, and you said "Sound is great", which is the only evidence there is.
 - **Faces.** A face that is 95% right looks worse than a cartoon. The bodies come from a free, scanned base; the
   expressions, skin and hair took many rebuilds. The older faces are the best. Beards were the worst: the first ones looked
   like bark, and the fix was about 400 separate thin locks per beard.
@@ -37,6 +37,13 @@ It says what came easily, what fought back, what is still not good enough, and w
 - **Bugs that not even pictures reveal.** The first version told you to push up to go down. The dragon did the opposite: up
   climbs. The game was right and its own instructions were wrong, in the very first minute, and I only found it by playing
   with simulated thumbs and reading my own hint. If something in the game confused you early on, it was probably that.
+- **A button that was never there.** For its first days nobody on a phone could land on purpose: the Land button existed but never
+  appeared. My phone tests all began with the knight already standing on the ground, so none of them needed it. You found it in minutes.
+  Looking for it turned up a second fault: when the dragon collapsed in a fight, "Step down" vanished at the very moment the
+  game said "It is your turn". A test only finds what it walks past.
+- **Making it a game rather than a place.** Playing as a newcomer, I could ring the first of seven bells after two minutes twenty, and win
+  a fight against fifteen enemies by pressing one button without ever guarding, with most of my health left. There was plenty to see and
+  nothing to earn. That is what the story plan is meant to fix.
 - **Work that quietly did nothing.** I made about fifteen background sounds (dawn birds, insects, a market, owls) and forgot to
   connect them, so for its first days the world was far quieter than it should have been. Separately, the grass was being pulled
   sideways like chewing gum by a formula meant for trees. Both looked like matters of taste. Both were plain mistakes.
@@ -86,8 +93,10 @@ It says what came easily, what fought back, what is still not good enough, and w
 | Top speed in a dive | 118 metres a second, about 420 km/h | Timed in the running game, from 900 m up. A fresh dragon: the bond changes how it flies |
 | Longest quiet stretch in 20 minutes | 2¾ minutes by day (it was 5½); 4 minutes if you ignore a night raid | Counted with a robot rider, twice |
 | A night raid, if both watch-fires are lit | 4 enemies in place of 7 | Counted once |
-| Sound files | 286 | Counted. **How they sound: not verified** |
+| Sound files | 286 | Counted. You say the sound is great; I still cannot hear it |
 | Music loudness | about -15 LUFS in the trailer | Measured by software, not by ear |
+| Difficulty of fights | first raid: lowest health 85%; a fifth raid: 86%; the Castellan: knocked down once | One run each, by a robot that only presses the sword button. Not tested on a person |
+| Every balance number in the story plan (`CLAUDE.md`) | first guesses | **No.** Nothing in that plan is built yet |
 | Hours of play before it repeats | unknown | **No.** I have only played it in short stretches |
 | Safari deleting saves after a week | about 7 days | From Apple's published policy, as I remember it. Not tested |
 
