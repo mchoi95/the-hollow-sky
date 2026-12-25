@@ -24,9 +24,13 @@ def set_global(q, G, i, g):
     q[..., i, :] = qmul(qinv(G[..., PAR[i], :]), g)
 
 
-def ik(q, pel, sd, kind, target, pole=None):
+def ik(q, pel, sd, kind, target, pole=None, soft=0.):
     """Two-bone IK; keeps the end joint's global rotation. target (...,3); pole = direction the middle joint points to (None: keep)."""
-    a, b, c = [IDX[f'{n}_{sd}'] for n in (('upperarm', 'lowerarm', 'hand') if kind == 'arm' else ('thigh', 'calf', 'foot'))]; G, P = fk(q, pel); A, B, C = P[..., a, :], P[..., b, :], P[..., c, :]; gc = G[..., c, :]; l1, l2 = np.linalg.norm(RP[b] - RP[a]), np.linalg.norm(RP[c] - RP[b]); d = target - A; L = np.clip(np.linalg.norm(d, axis=-1, keepdims=True), .05, (l1 + l2) * .9985); u = norm(d); x = (l1 * l1 - l2 * l2 + L * L) / (2 * L); h = np.sqrt(np.maximum(l1 * l1 - x * x, 1e-10)); pd = (B - A) if pole is None else np.broadcast_to(pole, A.shape); pd = norm(pd - u * (pd * u).sum(-1, keepdims=True)); E = A + u * x + pd * h; T = A + u * L
+    a, b, c = [IDX[f'{n}_{sd}'] for n in (('upperarm', 'lowerarm', 'hand') if kind == 'arm' else ('thigh', 'calf', 'foot'))]; G, P = fk(q, pel); A, B, C = P[..., a, :], P[..., b, :], P[..., c, :]; gc = G[..., c, :]; l1, l2 = np.linalg.norm(RP[b] - RP[a]), np.linalg.norm(RP[c] - RP[b]); d = target - A; L = np.linalg.norm(d, axis=-1, keepdims=True)
+    if soft: m_ = (l1 + l2) * .9985; s_ = (l1 + l2) * soft; L = np.where(L > m_ - s_, m_ - s_ * np.exp(-(L - (m_ - s_)) / s_), L)  # ease into a straight leg instead of snapping to it
+    L = np.clip(L, .05, (l1 + l2) * .9985); u = norm(d); x = (l1 * l1 - l2 * l2 + L * L) / (2 * L); h = np.sqrt(np.maximum(l1 * l1 - x * x, 1e-10)); pd = (B - A) if pole is None else np.broadcast_to(pole, A.shape); pd = pd - u * (pd * u).sum(-1, keepdims=True)
+    if soft: hg = qrot(G[..., a, :], np.broadcast_to(HINGE[kind + sd], A.shape)); fw = -norm(np.cross(u, hg)); k_ = (pd * fw).sum(-1, keepdims=True); pd = pd + fw * (np.maximum(k_, .035) - k_)  # a knee never bends backwards, however straight the leg
+    pd = norm(pd); E = A + u * x + pd * h; T = A + u * L
     ga = qmul(qfromto(B - A, E - A), G[..., a, :]); hv = qrot(ga, np.broadcast_to(HINGE[kind + sd], A.shape)); ax = norm(E - A); n = np.cross(E - A, T - E); n = norm(n) if kind == 'arm' else -norm(n); n = np.where(np.linalg.norm(np.cross(E - A, T - E), axis=-1, keepdims=True) < 1e-5, hv, n); 
     n = n if kind == 'arm' else -n
     hv = norm(hv - ax * (hv * ax).sum(-1, keepdims=True)); n = norm(n - ax * (n * ax).sum(-1, keepdims=True)); ang = np.arctan2((np.cross(hv, n) * ax).sum(-1), (hv * n).sum(-1))
@@ -73,7 +77,7 @@ def retarget(S, name, loop, plant=True):
             if loop: q[-1, i] = q[0, i]
     if plant:
         for sd in 'lr':
-            a = G[f'foot_{sd}'][1]; ar = S.rest[f'foot_{sd}'][1]; t = RP[IDX[f'foot_{sd}']] + (a - ar) * ratio; q = ik(q, pel, sd, 'leg', t)
+            a = G[f'foot_{sd}'][1]; ar = S.rest[f'foot_{sd}'][1]; t = RP[IDX[f'foot_{sd}']] + (a - ar) * ratio; q = ik(q, pel, sd, 'leg', t, soft=.02)
     return q, pel
 
 

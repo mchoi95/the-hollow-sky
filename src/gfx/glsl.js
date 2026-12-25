@@ -69,7 +69,7 @@ vec3 shade(Surf s,vec3 p,float shadow){
   c+=s.sssCol*uSunCol*shadow*(pow(sat(dot(v,-normalize(uSunDir+s.n*.35))),3.)*.75+.18*sat(-nl0*.7+.3))/PI;
   vec3 r=reflect(-v,s.n);float occ=sat(s.ao*(1.+r.y*.35));
   vec3 fr=f0+(max(vec3(1.-s.rough),f0)-f0)*pow(1.-nv,5.);
-  vec3 env=mix(skyAt(normalize(vec3(r.x,abs(r.y)+.02,r.z)),s.rough*5.5),ambient(r)*.9,smoothstep(.35,.9,s.rough));env=mix(env,uAmbDn,sat(-r.y*1.6)*.8);
+  vec3 env=mix(skyAt(normalize(vec3(r.x,abs(r.y)+.02,r.z)),s.rough*5.5),ambient(r)*.9,smoothstep(.35,.9,s.rough));env=mix(env,uAmbDn,sat(-r.y*1.6)*.8);env=mix(env,vec3(dot(env,vec3(.32,.46,.22)))*vec3(1.12,1.10,1.06),s.metal*.62);
   c+=(dif*ambient(s.n)*s.ao+env*fr*occ*(1.-s.rough*.55))*(1.+.0*s.sheen);
   c+=dif*s.sheen*pow(1.-nv,3.)*ambient(s.n)*s.ao;
   for(int i=0;i<4;i++){if(uPL[i].w<=0.)continue;vec3 L=uPL[i].xyz-p;float d2=dot(L,L);float at=1./(1.+d2*.12);float R=uPL[i].w;at*=pow(sat(1.-d2*d2/(R*R*R*R)),2.);if(at<=0.0005)continue;L/=sqrt(d2);float pl=sat((dot(s.n,L)+w)/(1.+w));vec3 hh=normalize(L+v);

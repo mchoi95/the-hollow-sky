@@ -3,6 +3,7 @@ import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { gltf, dequant } from '../dragon/rig.js'; import { surface, register, depthOf } from '../gfx/surface.js';
 import { clamp, damp, lerp, smooth, wrapPi } from '../core/math.js'; import { Face } from './face.js';
 const A = 'assets/people/', v = () => new T.Vector3(), a = v(), b = v(), c = v(), q = new T.Quaternion(), q2 = new T.Quaternion(), q3 = new T.Quaternion(), e = new T.Euler(), LOW = /^(root|pelvis|thigh|calf|foot|ball)/, Y = new T.Vector3(0, 1, 0);
+const rk = v(), rm = v(), rq = new T.Quaternion();
 const LOCO = ['idle', 'walk', 'jog', 'sprint'];
 /** Loads people once, then sends in as many of them as are needed. */
 export class People {
@@ -56,8 +57,9 @@ export class Actor {
     if (this.hasLod) { const l = d > (g.q.tier === 'desk' ? 22 : 12) && !this.hero ? 1 : 0; if (l !== this.lod) { this.lod = l; for (const x of this.lods[0]) x.visible = !l; for (const x of this.lods[1]) x.visible = !!l; } }
     this.run(this.full, dt); this.run(this.over, dt); const w = this.loco(dt); let rem = 1; for (const k in this.act) { const p = this.act[k]; p.wl = p.wu = 0; } for (let i = this.full.length - 1; i >= 0; i--) { const x = this.full[i], k = smooth(0, 1, x.k) * rem; rem -= k; x.p.wl += k; x.p.wu += k; x.p.t = x.t; x.p.loop = x.loop; }
     if (rem > 0.001) LOCO.forEach((n, i) => { if (!w[i]) return; const nm = i ? this.moves[n] : this.idle; const p = this.pair(nm); if (!p) return; p.wl += w[i] * rem; p.wu += w[i] * rem; p.loop = true; p.t = i ? this.phase * p.C.d : (this.it = (this.it || Math.random() * 3) + (this.itD === g.t ? 0 : dt)); if (!i) this.itD = g.t; }); let ru = 1; for (const k in this.act) this.act[k].wo = 0; for (let i = this.over.length - 1; i >= 0; i--) { const x = this.over[i], k = smooth(0, 1, x.k) * ru; ru -= k; x.p.wo += k; x.p.to = x.t; x.p.lo2 = x.loop; }
-    for (const k in this.act) { const p = this.act[k], D = p.C.d, wu = p.wu * ru + p.wo, tm = (t, l) => (l ? t % D : Math.min(t, D - 1e-3)); p.lo.setEffectiveWeight(p.wl); p.up.setEffectiveWeight(wu); if (p.wl > 0) p.lo.time = tm(p.t, p.loop); if (wu > 0) p.up.time = p.wo > p.wu * ru ? tm(p.to, p.lo2) : tm(p.t, p.loop); } this.mix.update(0);
-    if (this.seat) return; this.root.rotation.y = this.yaw; if (d < 60 || this.hero) this.gaze(dt, d); if (d < 26 || this.hero) this.face.update(dt, this); this.root.updateMatrixWorld(true);
+    for (const k in this.act) { const p = this.act[k], D = p.C.d, wu = p.wu * ru + p.wo, tm = (t, l) => (l ? t % D : Math.min(t, D - 1e-3)); p.lo.setEffectiveWeight(p.wl); p.up.setEffectiveWeight(wu); if (p.wl > 0) p.lo.time = tm(p.t, p.loop); if (wu > 0) p.up.time = p.wo > p.wu * ru ? tm(p.to, p.lo2) : tm(p.t, p.loop); } this.clean ??= ['neck_01', 'Head', 'spine_01', 'upperarm_l', 'lowerarm_l', 'hand_l', 'upperarm_r', 'lowerarm_r', 'hand_r'].filter((n) => this.B[n]).map((n) => [this.B[n], this.B[n].quaternion.clone()]); // the mixer leaves a joint alone if its clip has not moved, so what we added last time has to come off first
+    for (const [B, r] of this.clean) B.quaternion.copy(r); this.mix.update(0); for (const [B, r] of this.clean) r.copy(B.quaternion);
+    if (this.seat) { this.onSeat?.(dt); return; } this.root.rotation.y = this.yaw; if (d < 60 || this.hero) this.gaze(dt, d); if (d < 26 || this.hero) this.face.update(dt, this); this.root.updateMatrixWorld(true);
   }
   headPos(o = b) { return this.B.Head ? this.B.Head.getWorldPosition(o).addScaledVector(Y, 0.07) : o.copy(this.pos).addScaledVector(Y, 1.6); }
   /** eyes go first, the head follows, and neither is ever quite still */
@@ -66,6 +68,13 @@ export class Actor {
     const S = this.sac; S.t -= dt; if (S.t < 0) { S.t = 0.35 + Math.random() * (on ? 1.6 : 2.6); const k = on ? 0.045 : 0.22; S.x = (Math.random() - 0.5) * 2 * k; S.y = (Math.random() - 0.5) * k; if (Math.random() < 0.25) this.face.blink(); } const nod = this.face.nod(this.g.t) , hy = L.y * 0.62, hp = L.p * 0.6 + nod; // head
     q.setFromAxisAngle(Y, this.yaw); a.set(1, 0, 0).applyQuaternion(q2.setFromAxisAngle(Y, this.yaw + hy)); for (const [B, k] of [[N, 0.4], [H, 0.6]]) { if (!B) continue; q2.setFromAxisAngle(a, -hp * k); q3.setFromAxisAngle(Y, hy * k); q2.multiply(q3); if (this.face.tilt) { c.set(Math.sin(this.yaw + hy), 0, Math.cos(this.yaw + hy)); q3.setFromAxisAngle(c, this.face.tilt * k); q2.premultiply(q3); } B.parent.getWorldQuaternion(q3); const inv = q.copy(q3).invert(); B.quaternion.premultiply(q3.premultiply(q2).premultiply(inv)); B.updateMatrixWorld(true); }
     const ey = damp(L.ey, clamp(L.y - hy + (y - L.y) * 0.8, -0.55, 0.55) + S.x, 28, dt), ep = damp(L.ep, clamp(L.p - hp + nod + (p - L.p) * 0.8, -0.35, 0.35) + S.y, 28, dt); L.ey = ey; L.ep = ep; const r = c.crossVectors(this.hu, this.hf).normalize(); ['eye_l', 'eye_r'].forEach((n, i) => { const E = this.B[n]; if (!E) return; q2.setFromAxisAngle(this.hu, ey); q3.setFromAxisAngle(r, -ep); E.quaternion.copy(this.eye0[i]).premultiply(q3).premultiply(q2); }); this.face.lid = ep;
+  }
+  /** turn a bone by a rotation given in the world */
+  turnW(B, qw) { B.parent.getWorldQuaternion(q3); B.quaternion.premultiply(q2.copy(q3).invert().multiply(qw).multiply(q3)); B.updateMatrixWorld(true); }
+  /** put a hand somewhere, bending the arm the way it already bends */
+  reach(s, to, hq) {
+    const U = this.B['upperarm_' + s], F = this.B['lowerarm_' + s], H = this.B['hand_' + s]; if (!H) return; const A0 = U.getWorldPosition(a), B0 = F.getWorldPosition(b), C0 = H.getWorldPosition(c); const l1 = A0.distanceTo(B0), l2 = B0.distanceTo(C0), d0 = A0.distanceTo(C0), d = clamp(A0.distanceTo(to), Math.abs(l1 - l2) + 0.02, (l1 + l2) * 0.995), ac = (x) => Math.acos(clamp(x, -1, 1));
+    const e0 = ac((l1 * l1 + l2 * l2 - d0 * d0) / (2 * l1 * l2)), e1 = ac((l1 * l1 + l2 * l2 - d * d) / (2 * l1 * l2)); const ax = rk.copy(C0).sub(B0).cross(rm.copy(A0).sub(B0)).normalize(); this.turnW(F, rq.setFromAxisAngle(ax, e0 - e1)); H.getWorldPosition(c); this.turnW(U, rq.setFromUnitVectors(rk.copy(c).sub(a).normalize(), rm.copy(to).sub(a).normalize())); if (hq) { H.parent.getWorldQuaternion(q3); H.quaternion.copy(q3.invert().multiply(hq)); H.updateMatrixWorld(true); }
   }
   hold(name, mesh) { const B = this.B[name]; if (B) B.add(mesh); return mesh; }
   setVisible(v) { this.vis = v; this.root.visible = v; }

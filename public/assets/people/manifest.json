@@ -1153,13 +1153,13 @@
    "duration": 1.333,
    "loop": true,
    "source": "UAL1 Walk_Loop",
-   "speed": 0.94
+   "speed": 0.95
   },
   "walk_formal": {
    "duration": 1.333,
    "loop": true,
    "source": "UAL1 Walk_Formal_Loop",
-   "speed": 0.93
+   "speed": 0.94
   },
   "jog": {
    "duration": 0.933,
@@ -1182,7 +1182,7 @@
    "duration": 2.0,
    "loop": true,
    "source": "UAL1 Crouch_Fwd_Loop",
-   "speed": 0.7
+   "speed": 0.71
   },
   "sit_enter": {
    "duration": 1.3,
@@ -1628,7 +1628,7 @@
  },
  "animFile": {
   "file": "anims.glb",
-  "bytes": 2044548,
+  "bytes": 2042928,
   "fps": 30
  },
  "props": {
