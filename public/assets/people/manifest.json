@@ -777,6 +777,468 @@
    },
    "voice": "boy"
   },
+  "corvane": {
+   "name": "Corvane, the bard",
+   "role": "named",
+   "file": "corvane.glb",
+   "bytes": 1094836,
+   "height": 1.83,
+   "scale": 1.045,
+   "tris": 27174,
+   "trisLod1": 2960,
+   "parts": {
+    "head": 6403,
+    "eyes": 1008,
+    "cornea": 432,
+    "facehair": 552,
+    "hair": 10060,
+    "body": 1120,
+    "cloth": 7599
+   },
+   "materials": [
+    "head",
+    "eyes",
+    "cornea",
+    "hair",
+    "body",
+    "cloth",
+    "hair_lod1"
+   ],
+   "textures": [
+    [
+     "head_base",
+     75680,
+     1024,
+     1024
+    ],
+    [
+     "head_orm",
+     16818,
+     1024,
+     1024
+    ],
+    [
+     "head_normal",
+     50670,
+     1024,
+     1024
+    ],
+    [
+     "eyes_base",
+     7456,
+     512,
+     256
+    ],
+    [
+     "hair_base",
+     42834,
+     512,
+     592
+    ],
+    [
+     "body_base",
+     66424,
+     1024,
+     1024
+    ],
+    [
+     "body_orm",
+     32434,
+     1024,
+     1024
+    ],
+    [
+     "body_normal",
+     81742,
+     1024,
+     1024
+    ],
+    [
+     "lod_base",
+     35588,
+     768,
+     512
+    ]
+   ],
+   "rest": {
+    "browUpL": 0.3,
+    "browInnerUp": 0.05,
+    "smileR": 0.2,
+    "squintR": 0.1
+   },
+   "voice": "man"
+  },
+  "teal": {
+   "name": "Ysolde Reed, elder of Lowlantern",
+   "role": "named",
+   "file": "teal.glb",
+   "bytes": 984912,
+   "height": 1.64,
+   "scale": 0.925,
+   "tris": 19485,
+   "trisLod1": 3238,
+   "parts": {
+    "head": 6378,
+    "eyes": 1008,
+    "cornea": 432,
+    "facehair": 440,
+    "hair": 2108,
+    "body": 1520,
+    "cloth": 7599
+   },
+   "materials": [
+    "head",
+    "eyes",
+    "cornea",
+    "hair",
+    "body",
+    "cloth",
+    "hair_lod1"
+   ],
+   "textures": [
+    [
+     "head_base",
+     102420,
+     1024,
+     1024
+    ],
+    [
+     "head_orm",
+     21152,
+     1024,
+     1024
+    ],
+    [
+     "head_normal",
+     72654,
+     1024,
+     1024
+    ],
+    [
+     "eyes_base",
+     6388,
+     512,
+     256
+    ],
+    [
+     "hair_base",
+     59618,
+     512,
+     592
+    ],
+    [
+     "body_base",
+     69642,
+     1024,
+     1024
+    ],
+    [
+     "body_orm",
+     31226,
+     1024,
+     1024
+    ],
+    [
+     "body_normal",
+     81552,
+     1024,
+     1024
+    ],
+    [
+     "lod_base",
+     44990,
+     768,
+     512
+    ]
+   ],
+   "rest": {
+    "browInnerUp": 0.18,
+    "squintL": 0.22,
+    "squintR": 0.22,
+    "cheekUpL": 0.1,
+    "cheekUpR": 0.1,
+    "smileL": 0.1,
+    "smileR": 0.05,
+    "mouthPress": 0.08
+   },
+   "voice": "oldwoman"
+  },
+  "noll": {
+   "name": "Noll, a young fisher",
+   "role": "named",
+   "file": "noll.glb",
+   "bytes": 869564,
+   "height": 1.81,
+   "scale": 1.03,
+   "tris": 19040,
+   "trisLod1": 2891,
+   "parts": {
+    "head": 6403,
+    "eyes": 1008,
+    "cornea": 432,
+    "facehair": 496,
+    "hair": 1542,
+    "body": 1560,
+    "cloth": 7599
+   },
+   "materials": [
+    "head",
+    "eyes",
+    "cornea",
+    "hair",
+    "body",
+    "cloth",
+    "hair_lod1"
+   ],
+   "textures": [
+    [
+     "head_base",
+     56942,
+     1024,
+     1024
+    ],
+    [
+     "head_orm",
+     16548,
+     1024,
+     1024
+    ],
+    [
+     "head_normal",
+     48484,
+     1024,
+     1024
+    ],
+    [
+     "eyes_base",
+     6660,
+     512,
+     256
+    ],
+    [
+     "hair_base",
+     39678,
+     512,
+     592
+    ],
+    [
+     "body_base",
+     61916,
+     1024,
+     1024
+    ],
+    [
+     "body_orm",
+     34152,
+     1024,
+     1024
+    ],
+    [
+     "body_normal",
+     76510,
+     1024,
+     1024
+    ],
+    [
+     "lod_base",
+     33908,
+     768,
+     512
+    ]
+   ],
+   "rest": {
+    "browInnerUp": 0.22,
+    "smileL": 0.06,
+    "smileR": 0.12
+   },
+   "voice": "man"
+  },
+  "brannoch": {
+   "name": "Brannoch, herder of the Skerrow",
+   "role": "named",
+   "file": "brannoch.glb",
+   "bytes": 1354096,
+   "height": 1.84,
+   "scale": 1.05,
+   "tris": 29252,
+   "trisLod1": 2925,
+   "parts": {
+    "head": 6377,
+    "eyes": 1008,
+    "cornea": 432,
+    "facehair": 5662,
+    "hair": 7054,
+    "body": 1120,
+    "cloth": 7599
+   },
+   "materials": [
+    "head",
+    "eyes",
+    "cornea",
+    "hair",
+    "body",
+    "cloth",
+    "hair_lod1"
+   ],
+   "textures": [
+    [
+     "head_base",
+     145342,
+     1024,
+     1024
+    ],
+    [
+     "head_orm",
+     21546,
+     1024,
+     1024
+    ],
+    [
+     "head_normal",
+     73878,
+     1024,
+     1024
+    ],
+    [
+     "eyes_base",
+     8550,
+     512,
+     256
+    ],
+    [
+     "hair_base",
+     58718,
+     512,
+     592
+    ],
+    [
+     "body_base",
+     52544,
+     1024,
+     1024
+    ],
+    [
+     "body_orm",
+     44860,
+     1024,
+     1024
+    ],
+    [
+     "body_normal",
+     105032,
+     1024,
+     1024
+    ],
+    [
+     "lod_base",
+     41558,
+     768,
+     512
+    ]
+   ],
+   "rest": {
+    "browDownL": 0.05,
+    "squintL": 0.2,
+    "squintR": 0.2,
+    "cheekUpL": 0.15,
+    "cheekUpR": 0.15,
+    "smileL": 0.12,
+    "smileR": 0.12
+   },
+   "voice": "oldman"
+  },
+  "isk": {
+   "name": "Isk, a young herder",
+   "role": "named",
+   "file": "isk.glb",
+   "bytes": 957248,
+   "height": 1.7,
+   "scale": 0.965,
+   "tris": 21353,
+   "trisLod1": 3411,
+   "parts": {
+    "head": 6403,
+    "eyes": 1008,
+    "cornea": 432,
+    "facehair": 496,
+    "hair": 4294,
+    "body": 1120,
+    "cloth": 7600
+   },
+   "materials": [
+    "head",
+    "eyes",
+    "cornea",
+    "hair",
+    "body",
+    "cloth",
+    "hair_lod1"
+   ],
+   "textures": [
+    [
+     "head_base",
+     52088,
+     1024,
+     1024
+    ],
+    [
+     "head_orm",
+     17042,
+     1024,
+     1024
+    ],
+    [
+     "head_normal",
+     36536,
+     1024,
+     1024
+    ],
+    [
+     "eyes_base",
+     6900,
+     512,
+     256
+    ],
+    [
+     "hair_base",
+     50468,
+     512,
+     592
+    ],
+    [
+     "body_base",
+     66380,
+     1024,
+     1024
+    ],
+    [
+     "body_orm",
+     44522,
+     1024,
+     1024
+    ],
+    [
+     "body_normal",
+     87798,
+     1024,
+     1024
+    ],
+    [
+     "lod_base",
+     39512,
+     768,
+     512
+    ]
+   ],
+   "rest": {
+    "smileL": 0.12,
+    "smileR": 0.18,
+    "cheekUpL": 0.1,
+    "cheekUpR": 0.1,
+    "browUpL": 0.1
+   },
+   "voice": "girl"
+  },
   "folk_1": {
    "name": "Villager, a woman in middle age",
    "role": "folk",
@@ -1004,6 +1466,121 @@
     }
    }
   },
+  "folk_3": {
+   "name": "Villager, an old man",
+   "role": "folk",
+   "file": "folk_3.glb",
+   "bytes": 985964,
+   "height": 1.7,
+   "scale": 0.965,
+   "tris": 18570,
+   "trisLod1": 2871,
+   "parts": {
+    "head": 6336,
+    "eyes": 1008,
+    "cornea": 432,
+    "facehair": 544,
+    "hair": 1530,
+    "body": 1120,
+    "cloth": 4442,
+    "cloth_tint": 3158
+   },
+   "materials": [
+    "head",
+    "eyes",
+    "cornea",
+    "hair",
+    "body",
+    "cloth",
+    "cloth_tint",
+    "hair_lod1",
+    "cloth_tint_lod1"
+   ],
+   "textures": [
+    [
+     "head_base",
+     119550,
+     1024,
+     1024
+    ],
+    [
+     "head_orm",
+     25754,
+     1024,
+     1024
+    ],
+    [
+     "head_normal",
+     91276,
+     1024,
+     1024
+    ],
+    [
+     "eyes_base",
+     8720,
+     512,
+     256
+    ],
+    [
+     "hair_base",
+     53258,
+     512,
+     592
+    ],
+    [
+     "body_base",
+     48982,
+     1024,
+     1024
+    ],
+    [
+     "body_orm",
+     27690,
+     1024,
+     1024
+    ],
+    [
+     "body_normal",
+     79052,
+     1024,
+     1024
+    ],
+    [
+     "lod_base",
+     40074,
+     768,
+     512
+    ]
+   ],
+   "rest": {
+    "browInnerUp": 0.25,
+    "browUpR": 0.12,
+    "squintL": 0.1,
+    "squintR": 0.1,
+    "smileL": 0.05
+   },
+   "voice": "oldman",
+   "tint": {
+    "material": "cloth_tint",
+    "variants": {
+     "slate": [
+      0.33,
+      0.35,
+      0.38
+     ],
+     "russet": [
+      0.45,
+      0.25,
+      0.15
+     ],
+     "sage": [
+      0.38,
+      0.42,
+      0.31
+     ]
+    }
+   }
+  },
   "folk_4": {
    "name": "Villager, a young woman",
    "role": "folk",
@@ -1116,6 +1693,284 @@
      ]
     }
    }
+  },
+  "unsaid": {
+   "name": "The Unsaid",
+   "role": "foe",
+   "file": "unsaid.glb",
+   "bytes": 906924,
+   "height": 1.79,
+   "scale": 1.02,
+   "tris": 18913,
+   "trisLod1": 2984,
+   "parts": {
+    "head": 6351,
+    "eyes": 1008,
+    "cornea": 432,
+    "facehair": 416,
+    "hair": 1467,
+    "body": 1640,
+    "cloth": 7599
+   },
+   "materials": [
+    "head",
+    "eyes",
+    "cornea",
+    "hair",
+    "body",
+    "cloth",
+    "hair_lod1"
+   ],
+   "textures": [
+    [
+     "head_base",
+     74160,
+     1024,
+     1024
+    ],
+    [
+     "head_orm",
+     17600,
+     1024,
+     1024
+    ],
+    [
+     "head_normal",
+     67292,
+     1024,
+     1024
+    ],
+    [
+     "eyes_base",
+     8820,
+     512,
+     256
+    ],
+    [
+     "hair_base",
+     60828,
+     512,
+     592
+    ],
+    [
+     "body_base",
+     31722,
+     1024,
+     1024
+    ],
+    [
+     "body_orm",
+     30928,
+     1024,
+     1024
+    ],
+    [
+     "body_normal",
+     73114,
+     1024,
+     1024
+    ],
+    [
+     "lod_base",
+     33796,
+     768,
+     512
+    ]
+   ],
+   "rest": {
+    "browInnerUp": 0.55,
+    "jawOpen": 0.1,
+    "frownL": 0.15,
+    "frownR": 0.15,
+    "squintL": 0.1,
+    "squintR": 0.1
+   },
+   "voice": "hushed"
+  },
+  "unsaid_shield": {
+   "name": "The Unsaid, in armour",
+   "role": "foe",
+   "file": "unsaid_shield.glb",
+   "bytes": 1241456,
+   "height": 1.8,
+   "scale": 1.03,
+   "tris": 23339,
+   "trisLod1": 3007,
+   "parts": {
+    "head": 6403,
+    "eyes": 1008,
+    "cornea": 432,
+    "facehair": 4406,
+    "hair": 2371,
+    "body": 1120,
+    "cloth": 7599
+   },
+   "materials": [
+    "head",
+    "eyes",
+    "cornea",
+    "hair",
+    "body",
+    "cloth",
+    "hair_lod1"
+   ],
+   "textures": [
+    [
+     "head_base",
+     111724,
+     1024,
+     1024
+    ],
+    [
+     "head_orm",
+     17566,
+     1024,
+     1024
+    ],
+    [
+     "head_normal",
+     64164,
+     1024,
+     1024
+    ],
+    [
+     "eyes_base",
+     8670,
+     512,
+     256
+    ],
+    [
+     "hair_base",
+     59126,
+     512,
+     592
+    ],
+    [
+     "body_base",
+     111272,
+     1024,
+     1024
+    ],
+    [
+     "body_orm",
+     97612,
+     1024,
+     1024
+    ],
+    [
+     "body_normal",
+     87130,
+     1024,
+     1024
+    ],
+    [
+     "lod_base",
+     45806,
+     768,
+     512
+    ]
+   ],
+   "rest": {
+    "browInnerUp": 0.4,
+    "browDownL": 0.1,
+    "jawOpen": 0.06,
+    "squintL": 0.15,
+    "squintR": 0.15
+   },
+   "voice": "hushed"
+  },
+  "castellan": {
+   "name": "The Castellan of Ashgrave",
+   "role": "foe",
+   "file": "castellan.glb",
+   "bytes": 1259592,
+   "height": 2.04,
+   "scale": 1.17,
+   "tris": 21924,
+   "trisLod1": 2890,
+   "parts": {
+    "head": 6403,
+    "eyes": 1008,
+    "cornea": 432,
+    "facehair": 4914,
+    "hair": 1568,
+    "cloth": 7599
+   },
+   "materials": [
+    "head",
+    "eyes",
+    "cornea",
+    "hair",
+    "cloth",
+    "hair_lod1"
+   ],
+   "textures": [
+    [
+     "head_base",
+     103332,
+     1024,
+     1024
+    ],
+    [
+     "head_orm",
+     21834,
+     1024,
+     1024
+    ],
+    [
+     "head_normal",
+     78786,
+     1024,
+     1024
+    ],
+    [
+     "eyes_base",
+     8472,
+     512,
+     256
+    ],
+    [
+     "hair_base",
+     54938,
+     512,
+     592
+    ],
+    [
+     "cloth_base",
+     135748,
+     1024,
+     1024
+    ],
+    [
+     "cloth_orm",
+     104678,
+     1024,
+     1024
+    ],
+    [
+     "cloth_normal",
+     78816,
+     1024,
+     1024
+    ],
+    [
+     "lod_base",
+     51266,
+     768,
+     512
+    ]
+   ],
+   "rest": {
+    "browDownL": 0.35,
+    "browDownR": 0.35,
+    "browInnerUp": 0.2,
+    "squintL": 0.2,
+    "squintR": 0.2,
+    "mouthPress": 0.2,
+    "frownL": 0.2,
+    "frownR": 0.2
+   },
+   "voice": "hushed"
   }
  },
  "clips": {
