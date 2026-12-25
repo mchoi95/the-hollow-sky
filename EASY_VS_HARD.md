@@ -77,8 +77,8 @@ It says what came easily, what fought back, what is still not good enough, and w
 | Runs smoothly on your device | "It runs smoothly" | **By you**, on the version before the night enemies. Not measured. |
 | Frames per second on any real phone or laptop | unknown | **No.** I have no real device or graphics chip. |
 | Battery use, heat, memory on a phone | unknown | **No** |
-| First download, phone | about 30 MB (I wanted 25) | Measured on the live page in a test browser |
-| Whole game on disk | about 79 MB | Measured. Most of it only loads if you go there |
+| First download, phone | 23 MB (it was 30) | Measured on the live page in a test browser |
+| Whole game on disk | about 84 MB, plus a 22 MB trailer | Measured. Most of it only loads if you go there |
 | Loading time on mobile data | unknown | **No**; it depends on your signal |
 | Size of the country | 6 km across | Yes, by construction |
 | Top speed in a dive | 118 metres a second, about 420 km/h | Timed in the running game, from 900 m up. A fresh dragon: the bond changes how it flies |

@@ -50,6 +50,7 @@ Checked by running it in a software-rendered browser and looking at pictures.
 - **Background sound** (`src/audio/scape.js`). Until 25 December about fifteen ambience sounds existed and were never played.
 - **Grass** (`veg.js`) bends in an arc, with gusts; over half of it stays within a few metres of the camera.
 - **The eye**: exposure narrows when dragon fire lights the night; moonlight drains colour, lamplight keeps it.
+- **First download** is 22.8 MB on a phone (measured live, 25 December).
 - **Trailer** (97 s, 22 shots), at `/trailer/` on the live site; its files are in `site/trailer/`, copied in by `publish.sh`.
 
 The steering hint used to say "push up to go down", which was wrong: up climbs. Fixed 25 December.
